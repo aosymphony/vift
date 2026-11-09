@@ -1,0 +1,26 @@
+ao-vmcs — licence
+=================
+
+Copyright (c) AOmation GmbH. All rights reserved.
+
+This repository is proprietary: its crates carry `license = "Proprietary"`
+until their open part is published. Publication follows legal review.
+
+The editions
+------------
+
+Community edition (open source, to be published under the GNU Affero
+General Public License, version 3 only — SPDX: AGPL-3.0-only):
+
+  hosts, inventory, the combined estate view, events, the capacity read-
+  out, the shared clients (Incus, Proxmox, OCI distribution).
+
+Enterprise edition (`vmcs.enterprise`, closed source — SPDX:
+LicenseRef-AO-Commercial; usable only under a signed AO licence that names
+`vmcs.enterprise`):
+
+  host drain and retire across the members, search and reporting beyond
+  one estate, placement advice.
+
+Until the open part is published, all of this repository is covered by the
+proprietary terms above.

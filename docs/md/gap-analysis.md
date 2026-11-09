@@ -1,0 +1,122 @@
+---
+kind: analysis
+---
+
+# VMCS gap analysis
+
+## AO VM and container management against 9 products
+
+*Consumers: product management and sales engineering for vmcs, the authors of vmcs's why-we-win.md, vmcs's engineering roadmap*
+
+## 1. Scope and method
+
+### 1.1 The scope rule
+
+- A competitor is compared only where its scope matches; a row outside a product's scope is n/a, with the reason.
+- The suite's rows are the ones that span both members: VMs and containers in one view, the hosts under management, capacity per host, merged events, cross-member search, host onboarding and drain.
+- A competitor that manages only VMs (vCenter, Prism) or only containers (Portainer) is compared on the half it covers; the other half is n/a.
+- Rancher and OpenShift are compared on node-level and VM rows only: Kubernetes cluster management is out of AO's scope.
+- The member rows (VM lifecycle, container lifecycle, images) are in [`ao-vmmg/docs/md/gap-analysis.md`](../../../ao-vmmg/docs/md/gap-analysis.md) and [`ao-csmg/docs/md/gap-analysis.md`](../../../ao-csmg/docs/md/gap-analysis.md).
+
+### 1.2 How the cells are filled
+
+- Grades: full, full†, partial, missing, to verify.
+- The vmcs column says what is built; a row that a later phase builds is graded missing and names its phase.
+- The competitor cells are to verify: the research with sources per product is part of the documentation phase; a cell is filled only with a source.
+- The licence tier a cell depends on is named in the cell (a community or business edition).
+
+## 2. Feature matrix
+
+### 2.1 vmcs's own rows
+
+| Row | Capability | vmcs | VMware vCenter / Aria | Nutanix Prism | Proxmox VE | Cockpit | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| V1 | One pane over several VM platforms and container engines | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V2 | VMs and containers in one inventory, with kind, host, state, owner | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V3 | Hosts under management as objects (connections, labels, which platforms run there) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V4 | Capacity per host, VMs and containers together | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V5 | Merged live event stream across platforms and engines | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V6 | Search across VMs and containers by name, label, image, address | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V7 | Host onboarding as one workflow (register, check, discover, ingest, probe, monitor) | **missing** — P4 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V8 | Host drain and retire with an approval gate | **missing** — P4 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V9 | AO's own workloads marked, not hidden (owner column) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V10 | Rights per operation and scope, the same on CLI, REST and GUI | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V11 | Desired-state apply with a dry-run diff | **missing** — P5 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+
+### 2.2 The standard row groups
+
+- The groups and their ids: [`ao-ao/docs/md/gap-analysis-standard-rows.md`](../../../ao-ao/docs/md/gap-analysis-standard-rows.md).
+- Notification destinations (N1–N26): vmcs raises no events of its own yet, so its only notice is a run's — partial where the notifier ntfr has the destination, missing where ntfr lacks it.
+- User exits (UX1–UX9): the shared parser's exit points; the commands not built yet do nothing for an exit to wrap.
+- Run constraints (RC1–RC6): every command runs under wlen like every family's; graded as the fleet's shared layer.
+- Event correlation (EC1–EC6): missing until vmcs raises events (P1).
+- Learning and fulfilment (LF): values, not grades; to fill when the activities are built.
+
+| Row | Capability | vmcs | VMware vCenter / Aria | Nutanix Prism | Proxmox VE | Cockpit | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| N1 | Email (SMTP) notifications | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N2 | Generic outbound webhook (JSON POST) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N3 | Slack | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N4 | Microsoft Teams | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N5 | Mattermost | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N6 | Google Chat | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N7 | Matrix | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N8 | Rocket.Chat | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N9 | Discord | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N10 | Telegram | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N11 | PagerDuty | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N12 | Opsgenie / Jira Service Management alerts | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N13 | Splunk On-Call (VictorOps) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N14 | SMS | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N15 | Mobile push (ntfy, Gotify, own app) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N16 | Prometheus Alertmanager | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N17 | Syslog / CEF | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N18 | Splunk HEC (HTTP Event Collector) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N19 | SNMP trap | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N20 | ServiceNow incident | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N21 | Jira issue | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N22 | Own incident record (AO: an isvf incident; elsewhere: the product's own incident or ITSM module) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N23 | Routing per family or area, event, severity and job | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N24 | Escalation and on-call (time-based levels, on-call rotas) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N25 | Acknowledge / resolve back (two-way with the target) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N26 | Throttling / de-duplication of notifications | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| UX1 | Named, documented exit points at moments of the product's operations (before, after, on failure) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| UX2 | A no-code exit: an existing operation, job or workflow of the product attached to an exit point, with its parameters | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| UX3 | Conditions on when an exit fires (policy or job, outcome, time window, fields) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| UX4 | A `before` exit can veto the operation, with a message the operator sees | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| UX5 | The exit is governed like the work itself: rights to attach it, approval by a second person, an audit record, its own run record, retries, timeout | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| UX6 | Script exit (shell, PowerShell, Python) with a timeout | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| UX7 | Script exit isolated: sandbox, resource limits, network and file-system restrictions | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| UX8 | Exits configured as data in layers (estate-wide and per product), through GUI, CLI and API | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| UX9 | Code-level extension: SDK, plug-ins, providers, custom node or job types | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| RC1 | Per-step time limit | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| RC2 | Per-step resource limits (CPU, memory, GPU, placement) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| RC3 | One declaration for time and resources | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| RC4 | One enforcer for workflow steps and commands run on their own | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| RC5 | The limits visible with the work | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| RC6 | The end reason per step | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC1 | Deduplication: repeated events of the same source/key become one event, with a count / first / last seen | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC2 | Rule-based grouping across sources and assets (match, key, time window) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC3 | Topology-aware root / symptom: a dependent's events grouped under the root cause | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC4 | Standing correlation over the live stream (not only a one-shot command) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC5 | One notification / ticket per correlated event, not per member | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC6 | Correlated events visible with their members: CLI and GUI view, drill-down to members | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| | **Learning and fulfilment** (values, not grades) | |  |  |  |  |  |  |  |  |  |
+| LF1 | Concepts before a first run | **2** (the activity, its parameters) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF2.1 | GUI: list every VM and container of one host | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF3.1 | CLI: list every VM and container of one host | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF4 | Time to learn: official training to operator (administrator) level | no course yet (acds) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF5 | Errors prevented before the run (E1–E8), checked after it (V) | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF6 | Same activity on every surface (CLI · GUI · workflow step · REST) | **4 of 4** for the built verbs — one table, one card | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF7.1 | Side steps for the first run | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+
+## 3. Gaps — where vmcs is behind
+
+- Every own row is a gap in phase P0: vmcs manages nothing yet.
+- The order the gaps close in is the phase plan: P1 the first live slice, P2 the open breadth, P3 the commercial breadth, P4 the integration, P5 the GUI depth.
+
+## 4. Outstanding features (target)
+
+- One activity model on every surface: a VM or container operation is the same command on the CLI, a REST call, a GUI action and a workflow step, gated by the same permission.
+- One client per platform shared by the families that need it (protection, snapshots, discovery, extraction), with AO's own workloads marked, not hidden.
+- Policies as parameter sets: sizes and image trust are policies of the commands, not separate objects.

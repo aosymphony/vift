@@ -1,0 +1,58 @@
+---
+kind: overview
+---
+
+# VMCS master
+
+## AO VM and container management — The VM and container management suite: the hosts under management, the combined estate of VMs and containers, and its members vmmg and csmg.
+
+*Consumers: product management, sales engineering, operators, engineers new to vmcs*
+
+## What it is
+
+- VMCS manages the customer's virtual machines and containers across the platforms they run on, from one CLI, one REST API and one GUI, with AO's rights, policies, workflows, notifications and audit.
+- The suite keeps no workloads of its own: its members hold them.
+- vmmg manages virtual machines on hypervisors and VM platforms.
+- csmg manages OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, and the images and registries they come from.
+- The suite holds what both members share: the hosts under management, the object vocabulary and the endpoint URIs, the clients of platforms that serve both members (Incus, Proxmox VE, OCI distribution), the combined estate view and the cross-member commands.
+- The suite installs both members (`DEP_FAMILIES="vmmg csmg"`).
+
+| classification | suite (vm and container) · members vmmg (vm), csmg (container) |
+|---|---|
+| command | `aoex vmcs` (binary `aoex-vmcs`) |
+| messages | `VMCS<NNNN><severity>` (`specs/msgs/messages.yaml`) |
+| REST API | `aoex vmcs serve` — `/api/v1/vmcs` |
+| GUI | the family's windows in the group Estate operations |
+| members | vmmg (VM management, discipline vm), csmg (container management, discipline container) |
+
+## Where it stands
+
+- vmcs is in phase P0, the skeleton: the command, its catalogues, its REST API and its GUI exist; it manages nothing yet.
+- A command of a later phase answers `VMCS1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something.
+- `aoex vmcs info` lists every command with its phase.
+
+| Phase | What it brings | Commands |
+|---|---|---|
+| P0 | the skeleton — built | 5 |
+| P1 | the first live slice | 12 |
+
+## The editions
+
+- Community: hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution).
+- Enterprise (`vmcs.enterprise`): host drain and retire across the members, search and reporting beyond one estate, placement advice.
+
+## The documents
+
+- [`architecture.md`](architecture.md) — the place in the suite, the crates, the objects, the boundaries.
+- [`processing.md`](processing.md) — how a command is processed, step by step.
+- [`assets.md`](assets.md) — what is managed and what is read and written.
+- [`commands.md`](commands.md) — every command with its phase.
+- [`configs.md`](configs.md) — the settings and the files.
+- [`policies.md`](policies.md) — the parameter policies — sizes, image trust.
+- [`providers.md`](providers.md) — the platforms and engines, their reach and phase.
+- [`plans.md`](plans.md) — the plans and projects the commands stand in.
+- [`schedules.md`](schedules.md) — when the commands run.
+- [`results.md`](results.md) — what a run leaves behind.
+- [`scripts.md`](scripts.md) — the shell entry point.
+- [`gap-analysis.md`](gap-analysis.md) — the comparison with the competitors.
+- [`why-we-win.md`](why-we-win.md) — the positioning.

@@ -1,0 +1,38 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vmcs-host-update 1  "aoex-vmcs-host-update " 
+.SH NAME
+aoex\-vmcs\-host\-update \- Change a host\*(Aqs address, connections or labels
+.SH SYNOPSIS
+\fBaoex\-vmcs\-host\-update\fR [\fB\-\-name\fR] [\fB\-\-address\fR] [\fB\-\-connection\fR] [\fB\-\-label\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Change a host\*(Aqs address, connections or labels
+.SH OPTIONS
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+the host\*(Aqs name — how the hosts under management call it (host:<name>)
+.TP
+\fB\-\-address\fR \fI<ADDRESS>\fR
+where the host is reached (a name, an ssh destination, an address)
+.TP
+\fB\-\-connection\fR \fI<CONNECTION>\fR
+a connection of the host (a provider connection by name; secrets by reference only); repeatable
+.TP
+\fB\-\-label\fR \fI<LABEL>\fR
+a label k=v (env=prod, site=fra1); repeatable
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

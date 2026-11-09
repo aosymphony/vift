@@ -1,0 +1,63 @@
+# AO workflow — scenario: suite-skeleton
+#
+# THE SUITE ANSWERS, AND SAYS WHAT IS NOT BUILT: `aoex vmcs --help` lists
+# every command and serve; `members` names vmmg and csmg; `info` lists every
+# command with its phase; `check` finds the catalogues and the command table
+# in agreement; a command of a later phase (`host add`) is refused with
+# VMCS1001E and exit 2, and leaves nothing behind; the members answer the
+# same way (`aoex vmmg vm start`, `aoex csmg container run`).
+name: suite-skeleton
+description: |-
+  Scenario: the vmcs suite and its members in phase P0 — the built verbs
+  answer, a command not built yet is refused with its message and exit 2.
+runner: shell
+variables:
+  WORK: ''        # the answers. Required.
+sandbox:
+  env:
+    AO_HOME: $CASE_TMP/ao-home
+  dirs: ['$WORK', '$CASE_TMP/ao-home']
+tier: journey
+tasks:
+- name: help-lists-every-command
+  command: >-
+    aoex vmcs --help > "${WORK}"/help.txt
+    && for v in host platform inventory capacity events search members info docs config check policy serve; do
+    grep -qE "^  ${v}( |$)" "${WORK}"/help.txt || { echo "--help lacks ${v}"; exit 1; }; done
+- name: members-are-vmmg-and-csmg
+  command: >-
+    aoex vmcs members --output json > "${WORK}"/members.json
+    && python3 -c 'import json,sys; v=json.load(open(sys.argv[1]));
+    assert [m["family"] for m in v["members"]] == ["vmmg", "csmg"], v;
+    assert all(m["discipline"] in ("vm", "container") for m in v["members"]), v' "${WORK}"/members.json
+- name: info-and-check
+  command: >-
+    aoex vmcs info --output json > "${WORK}"/info.json
+    && python3 -c 'import json,sys; v=json.load(open(sys.argv[1]));
+    built=[c["command"] for c in v["commands"] if c["built"]];
+    assert set(built) == {"members", "info", "docs", "config", "check"}, built;
+    assert all(c["phase"] != "P0" for c in v["commands"] if not c["built"]), v' "${WORK}"/info.json
+    && aoex vmcs check --output json > "${WORK}"/check.json
+    && python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert v["ok"], v["findings"]' "${WORK}"/check.json
+- name: a-command-not-built-yet-is-refused
+  command: >-
+    rc=0; aoex vmcs host add --name kvm1 --address kvm1.example > "${WORK}"/add.out 2> "${WORK}"/add.err || rc=$?;
+    test "$rc" -eq 2
+    && grep -q 'VMCS1001E' "${WORK}"/add.err
+    && grep -q 'not built yet (phase P1' "${WORK}"/add.err
+    && test ! -s "${WORK}"/add.out
+- name: the-members-refuse-the-same-way
+  command: >-
+    rc=0; aoex vmmg vm start --target libvirt+ssh://kvm1/system/web01 2> "${WORK}"/vm.err || rc=$?;
+    test "$rc" -eq 2 && grep -q 'VMMG1001E' "${WORK}"/vm.err
+    && rc=0 && { aoex csmg container run --target podman://h1/web --image oci://docker.io/library/nginx:1.27 2> "${WORK}"/ct.err || rc=$?; }
+    && test "$rc" -eq 2 && grep -q 'CSMG1001E' "${WORK}"/ct.err
+edges:
+- from: help-lists-every-command
+  to: members-are-vmmg-and-csmg
+- from: members-are-vmmg-and-csmg
+  to: info-and-check
+- from: info-and-check
+  to: a-command-not-built-yet-is-refused
+- from: a-command-not-built-yet-is-refused
+  to: the-members-refuse-the-same-way

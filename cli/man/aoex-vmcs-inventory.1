@@ -1,0 +1,43 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vmcs-inventory 1  "aoex-vmcs-inventory " 
+.SH NAME
+aoex\-vmcs\-inventory \- Every VM and container on the registered platforms, live
+.SH SYNOPSIS
+\fBaoex\-vmcs\-inventory\fR [\fB\-\-host\fR] [\fB\-\-label\fR] [\fB\-\-kind\fR] [\fB\-\-state\fR] [\fB\-\-owner\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Every VM and container on the registered platforms, live.
+.PP
+The VMs, OCI containers, system containers, sandboxed containers, HPC instances and Wasm modules of every registered platform in one listing: name, kind, host, platform, state, resources, owner and the asset id in uasm. `\-\-kind` filters the listing.
+.SH OPTIONS
+.TP
+\fB\-\-host\fR \fI<HOST>\fR
+only this host (host:<name>); empty = every host
+.TP
+\fB\-\-label\fR \fI<LABEL>\fR
+a label k=v (env=prod, site=fra1); repeatable
+.TP
+\fB\-\-kind\fR \fI<KIND>\fR
+only workloads of this kind: vm · oci · system · sandbox · hpc · wasm; empty = every kind
+.TP
+\fB\-\-state\fR \fI<STATE>\fR
+only workloads in this state (running, stopped, paused …); empty = every state
+.TP
+\fB\-\-owner\fR \fI<OWNER>\fR
+only the customer\*(Aqs workloads (customer) or AO\*(Aqs own (ao); empty = both
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

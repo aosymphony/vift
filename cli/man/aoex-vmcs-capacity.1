@@ -1,0 +1,29 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vmcs-capacity 1  "aoex-vmcs-capacity " 
+.SH NAME
+aoex\-vmcs\-capacity \- Used and available CPU, memory and storage per host, VMs and containers together
+.SH SYNOPSIS
+\fBaoex\-vmcs\-capacity\fR [\fB\-\-host\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Used and available CPU, memory and storage per host, VMs and containers together
+.SH OPTIONS
+.TP
+\fB\-\-host\fR \fI<HOST>\fR
+only this host (host:<name>); empty = every host
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help

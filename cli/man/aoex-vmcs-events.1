@@ -1,0 +1,19 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vmcs-events 1  "aoex-vmcs-events " 
+.SH NAME
+aoex\-vmcs\-events \- The merged live event stream of both members
+.SH SYNOPSIS
+\fBaoex\-vmcs\-events\fR [\fB\-\-host\fR] [\fB\-\-follow\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+The merged live event stream of both members
+.SH OPTIONS
+.TP
+\fB\-\-host\fR \fI<HOST>\fR
+only this host (host:<name>); empty = every host
+.TP
+\fB\-\-follow\fR
+keep the stream open and print each event as it comes
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
