@@ -14,8 +14,8 @@ area: common
 - **The same verbs for a VM and a container** over a dialect for each
 - **Honest phases** over a command that pretends
 
-*Tools are guests: welcome, and free to leave.*  
-*The work is the house.*
+*Tools come as guests and leave as friends.*  
+*The work remains: a promise kept.*
 
 **Substance decides; appearance serves.**
 
