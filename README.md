@@ -6,8 +6,8 @@
 
 | member | what it holds | the command |
 |---|---|---|
-| [ao-vmmg](../ao-vmmg/README.md) — VM management | virtual machines on KVM/libvirt, VMware vSphere, Hyper-V, Proxmox VE and the other VM platforms | `aoex vmmg` |
-| [ao-csmg](../ao-csmg/README.md) — container management | OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images, registries | `aoex csmg` |
+| [ao-vmmg](../vmmg/README.md) — VM management | virtual machines on KVM/libvirt, VMware vSphere, Hyper-V, Proxmox VE and the other VM platforms | `aoex vmmg` |
+| [ao-csmg](../csmg/README.md) — container management | OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images, registries | `aoex csmg` |
 
 ## What the suite holds
 
@@ -56,7 +56,7 @@ scripts/aoex.sh vmcs generate specs-cli     # specs/run/cli/cli.yaml from the co
 scripts/aoex.sh vmcs generate man           # cli/man
 ```
 
-- The command table is `lib/core/src/surface.rs`; after a change regenerate the spec, the man pages and the atomic cards (`ao-ao/scripts/build/gen-atomic-cards.py`, `gen-wf-scripts.py`).
+- The command table is `lib/core/src/surface.rs`; after a change regenerate the spec, the man pages and the atomic cards (`ao/scripts/build/gen-atomic-cards.py`, `gen-wf-scripts.py`).
 - Local co-development builds against the sibling checkouts through a gitignored `.cargo/config.toml` `[patch]`.
 
 ## Documents

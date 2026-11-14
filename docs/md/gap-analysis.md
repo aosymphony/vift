@@ -16,7 +16,7 @@ kind: analysis
 - The suite's rows are the ones that span both members: VMs and containers in one view, the hosts under management, capacity per host, merged events, cross-member search, host onboarding and drain.
 - A competitor that manages only VMs (vCenter, Prism) or only containers (Portainer) is compared on the half it covers; the other half is n/a.
 - Rancher and OpenShift are compared on node-level and VM rows only: Kubernetes cluster management is out of AO's scope.
-- The member rows (VM lifecycle, container lifecycle, images) are in [`ao-vmmg/docs/md/gap-analysis.md`](../../../ao-vmmg/docs/md/gap-analysis.md) and [`ao-csmg/docs/md/gap-analysis.md`](../../../ao-csmg/docs/md/gap-analysis.md).
+- The member rows (VM lifecycle, container lifecycle, images) are in [`vmmg/docs/md/gap-analysis.md`](../../../vmmg/docs/md/gap-analysis.md) and [`csmg/docs/md/gap-analysis.md`](../../../csmg/docs/md/gap-analysis.md).
 
 ### 1.2 How the cells are filled
 
@@ -45,7 +45,7 @@ kind: analysis
 
 ### 2.2 The standard row groups
 
-- The groups and their ids: [`ao-ao/docs/md/gap-analysis-standard-rows.md`](../../../ao-ao/docs/md/gap-analysis-standard-rows.md).
+- The groups and their ids: [`ao/docs/md/gap-analysis-standard-rows.md`](../../../ao/docs/md/gap-analysis-standard-rows.md).
 - Notification destinations (N1–N26): vmcs raises no events of its own yet, so its only notice is a run's — partial where the notifier ntfr has the destination, missing where ntfr lacks it.
 - User exits (UX1–UX9): the shared parser's exit points; the commands not built yet do nothing for an exit to wrap.
 - Run constraints (RC1–RC6): every command runs under wlen like every family's; graded as the fleet's shared layer.
