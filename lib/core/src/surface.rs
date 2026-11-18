@@ -1,4 +1,4 @@
-//! The surface of `aoex vmcs` — every command, its help, its flags and the
+//! The surface of `aoex vift` — every command, its help, its flags and the
 //! phase that builds it (0 = built). The binary's clap tree, its man pages,
 //! its CLI spec and its atomic cards are generated from this table.
 
@@ -35,15 +35,15 @@ const PLATFORM_SUBS: &[Cmd] = &[
 ];
 
 const MEMBERS: &[Member] = &[
-    Member { code: "vmmg", title: "VM management", discipline: "vm" },
-    Member { code: "csmg", title: "container management", discipline: "container" },
+    Member { code: "vvft", title: "fault-tolerant virtualisation of VMs", discipline: "vm" },
+    Member { code: "vcft", title: "fault-tolerant virtualisation of containers", discipline: "container" },
 ];
 
 const COMMANDS: &[Cmd] = &[
     Cmd {
         name: "host",
         about: "The hosts under management: add, list, show, update, remove, check",
-        long: "A host is a machine under management — bare metal or itself a VM — with its connections and labels. One host commonly runs a hypervisor and an OCI engine at once; both members name it host:<name>. The host is an asset in uasm; vmcs holds its management binding.",
+        long: "A host is a machine under management — bare metal or itself a VM — with its connections and labels. One host commonly runs a hypervisor and an OCI engine at once; both members name it host:<name>. The host is an asset in uasm; vift holds its management binding.",
         phase: 0,
         flags: &[],
         subs: HOST_SUBS,
@@ -68,24 +68,24 @@ const COMMANDS: &[Cmd] = &[
     Cmd { name: "events", about: "The merged live event stream of both members", long: "", phase: 1, flags: &[HOST, FOLLOW], subs: &[] },
     Cmd { name: "search", about: "Find a VM or container by name, label, image or address across both members", long: "", phase: 1, flags: &[TEXT, OUTPUT], subs: &[] },
     Cmd { name: "members", about: "The members of the suite, their editions, and whether each is installed here", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
-    Cmd { name: "info", about: "What vmcs is, and which of its commands are built", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
-    Cmd { name: "docs", about: "The documents of vmcs, or one of them", long: "", phase: 0, flags: &[DOC, OUTPUT], subs: &[] },
-    Cmd { name: "config", about: "The settings of vmcs and the value each has here", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
+    Cmd { name: "info", about: "What vift is, and which of its commands are built", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
+    Cmd { name: "docs", about: "The documents of vift, or one of them", long: "", phase: 0, flags: &[DOC, OUTPUT], subs: &[] },
+    Cmd { name: "config", about: "The settings of vift and the value each has here", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "check", about: "The self-test: the message catalogue, the settings and the command table agree", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
 ];
 
-/// The family vmcs.
+/// The family vift.
 pub static FAMILY: Family = Family {
-    code: "vmcs",
-    binary: "aoex-vmcs",
-    title: "VM and container management suite",
-    about: "AO Platform — the vmcs family CLI: the VM and container management suite — the hosts under management, the combined estate of VMs and containers, its members vmmg and csmg",
-    long_about: "The family executor: every `aoex vmcs <verb> …` resolves to this binary.\n\n\
-        VMCS manages the customer's virtual machines and containers across the platforms they run on. \
+    code: "vift",
+    binary: "aoex-vift",
+    title: "fault-tolerant virtualisation suite",
+    about: "AO Platform — the vift family CLI: the VM and container management suite — the hosts under management, the combined estate of VMs and containers, its members vvft and vcft",
+    long_about: "The family executor: every `aoex vift <verb> …` resolves to this binary.\n\n\
+        VIFT manages the customer's virtual machines and containers across the platforms they run on. \
         The suite holds what its members share — the hosts under management, the model and the endpoint URIs, \
         the combined estate view across VMs and containers, the capacity per host — and installs its members: \
-        vmmg (virtual machines) and csmg (OCI containers, system containers, sandboxed and HPC containers, Wasm modules, images, registries).",
-    class: "suite (vm and container) · members vmmg (vm), csmg (container)",
+        vvft (virtual machines) and vcft (OCI containers, system containers, sandboxed and HPC containers, Wasm modules, images, registries).",
+    class: "suite (vm and container) · members vvft (vm), vcft (container)",
     suite: None,
     members: MEMBERS,
     community: "hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution)",

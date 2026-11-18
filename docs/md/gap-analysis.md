@@ -2,11 +2,11 @@
 kind: analysis
 ---
 
-# VMCS gap analysis
+# VIFT gap analysis
 
-## AO VM and container management against 9 products
+## AO fault-tolerant virtualisation against 9 products
 
-*Consumers: product management and sales engineering for vmcs, the authors of vmcs's why-we-win.md, vmcs's engineering roadmap*
+*Consumers: product management and sales engineering for vift, the authors of vift's why-we-win.md, vift's engineering roadmap*
 
 ## 1. Scope and method
 
@@ -16,20 +16,20 @@ kind: analysis
 - The suite's rows are the ones that span both members: VMs and containers in one view, the hosts under management, capacity per host, merged events, cross-member search, host onboarding and drain.
 - A competitor that manages only VMs (vCenter, Prism) or only containers (Portainer) is compared on the half it covers; the other half is n/a.
 - Rancher and OpenShift are compared on node-level and VM rows only: Kubernetes cluster management is out of AO's scope.
-- The member rows (VM lifecycle, container lifecycle, images) are in [`vmmg/docs/md/gap-analysis.md`](../../../vmmg/docs/md/gap-analysis.md) and [`csmg/docs/md/gap-analysis.md`](../../../csmg/docs/md/gap-analysis.md).
+- The member rows (VM lifecycle, container lifecycle, images) are in [`vvft/docs/md/gap-analysis.md`](../../../vvft/docs/md/gap-analysis.md) and [`vcft/docs/md/gap-analysis.md`](../../../vcft/docs/md/gap-analysis.md).
 
 ### 1.2 How the cells are filled
 
 - Grades: full, full†, partial, missing, to verify.
-- The vmcs column says what is built; a row that a later phase builds is graded missing and names its phase.
+- The vift column says what is built; a row that a later phase builds is graded missing and names its phase.
 - The competitor cells are to verify: the research with sources per product is part of the documentation phase; a cell is filled only with a source.
 - The licence tier a cell depends on is named in the cell (a community or business edition).
 
 ## 2. Feature matrix
 
-### 2.1 vmcs's own rows
+### 2.1 vift's own rows
 
-| Row | Capability | vmcs | VMware vCenter / Aria | Nutanix Prism | Proxmox VE | Cockpit | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
+| Row | Capability | vift | VMware vCenter / Aria | Nutanix Prism | Proxmox VE | Cockpit | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | V1 | One pane over several VM platforms and container engines | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V2 | VMs and containers in one inventory, with kind, host, state, owner | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -46,13 +46,13 @@ kind: analysis
 ### 2.2 The standard row groups
 
 - The groups and their ids: [`ao/docs/md/gap-analysis-standard-rows.md`](../../../ao/docs/md/gap-analysis-standard-rows.md).
-- Notification destinations (N1–N26): vmcs raises no events of its own yet, so its only notice is a run's — partial where the notifier ntfr has the destination, missing where ntfr lacks it.
+- Notification destinations (N1–N26): vift raises no events of its own yet, so its only notice is a run's — partial where the notifier ntfr has the destination, missing where ntfr lacks it.
 - User exits (UX1–UX9): the shared parser's exit points; the commands not built yet do nothing for an exit to wrap.
 - Run constraints (RC1–RC6): every command runs under wlen like every family's; graded as the fleet's shared layer.
-- Event correlation (EC1–EC6): missing until vmcs raises events (P1).
+- Event correlation (EC1–EC6): missing until vift raises events (P1).
 - Learning and fulfilment (LF): values, not grades; to fill when the activities are built.
 
-| Row | Capability | vmcs | VMware vCenter / Aria | Nutanix Prism | Proxmox VE | Cockpit | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
+| Row | Capability | vift | VMware vCenter / Aria | Nutanix Prism | Proxmox VE | Cockpit | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | N1 | Email (SMTP) notifications | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N2 | Generic outbound webhook (JSON POST) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -75,7 +75,7 @@ kind: analysis
 | N19 | SNMP trap | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N20 | ServiceNow incident | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N21 | Jira issue | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| N22 | Own incident record (AO: an isvf incident; elsewhere: the product's own incident or ITSM module) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| N22 | Own incident record (AO: an ifsv incident; elsewhere: the product's own incident or ITSM module) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N23 | Routing per family or area, event, severity and job | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N24 | Escalation and on-call (time-based levels, on-call rotas) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | N25 | Acknowledge / resolve back (two-way with the target) | **partial** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -110,9 +110,9 @@ kind: analysis
 | LF6 | Same activity on every surface (CLI · GUI · workflow step · REST) | **4 of 4** for the built verbs — one table, one card | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF7.1 | Side steps for the first run | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 
-## 3. Gaps — where vmcs is behind
+## 3. Gaps — where vift is behind
 
-- Every own row is a gap in phase P0: vmcs manages nothing yet.
+- Every own row is a gap in phase P0: vift manages nothing yet.
 - The order the gaps close in is the phase plan: P1 the first live slice, P2 the open breadth, P3 the commercial breadth, P4 the integration, P5 the GUI depth.
 
 ## 4. Outstanding features (target)

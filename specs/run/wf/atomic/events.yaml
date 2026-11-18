@@ -18,5 +18,5 @@ variables:
 tasks:
 - name: events
   command: >-
-    aoex vmcs events --follow "${FOLLOW}" --host "${HOST}"
+    aoex vift events --follow "${FOLLOW}" --host "${HOST}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

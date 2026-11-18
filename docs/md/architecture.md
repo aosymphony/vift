@@ -2,17 +2,17 @@
 kind: architecture
 ---
 
-# ao-vmcs architecture
+# ao-vift architecture
 
-## AO VM and container management — the place in the suite, the crates, the objects, the boundaries
+## AO fault-tolerant virtualisation — the place in the suite, the crates, the objects, the boundaries
 
 *Consumers: engineers, architects, technical reviewers*
 
 ## The place in the suite
 
-- The suite vmcs holds what its members share: the hosts under management, the model and the endpoint URIs, the clients of platforms that serve both members (Incus, Proxmox VE, OCI distribution), the combined estate view, the cross-member commands.
-- vmmg holds the VM platform clients, VM templates, VM disk images, VM snapshots and standalone microVMs.
-- csmg holds the OCI, system container, HPC and Wasm engine clients, the runtime classes, images, registries, signing, scanning and stacks.
+- The suite vift holds what its members share: the hosts under management, the model and the endpoint URIs, the clients of platforms that serve both members (Incus, Proxmox VE, OCI distribution), the combined estate view, the cross-member commands.
+- vvft holds the VM platform clients, VM templates, VM disk images, VM snapshots and standalone microVMs.
+- vcft holds the OCI, system container, HPC and Wasm engine clients, the runtime classes, images, registries, signing, scanning and stacks.
 - The members build with the suite's library crates (the `lib` plane); the suite installs its members (`DEP_FAMILIES`).
 - A platform that serves both members (Incus, Proxmox VE) has its client in the suite, so that no member depends on a sibling.
 
@@ -20,8 +20,8 @@ kind: architecture
 
 | Crate | Path | What |
 |---|---|---|
-| `vmcs-lib-core` | `lib/core` | the command table (`surface.rs`: every command, its help, flags and phase) and the verbs every VMCS family shares — `info`, `docs`, `config`, `check` and the catalogued answer of a command not built yet |
-| `aoex-vmcs` | `cli` | the command: its clap tree is built from the table; the shared parser of ao-clap (policies, empty values, the access gate); `serve` through ao-clap `command_spec::rest` |
+| `vift-lib-core` | `lib/core` | the command table (`surface.rs`: every command, its help, flags and phase) and the verbs every VIFT family shares — `info`, `docs`, `config`, `check` and the catalogued answer of a command not built yet |
+| `aoex-vift` | `cli` | the command: its clap tree is built from the table; the shared parser of ao-clap (policies, empty values, the access gate); `serve` through ao-clap `command_spec::rest` |
 
 - The table is the one definition: the man pages (`cli/man`), the CLI spec (`specs/run/cli/cli.yaml`) and the atomic cards (`specs/run/wf/atomic`) are generated from it.
 
@@ -29,8 +29,8 @@ kind: architecture
 
 | Object | Identity | What it carries |
 |---|---|---|
-| host | `host:<name>` | a machine under management — bare metal or itself a VM — with its connections and labels; the asset itself is in uasm, vmcs holds its management binding |
-| platform or engine | `<scheme>://<host-or-endpoint>[/<scope>]` | a provider instance of a member: a hypervisor or VM platform (vmmg), an OCI or system container engine (csmg) |
+| host | `host:<name>` | a machine under management — bare metal or itself a VM — with its connections and labels; the asset itself is in uasm, vift holds its management binding |
+| platform or engine | `<scheme>://<host-or-endpoint>[/<scope>]` | a provider instance of a member: a hypervisor or VM platform (vvft), an OCI or system container engine (vcft) |
 | workload (read-only union) | the member's URI | every VM and container of every registered platform, with its kind: vm · oci · system · sandbox · hpc · wasm |
 
 - An object command takes `--target <uri>`; the URI's scheme is the platform's or engine's kind, so no command has a `--kind`.
@@ -45,21 +45,21 @@ kind: architecture
 ## Rights
 
 - Every operation is gated by one permission, the same on CLI, REST and GUI: read, change, operate, configure, provider-admin, provider-operator, approve, and console for interactive access (operate until the console permission exists).
-- The scope of a grant is `ao:vmcs:<object-kind>:<uri>`, so a grant can be narrowed to a host, a platform or a label.
+- The scope of a grant is `ao:vift:<object-kind>:<uri>`, so a grant can be narrowed to a host, a platform or a label.
 - Destructive operations on workloads labelled env=prod need an approval by a second person.
 - Append-only records (events, the audit of power operations, runs) have no update and no delete.
 
 ## The boundaries
 
-| Not in VMCS | Owner |
+| Not in VIFT | Owner |
 |---|---|
 | VM and container backup, restore, recovery, archive, restore drills | prot |
 | storage-consistency snapshots held during a pack | snap |
 | discovery sweeps of unknown estates | disc |
-| the asset register (hosts, VMs, system containers, registries as assets) | uasm, written through iasm |
+| the asset register (hosts, VMs, system containers, registries as assets) | uasm, written through icas |
 | cross-platform migration (V2V), container re-platforming | migr |
 | running AO's own workloads, batch HPC jobs | wlen |
-| guest patching and configuration | ilcm |
+| guest patching and configuration | iclc |
 | health checks, triggers, SLA | moni |
 | metrics, logs, dashboards | obsv |
 | delivery of notices | ntfr |

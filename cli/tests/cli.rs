@@ -1,17 +1,17 @@
-//! THE COMMAND OF vmcs END TO END (hermetic: this package's binary only,
+//! THE COMMAND OF vift END TO END (hermetic: this package's binary only,
 //! AO_HOME, AO_DATA, HOME and the users file under a temporary directory):
 //!
 //! * `--help` lists every command of the table, and `serve`;
 //! * a command not built yet is refused with its catalogued message
-//!   (VMCS1001E, its phase) and exit 2 — nothing is done;
+//!   (VIFT1001E, its phase) and exit 2 — nothing is done;
 //! * the built verbs answer: info, docs, config, check, members;
 //! * the shared verbs work: `policy` (ao-clap) and `serve` (the REST API).
 
 use std::io::{Read, Write};
 use std::process::{Command, Output, Stdio};
 
-const FAMILY: &str = "vmcs";
-const BIN: &str = env!("CARGO_BIN_EXE_aoex-vmcs");
+const FAMILY: &str = "vift";
+const BIN: &str = env!("CARGO_BIN_EXE_aoex-vift");
 
 struct Estate(tempfile::TempDir);
 
@@ -62,7 +62,7 @@ fn a_command_not_built_yet_is_refused_with_its_message() {
     let o = e.run(&["host", "add"]);
     assert_eq!(o.status.code(), Some(2), "{}", text(&o));
     let t = text(&o);
-    assert!(t.contains("VMCS1001E") && t.contains("not built yet (phase P1"), "{t}");
+    assert!(t.contains("VIFT1001E") && t.contains("not built yet (phase P1"), "{t}");
     assert!(o.stdout.is_empty(), "nothing on stdout: {t}");
     // its help still shows the command
     let h = e.run(&["host", "add",  "--help"]);
@@ -90,13 +90,13 @@ fn check_config_and_docs_answer() {
     assert_eq!(v["ok"], true, "{v}");
     let o = e.run(&["config", "--output", "json"]);
     assert!(o.status.success(), "{}", text(&o));
-    assert!(String::from_utf8_lossy(&o.stdout).contains("vmcs.runs.wl-launch"));
+    assert!(String::from_utf8_lossy(&o.stdout).contains("vift.runs.wl-launch"));
     let o = e.run(&["docs", "--output", "json"]);
     assert!(o.status.success(), "{}", text(&o));
     assert!(String::from_utf8_lossy(&o.stdout).contains("\"architecture\""), "{}", text(&o));
     let o = e.run(&["docs", "--name", "no-such-document"]);
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
-    assert!(text(&o).contains("VMCS1004E"), "{}", text(&o));
+    assert!(text(&o).contains("VIFT1004E"), "{}", text(&o));
 }
 
 #[test]
@@ -108,16 +108,16 @@ fn policy_is_the_fleets() {
 }
 
 #[test]
-fn members_lists_vmmg_and_csmg() {
+fn members_lists_vvft_and_vcft() {
     let e = Estate::new();
     let o = e.run(&["members", "--output", "json"]);
     assert!(o.status.success(), "{}", text(&o));
     let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
     let names: Vec<&str> = v["members"].as_array().unwrap().iter().map(|m| m["family"].as_str().unwrap()).collect();
-    assert_eq!(names, ["vmmg", "csmg"]);
+    assert_eq!(names, ["vvft", "vcft"]);
     // nothing is installed in the scratch estate
     assert!(v["members"].as_array().unwrap().iter().all(|m| m["installed"] == false), "{v}");
-    assert!(text(&o).contains("VMCS1010I"), "{}", text(&o));
+    assert!(text(&o).contains("VIFT1010I"), "{}", text(&o));
 }
 
 fn get(port: u16, path: &str) -> String {

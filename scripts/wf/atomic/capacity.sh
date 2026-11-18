@@ -32,6 +32,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: capacity"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vmcs capacity --host "${HOST}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift capacity --host "${HOST}" --output "${OUTPUT}"
 
 log "capacity complete."

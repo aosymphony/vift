@@ -17,5 +17,5 @@ variables:
 tasks:
 - name: check
   command: >-
-    aoex vmcs check --output "${OUTPUT}"
+    aoex vift check --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

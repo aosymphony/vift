@@ -6,7 +6,7 @@ name: config
 kind: atomic
 group: execute
 description: |-
-  The settings of vmcs and the value each has here
+  The settings of vift and the value each has here
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
@@ -17,5 +17,5 @@ variables:
 tasks:
 - name: config
   command: >-
-    aoex vmcs config --output "${OUTPUT}"
+    aoex vift config --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

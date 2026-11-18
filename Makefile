@@ -1,4 +1,4 @@
-# ao-vmcs — developer entry points. See ../ao/LAYOUT-conventions.md.
+# ao-vift — developer entry points. See ../ao/LAYOUT-conventions.md.
 .PHONY: help build tests unit-tests integration-tests doc-tests \
 mutation-tests cli-tests catalog man check-man docs deploy undeploy verify \
 fmt clippy
@@ -11,45 +11,45 @@ build:        ## cargo build the workspace
 	cargo build --workspace
 
 tests:             ## the five TEST suites; catalog + mutants are opt-in
-	bash scripts/aoex.sh vmcs test --skip mutation --skip catalog
+	bash scripts/aoex.sh vift test --skip mutation --skip catalog
 
 unit-tests:        ## the #[cfg(test)] modules inside the crates
-	bash scripts/aoex.sh vmcs test unit
+	bash scripts/aoex.sh vift test unit
 
 integration-tests: ## tests/*.rs — each its own crate, public API only
-	bash scripts/aoex.sh vmcs test integration
+	bash scripts/aoex.sh vift test integration
 
 doc-tests:         ## the examples in the doc comments
-	bash scripts/aoex.sh vmcs test doc
+	bash scripts/aoex.sh vift test doc
 
 mutation-tests:    ## does a test actually ASSERT? (cargo-mutants; slow)
-	bash scripts/aoex.sh vmcs test mutation
+	bash scripts/aoex.sh vift test mutation
 
 cli-tests:         ## the shell scenario suite (specs/test/cli/scenarios.tab)
-	bash scripts/aoex.sh vmcs test cli
+	bash scripts/aoex.sh vift test cli
 
 catalog:           ## what is testable here, and what tests it
-	bash scripts/aoex.sh vmcs test catalog
+	bash scripts/aoex.sh vift test catalog
 
 
 man:          ## regenerate committed man pages from the clap tree
-	bash scripts/aoex.sh vmcs generate man
+	bash scripts/aoex.sh vift generate man
 
 docs:         ## build the API docs into target/doc
-	bash scripts/aoex.sh vmcs generate docs
+	bash scripts/aoex.sh vift generate docs
 
 check-man:    ## fail if committed man pages drift from the CLI
-	bash scripts/aoex.sh vmcs generate man >/dev/null && git diff --quiet -- cli/man \
+	bash scripts/aoex.sh vift generate man >/dev/null && git diff --quiet -- cli/man \
 	  || { echo "man pages stale — commit the regenerated cli/man"; exit 1; }
 
 deploy:            ## deploy by the host method, into $$AO_HOME (default /usr/local)
-	bash scripts/aoex.sh vmcs install host
+	bash scripts/aoex.sh vift install host
 
 undeploy:          ## remove the host deployment
-	bash scripts/aoex.sh vmcs uninstall host
+	bash scripts/aoex.sh vift uninstall host
 
 verify:            ## check the host install: present, current, unmodified
-	bash scripts/aoex.sh vmcs verify host
+	bash scripts/aoex.sh vift verify host
 
 
 

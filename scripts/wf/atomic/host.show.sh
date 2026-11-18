@@ -32,6 +32,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: show"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vmcs host show --name "${NAME}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift host show --name "${NAME}" --output "${OUTPUT}"
 
 log "host show complete."

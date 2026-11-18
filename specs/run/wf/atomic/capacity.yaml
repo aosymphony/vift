@@ -18,5 +18,5 @@ variables:
 tasks:
 - name: capacity
   command: >-
-    aoex vmcs capacity --host "${HOST}" --output "${OUTPUT}"
+    aoex vift capacity --host "${HOST}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

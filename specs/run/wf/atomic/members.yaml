@@ -17,5 +17,5 @@ variables:
 tasks:
 - name: members
   command: >-
-    aoex vmcs members --output "${OUTPUT}"
+    aoex vift members --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

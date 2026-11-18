@@ -3,9 +3,9 @@ kind: reference
 topic: providers
 ---
 
-# VMCS providers
+# VIFT providers
 
-*The platforms and engines AO VM and container management works with, how it reaches them and the phase that builds each client. No client is built yet; each provider is declared, not runnable.*
+*The platforms and engines AO fault-tolerant virtualisation works with, how it reaches them and the phase that builds each client. No client is built yet; each provider is declared, not runnable.*
 
 ## The rules
 
@@ -17,10 +17,10 @@ topic: providers
 
 | Provider | Reach | Licence | Phase | Also used by (same client) |
 |---|---|---|---|---|
-| Incus / LXD | REST over unix socket / HTTPS (client certificate) | open | P2 | vmmg (Incus VMs), csmg (system containers) — client in vmcs |
-| Proxmox VE | REST `/api2/json` (API token) | open (AGPL) | P2 | vmmg (QEMU VMs), csmg (LXC) — client in vmcs |
-| OCI distribution registries | OCI distribution API (Harbor, Quay, Docker Hub, GHCR, Artifactory, Nexus, Zot, distribution, ECR/ACR/GCR) | open / commercial | P1 | csmg (images), vmmg (KubeVirt containerDisk, OCI-packaged VM templates) |
-| host connectivity (ssh, WinRM) | ssh, WinRM | open | P1 | both members, `vmcs host check` |
+| Incus / LXD | REST over unix socket / HTTPS (client certificate) | open | P2 | vvft (Incus VMs), vcft (system containers) — client in vift |
+| Proxmox VE | REST `/api2/json` (API token) | open (AGPL) | P2 | vvft (QEMU VMs), vcft (LXC) — client in vift |
+| OCI distribution registries | OCI distribution API (Harbor, Quay, Docker Hub, GHCR, Artifactory, Nexus, Zot, distribution, ECR/ACR/GCR) | open / commercial | P1 | vcft (images), vvft (KubeVirt containerDisk, OCI-packaged VM templates) |
+| host connectivity (ssh, WinRM) | ssh, WinRM | open | P1 | both members, `vift host check` |
 
 ## Tests (target)
 

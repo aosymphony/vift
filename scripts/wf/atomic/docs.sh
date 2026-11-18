@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # docs.sh — standalone shell form of ../../../specs/run/wf/atomic/docs.yaml.
-# The documents of vmcs, or one of them
+# The documents of vift, or one of them
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --name, --output, --time-limit, --memory-limit
@@ -31,6 +31,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: docs"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vmcs docs --name "${NAME}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift docs --name "${NAME}" --output "${OUTPUT}"
 
 log "docs complete."

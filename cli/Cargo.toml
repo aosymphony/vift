@@ -1,22 +1,22 @@
 [package]
-name = "aoex-vmcs"
+name = "aoex-vift"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 readme.workspace = true
-description = "aoex vmcs — the VM and container management suite: hosts, platforms, inventory, capacity, events, search, members"
+description = "aoex vift — the VM and container management suite: hosts, platforms, inventory, capacity, events, search, members"
 publish = false
 
 [[bin]]
-name = "aoex-vmcs"
+name = "aoex-vift"
 path = "src/main.rs"
 
 [dependencies]
-vmcs-lib-core = { path = "../lib/core" }
+vift-lib-core = { path = "../lib/core" }
 # THE FLEET POLICY (policy set | get, --policy P) and the REST API
-# (`aoex vmcs serve`, the shared activity API of ao-clap)
+# (`aoex vift serve`, the shared activity API of ao-clap)
 command-spec = { workspace = true, features = ["rest"] }
 clap.workspace = true
 clap_mangen.workspace = true

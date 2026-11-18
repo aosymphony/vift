@@ -31,6 +31,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: list"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vmcs platform list --host "${HOST}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift platform list --host "${HOST}" --output "${OUTPUT}"
 
 log "platform list complete."

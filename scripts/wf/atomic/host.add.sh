@@ -39,6 +39,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: add"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vmcs host add --address "${ADDRESS}" --connection "${CONNECTION}" --label "${LABEL}" --name "${NAME}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift host add --address "${ADDRESS}" --connection "${CONNECTION}" --label "${LABEL}" --name "${NAME}" --output "${OUTPUT}"
 
 log "host add complete."

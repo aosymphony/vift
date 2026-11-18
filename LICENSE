@@ -1,4 +1,4 @@
-ao-vmcs — licence
+ao-vift — licence
 =================
 
 Copyright (c) AOmation GmbH. All rights reserved.
@@ -15,9 +15,9 @@ General Public License, version 3 only — SPDX: AGPL-3.0-only):
   hosts, inventory, the combined estate view, events, the capacity read-
   out, the shared clients (Incus, Proxmox, OCI distribution).
 
-Enterprise edition (`vmcs.enterprise`, closed source — SPDX:
+Enterprise edition (`vift.enterprise`, closed source — SPDX:
 LicenseRef-AO-Commercial; usable only under a signed AO licence that names
-`vmcs.enterprise`):
+`vift.enterprise`):
 
   host drain and retire across the members, search and reporting beyond
   one estate, placement advice.

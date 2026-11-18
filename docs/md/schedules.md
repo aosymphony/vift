@@ -3,9 +3,9 @@ kind: reference
 topic: schedules
 ---
 
-# VMCS schedules
+# VIFT schedules
 
-*When AO VM and container management's commands run. VMCS ships no schedule; every command runs when it is called, or when a stored command with a schedule calls it (wfen).*
+*When AO fault-tolerant virtualisation's commands run. VIFT ships no schedule; every command runs when it is called, or when a stored command with a schedule calls it (wfen).*
 
 ## Schedules this family is made for (target)
 

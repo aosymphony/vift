@@ -3,16 +3,16 @@ kind: reference
 topic: commands
 ---
 
-# VMCS commands
+# VIFT commands
 
-## Every vmcs command — its purpose and its phase
+## Every vift command — its purpose and its phase
 
 *Consumers: operators, engineers, workflow authors*
 
-- The table is generated from the command (`aoex vmcs info --output json`); `aoex vmcs <command> --help` gives each one's parameters.
-- Phase P0 = built; a command of a later phase answers `VMCS1001E` "not built yet" and exits 2.
+- The table is generated from the command (`aoex vift info --output json`); `aoex vift <command> --help` gives each one's parameters.
+- Phase P0 = built; a command of a later phase answers `VIFT1001E` "not built yet" and exits 2.
 - Every command also takes `--policy <name>|none` (the fleet's parameter policies); `policy set | get` stores and reads them.
-- `aoex vmcs serve` is the family's REST API (`/api/v1/vmcs`).
+- `aoex vift serve` is the family's REST API (`/api/v1/vift`).
 
 | Command | Sub-command | Group | Purpose | Phase |
 |---|---|---|---|---|
@@ -29,27 +29,27 @@ topic: commands
 | `events` |  | execute | The merged live event stream of both members | P1 |
 | `search` |  | execute | Find a VM or container by name, label, image or address across both members | P1 |
 | `members` |  | execute | The members of the suite, their editions, and whether each is installed here | P0 |
-| `info` |  | execute | What vmcs is, and which of its commands are built | P0 |
-| `docs` |  | execute | The documents of vmcs, or one of them | P0 |
-| `config` |  | execute | The settings of vmcs and the value each has here | P0 |
+| `info` |  | execute | What vift is, and which of its commands are built | P0 |
+| `docs` |  | execute | The documents of vift, or one of them | P0 |
+| `config` |  | execute | The settings of vift and the value each has here | P0 |
 | `check` |  | execute | The self-test: the message catalogue, the settings and the command table agree | P0 |
 | `policy` | `set`, `get` | govern | the fleet's parameter policies (ao-clap) | P0 |
-| `serve` | | — | the REST API of vmcs (ao-clap) | P0 |
+| `serve` | | — | the REST API of vift (ao-clap) | P0 |
 
 ## Examples
 
 ```sh
-aoex vmcs info
-aoex vmcs members
-aoex vmcs inventory --host host:kvm1 --kind vm
-aoex vmcs capacity
+aoex vift info
+aoex vift members
+aoex vift inventory --host host:kvm1 --kind vm
+aoex vift capacity
 ```
 
-- `aoex vmcs members` answers today.
-- `aoex vmcs inventory --host host:kvm1` answers "not built yet" with its phase and exits 2.
+- `aoex vift members` answers today.
+- `aoex vift inventory --host host:kvm1` answers "not built yet" with its phase and exits 2.
 
 ## The suite's compound cards (target)
 
-- `host-onboard` — vmcs host add → vmcs host check → disc sweep of the host → iasm ingest → vmmg/csmg platform probe → moni check bind (P4).
-- `host-drain` — vmmg vm migrate every VM off → csmg stop or move the system containers → approve (P4).
-- `host-retire` — host-drain → vmcs host remove → uasm retire (P4).
+- `host-onboard` — vift host add → vift host check → disc sweep of the host → icas ingest → vvft/vcft platform probe → moni check bind (P4).
+- `host-drain` — vvft vm migrate every VM off → vcft stop or move the system containers → approve (P4).
+- `host-retire` — host-drain → vift host remove → uasm retire (P4).

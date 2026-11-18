@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # config.sh — standalone shell form of ../../../specs/run/wf/atomic/config.yaml.
-# The settings of vmcs and the value each has here
+# The settings of vift and the value each has here
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --output, --time-limit, --memory-limit
@@ -29,6 +29,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: config"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vmcs config --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift config --output "${OUTPUT}"
 
 log "config complete."

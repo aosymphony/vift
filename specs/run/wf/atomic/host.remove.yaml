@@ -19,5 +19,5 @@ variables:
 tasks:
 - name: remove
   command: >-
-    aoex vmcs host remove --force "${FORCE}" --name "${NAME}" --output "${OUTPUT}"
+    aoex vift host remove --force "${FORCE}" --name "${NAME}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

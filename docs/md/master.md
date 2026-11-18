@@ -2,34 +2,34 @@
 kind: overview
 ---
 
-# VMCS master
+# VIFT master
 
-## AO VM and container management — The VM and container management suite: the hosts under management, the combined estate of VMs and containers, and its members vmmg and csmg.
+## AO fault-tolerant virtualisation — The VM and container management suite: the hosts under management, the combined estate of VMs and containers, and its members vvft and vcft.
 
-*Consumers: product management, sales engineering, operators, engineers new to vmcs*
+*Consumers: product management, sales engineering, operators, engineers new to vift*
 
 ## What it is
 
-- VMCS manages the customer's virtual machines and containers across the platforms they run on, from one CLI, one REST API and one GUI, with AO's rights, policies, workflows, notifications and audit.
+- VIFT manages the customer's virtual machines and containers across the platforms they run on, from one CLI, one REST API and one GUI, with AO's rights, policies, workflows, notifications and audit.
 - The suite keeps no workloads of its own: its members hold them.
-- vmmg manages virtual machines on hypervisors and VM platforms.
-- csmg manages OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, and the images and registries they come from.
+- vvft manages virtual machines on hypervisors and VM platforms.
+- vcft manages OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, and the images and registries they come from.
 - The suite holds what both members share: the hosts under management, the object vocabulary and the endpoint URIs, the clients of platforms that serve both members (Incus, Proxmox VE, OCI distribution), the combined estate view and the cross-member commands.
-- The suite installs both members (`DEP_FAMILIES="vmmg csmg"`).
+- The suite installs both members (`DEP_FAMILIES="vvft vcft"`).
 
-| classification | suite (vm and container) · members vmmg (vm), csmg (container) |
+| classification | suite (vm and container) · members vvft (vm), vcft (container) |
 |---|---|
-| command | `aoex vmcs` (binary `aoex-vmcs`) |
-| messages | `VMCS<NNNN><severity>` (`specs/msgs/messages.yaml`) |
-| REST API | `aoex vmcs serve` — `/api/v1/vmcs` |
+| command | `aoex vift` (binary `aoex-vift`) |
+| messages | `VIFT<NNNN><severity>` (`specs/msgs/messages.yaml`) |
+| REST API | `aoex vift serve` — `/api/v1/vift` |
 | GUI | the family's windows in the group Estate operations |
-| members | vmmg (VM management, discipline vm), csmg (container management, discipline container) |
+| members | vvft (VM management, discipline vm), vcft (container management, discipline container) |
 
 ## Where it stands
 
-- vmcs is in phase P0, the skeleton: the command, its catalogues, its REST API and its GUI exist; it manages nothing yet.
-- A command of a later phase answers `VMCS1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something.
-- `aoex vmcs info` lists every command with its phase.
+- vift is in phase P0, the skeleton: the command, its catalogues, its REST API and its GUI exist; it manages nothing yet.
+- A command of a later phase answers `VIFT1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something.
+- `aoex vift info` lists every command with its phase.
 
 | Phase | What it brings | Commands |
 |---|---|---|
@@ -39,7 +39,7 @@ kind: overview
 ## The editions
 
 - Community: hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution).
-- Enterprise (`vmcs.enterprise`): host drain and retire across the members, search and reporting beyond one estate, placement advice.
+- Enterprise (`vift.enterprise`): host drain and retire across the members, search and reporting beyond one estate, placement advice.
 
 ## The documents
 

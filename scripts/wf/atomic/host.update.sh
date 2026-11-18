@@ -38,6 +38,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: update"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vmcs host update --address "${ADDRESS}" --connection "${CONNECTION}" --label "${LABEL}" --name "${NAME}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift host update --address "${ADDRESS}" --connection "${CONNECTION}" --label "${LABEL}" --name "${NAME}" --output "${OUTPUT}"
 
 log "host update complete."

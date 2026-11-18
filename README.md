@@ -1,13 +1,13 @@
-# ao-vmcs — VM and container management, the suite
+# ao-vift — fault-tolerant virtualisation, the suite
 
-**The customer's virtual machines and containers, across the platforms they run on, from one command, one REST API and one GUI — and the members that hold them.** VMCS is a suite: the VMs are vmmg's, the containers csmg's; the suite holds what both share.
+**The customer's virtual machines and containers, across the platforms they run on, from one command, one REST API and one GUI — and the members that hold them.** VIFT is a suite: the VMs are vvft's, the containers vcft's; the suite holds what both share.
 
-> **suite (vm and container)** · members **vmmg** (vm), **csmg** (container) · surfaces: **CLI** (`aoex vmcs`) · **REST** (`aoex vmcs serve`, `/api/v1/vmcs`) · **GUI** (group Estate operations)
+> **suite (vm and container)** · members **vvft** (vm), **vcft** (container) · surfaces: **CLI** (`aoex vift`) · **REST** (`aoex vift serve`, `/api/v1/vift`) · **GUI** (group Estate operations)
 
 | member | what it holds | the command |
 |---|---|---|
-| [ao-vmmg](../vmmg/README.md) — VM management | virtual machines on KVM/libvirt, VMware vSphere, Hyper-V, Proxmox VE and the other VM platforms | `aoex vmmg` |
-| [ao-csmg](../csmg/README.md) — container management | OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images, registries | `aoex csmg` |
+| [ao-vvft](../vvft/README.md) — fault-tolerant virtualisation of VMs | virtual machines on KVM/libvirt, VMware vSphere, Hyper-V, Proxmox VE and the other VM platforms | `aoex vvft` |
+| [ao-vcft](../vcft/README.md) — fault-tolerant virtualisation of containers | OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images, registries | `aoex vcft` |
 
 ## What the suite holds
 
@@ -20,31 +20,31 @@
 ## Where it stands
 
 - Phase P0, the skeleton: the command, its catalogues, its REST API and its GUI windows; it manages nothing yet.
-- 5 of 17 commands are built; every other one answers `VMCS1001E` "not built yet (phase Pn …)" and exits 2.
-- `aoex vmcs info` lists every command with its phase; [`docs/md/commands.md`](docs/md/commands.md) is the same table.
+- 5 of 17 commands are built; every other one answers `VIFT1001E` "not built yet (phase Pn …)" and exits 2.
+- `aoex vift info` lists every command with its phase; [`docs/md/commands.md`](docs/md/commands.md) is the same table.
 
 ## The command
 
 ```
-aoex vmcs host add|list|show|update|remove|check
-aoex vmcs platform list|show
-aoex vmcs inventory
-aoex vmcs capacity
-aoex vmcs events
-aoex vmcs search
-aoex vmcs members
-aoex vmcs info
-aoex vmcs docs
-aoex vmcs config
-aoex vmcs check
-aoex vmcs policy set|get
-aoex vmcs serve
+aoex vift host add|list|show|update|remove|check
+aoex vift platform list|show
+aoex vift inventory
+aoex vift capacity
+aoex vift events
+aoex vift search
+aoex vift members
+aoex vift info
+aoex vift docs
+aoex vift config
+aoex vift check
+aoex vift policy set|get
+aoex vift serve
 ```
 
 ## The editions
 
 - Community: hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution).
-- Enterprise (`vmcs.enterprise`): host drain and retire across the members, search and reporting beyond one estate, placement advice.
+- Enterprise (`vift.enterprise`): host drain and retire across the members, search and reporting beyond one estate, placement advice.
 - The licences: [`LICENSE`](LICENSE).
 
 ## Build and test
@@ -52,8 +52,8 @@ aoex vmcs serve
 ```sh
 cargo build
 cargo test
-scripts/aoex.sh vmcs generate specs-cli     # specs/run/cli/cli.yaml from the command table
-scripts/aoex.sh vmcs generate man           # cli/man
+scripts/aoex.sh vift generate specs-cli     # specs/run/cli/cli.yaml from the command table
+scripts/aoex.sh vift generate man           # cli/man
 ```
 
 - The command table is `lib/core/src/surface.rs`; after a change regenerate the spec, the man pages and the atomic cards (`ao/scripts/build/gen-atomic-cards.py`, `gen-wf-scripts.py`).

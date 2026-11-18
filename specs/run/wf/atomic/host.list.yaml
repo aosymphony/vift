@@ -18,5 +18,5 @@ variables:
 tasks:
 - name: list
   command: >-
-    aoex vmcs host list --label "${LABEL}" --output "${OUTPUT}"
+    aoex vift host list --label "${LABEL}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

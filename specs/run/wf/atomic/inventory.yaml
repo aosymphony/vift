@@ -22,5 +22,5 @@ variables:
 tasks:
 - name: inventory
   command: >-
-    aoex vmcs inventory --host "${HOST}" --kind "${KIND}" --label "${LABEL}" --output "${OUTPUT}" --owner "${OWNER}" --state "${STATE}"
+    aoex vift inventory --host "${HOST}" --kind "${KIND}" --label "${LABEL}" --output "${OUTPUT}" --owner "${OWNER}" --state "${STATE}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

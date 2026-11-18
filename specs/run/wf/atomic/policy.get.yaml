@@ -19,5 +19,5 @@ variables:
 tasks:
 - name: get
   command: >-
-    aoex vmcs policy get --command "${COMMAND}" --json "${JSON}" --name "${NAME}"
+    aoex vift policy get --command "${COMMAND}" --json "${JSON}" --name "${NAME}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

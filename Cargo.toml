@@ -1,7 +1,7 @@
-# Workspace of the VM and container management suite `vmcs`: the suite's
-# library (lib/core, crate `vmcs-lib-core`: the command table and the verbs
-# every VMCS family shares) and the family's command (cli/, binary
-# `aoex-vmcs`). The members vmmg (virtual machines) and csmg (containers)
+# Workspace of the VM and container management suite `vift`: the suite's
+# library (lib/core, crate `vift-lib-core`: the command table and the verbs
+# every VIFT family shares) and the family's command (cli/, binary
+# `aoex-vift`). The members vvft (virtual machines) and vcft (containers)
 # are repositories of their own; this suite installs them (repo.conf
 # DEP_FAMILIES).
 #

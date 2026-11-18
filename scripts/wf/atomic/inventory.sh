@@ -40,6 +40,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: inventory"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vmcs inventory --host "${HOST}" --kind "${KIND}" --label "${LABEL}" --output "${OUTPUT}" --owner "${OWNER}" --state "${STATE}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift inventory --host "${HOST}" --kind "${KIND}" --label "${LABEL}" --output "${OUTPUT}" --owner "${OWNER}" --state "${STATE}"
 
 log "inventory complete."

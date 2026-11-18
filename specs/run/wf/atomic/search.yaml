@@ -18,5 +18,5 @@ variables:
 tasks:
 - name: search
   command: >-
-    aoex vmcs search --output "${OUTPUT}" --text "${TEXT}"
+    aoex vift search --output "${OUTPUT}" --text "${TEXT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

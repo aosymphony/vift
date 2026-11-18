@@ -33,6 +33,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: remove"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vmcs host remove --force "${FORCE}" --name "${NAME}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift host remove --force "${FORCE}" --name "${NAME}" --output "${OUTPUT}"
 
 log "host remove complete."

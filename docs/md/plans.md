@@ -3,9 +3,9 @@ kind: reference
 topic: plans
 ---
 
-# VMCS plans
+# VIFT plans
 
-*What AO VM and container management will run, and when — as the workflow engine plans it. VMCS ships no plan of its own; its scheduled commands stand in the engine's plan with every other family's ([`wfen/docs/md/plans.md`](../../../wfen/docs/md/plans.md)).*
+*What AO fault-tolerant virtualisation will run, and when — as the workflow engine plans it. VIFT ships no plan of its own; its scheduled commands stand in the engine's plan with every other family's ([`wfen/docs/md/plans.md`](../../../wfen/docs/md/plans.md)).*
 
 ## The plan
 

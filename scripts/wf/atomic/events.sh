@@ -31,6 +31,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: events"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vmcs events --follow "${FOLLOW}" --host "${HOST}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift events --follow "${FOLLOW}" --host "${HOST}"
 
 log "events complete."

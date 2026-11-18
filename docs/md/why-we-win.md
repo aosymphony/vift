@@ -2,9 +2,9 @@
 kind: positioning
 ---
 
-# VMCS — Why We Win
+# VIFT — Why We Win
 
-*The VM and container management suite: the hosts under management, the combined estate of VMs and containers, and its members vmmg and csmg. The positioning as it is planned; every claim below is a target until its phase lands, and the gap analysis says which.*
+*The VM and container management suite: the hosts under management, the combined estate of VMs and containers, and its members vvft and vcft. The positioning as it is planned; every claim below is a target until its phase lands, and the gap analysis says which.*
 
 *Companion to [gap-analysis.md](./gap-analysis.md).*
 
