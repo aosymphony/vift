@@ -5,7 +5,8 @@
 # command with its phase; `check` finds the catalogues and the command table
 # in agreement; a command of a later phase (`host add`) is refused with
 # VIFT1001E and exit 2, and leaves nothing behind; the members answer the
-# same way (`aoex vvft vm start`, `aoex vcft container run`).
+# same way (each member's first command its `info` lists as not built; a
+# member with every command built has nothing to refuse).
 name: suite-skeleton
 description: |-
   Scenario: the vift suite and its members in phase P0 — the built verbs
@@ -48,10 +49,16 @@ tasks:
     && test ! -s "${WORK}"/add.out
 - name: the-members-refuse-the-same-way
   command: >-
-    rc=0; aoex vvft list templates --target libvirt+ssh://kvm1/system 2> "${WORK}"/vm.err || rc=$?;
-    test "$rc" -eq 2 && grep -q 'VVFT1001E' "${WORK}"/vm.err
-    && rc=0 && { aoex vcft list registries 2> "${WORK}"/ct.err || rc=$?; }
-    && test "$rc" -eq 2 && grep -q 'VCFT1001E' "${WORK}"/ct.err
+    for m in vvft vcft; do
+    M=$(echo "$m" | tr a-z A-Z);
+    aoex "$m" info --output json > "${WORK}/$m-info.json" || { echo "aoex $m info failed"; exit 1; };
+    cmd=$(python3 -c 'import json,sys; v=json.load(open(sys.argv[1]));
+    print(next((c["command"] for c in v["commands"] if not c["built"]), ""))' "${WORK}/$m-info.json") || exit 1;
+    if [ -z "$cmd" ]; then echo "$m: every command is built, none to refuse"; continue; fi;
+    rc=0; aoex "$m" $cmd 2> "${WORK}/$m.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex $m $cmd: exit $rc, want 2"; exit 1; };
+    grep -q "${M}1001E" "${WORK}/$m.err" || { echo "aoex $m $cmd: no ${M}1001E"; cat "${WORK}/$m.err"; exit 1; };
+    done
 edges:
 - from: help-lists-every-command
   to: members-are-vvft-and-vcft
