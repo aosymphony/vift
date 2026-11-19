@@ -48,9 +48,9 @@ tasks:
     && test ! -s "${WORK}"/add.out
 - name: the-members-refuse-the-same-way
   command: >-
-    rc=0; aoex vvft vm start --target libvirt+ssh://kvm1/system/web01 2> "${WORK}"/vm.err || rc=$?;
+    rc=0; aoex vvft list templates --target libvirt+ssh://kvm1/system 2> "${WORK}"/vm.err || rc=$?;
     test "$rc" -eq 2 && grep -q 'VVFT1001E' "${WORK}"/vm.err
-    && rc=0 && { aoex vcft container run --target podman://h1/web --image oci://docker.io/library/nginx:1.27 2> "${WORK}"/ct.err || rc=$?; }
+    && rc=0 && { aoex vcft list registries 2> "${WORK}"/ct.err || rc=$?; }
     && test "$rc" -eq 2 && grep -q 'VCFT1001E' "${WORK}"/ct.err
 edges:
 - from: help-lists-every-command
