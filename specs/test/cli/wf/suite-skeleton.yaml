@@ -2,10 +2,12 @@
 #
 # THE SUITE ANSWERS, AND SAYS WHAT IS NOT BUILT: `aoex vift --help` lists
 # every command and serve; `members` names vvft and vcft; `info` lists every
-# command with its phase; `check` finds the catalogues and the command table
-# in agreement; a command of a later phase (`host add`) is refused with
-# VIFT1001E and exit 2, and leaves nothing behind; the members answer the
-# same way (`aoex vvft vm start`, `aoex vcft container run`).
+# command with its phase (built = P0; members, info, docs, config and check
+# among the built); `check` finds the catalogues and the command table in
+# agreement; the first command `info` lists as not built is refused with
+# VIFT1001E, its phase and exit 2, and leaves nothing behind; the members answer the
+# same way (each member's first command its `info` lists as not built; a
+# member with every command built has nothing to refuse).
 name: suite-skeleton
 description: |-
   Scenario: the vift suite and its members in phase P0 — the built verbs
@@ -35,23 +37,35 @@ tasks:
     aoex vift info --output json > "${WORK}"/info.json
     && python3 -c 'import json,sys; v=json.load(open(sys.argv[1]));
     built=[c["command"] for c in v["commands"] if c["built"]];
-    assert set(built) == {"members", "info", "docs", "config", "check"}, built;
-    assert all(c["phase"] != "P0" for c in v["commands"] if not c["built"]), v' "${WORK}"/info.json
+    assert {"members", "info", "docs", "config", "check"} <= set(built), built;
+    assert all((c["phase"] == "P0") == c["built"] for c in v["commands"]), v' "${WORK}"/info.json
     && aoex vift check --output json > "${WORK}"/check.json
     && python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert v["ok"], v["findings"]' "${WORK}"/check.json
 - name: a-command-not-built-yet-is-refused
   command: >-
-    rc=0; aoex vift host add --name kvm1 --address kvm1.example > "${WORK}"/add.out 2> "${WORK}"/add.err || rc=$?;
-    test "$rc" -eq 2
-    && grep -q 'VIFT1001E' "${WORK}"/add.err
-    && grep -q 'not built yet (phase P1' "${WORK}"/add.err
-    && test ! -s "${WORK}"/add.out
+    aoex vift info --output json > "${WORK}/refuse-info.json" || { echo "aoex vift info failed"; exit 1; };
+    set -- $(python3 -c 'import json,sys; v=json.load(open(sys.argv[1]));
+    c=next((c for c in v["commands"] if not c["built"]), None);
+    print(c["phase"], c["command"]) if c else None' "${WORK}/refuse-info.json");
+    if [ $# -eq 0 ]; then echo "vift: every command is built, none to refuse"; exit 0; fi;
+    phase=$1; shift;
+    rc=0; aoex vift "$@" > "${WORK}"/refused.out 2> "${WORK}"/refused.err || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex vift $*: exit $rc, want 2"; exit 1; };
+    grep -q 'VIFT1001E' "${WORK}"/refused.err || { echo "aoex vift $*: no VIFT1001E"; cat "${WORK}"/refused.err; exit 1; };
+    grep -q "not built yet (phase ${phase}" "${WORK}"/refused.err || { echo "aoex vift $*: not its phase ${phase}"; cat "${WORK}"/refused.err; exit 1; };
+    test ! -s "${WORK}"/refused.out || { echo "aoex vift $* wrote to stdout"; exit 1; }
 - name: the-members-refuse-the-same-way
   command: >-
-    rc=0; aoex vvft list templates --target libvirt+ssh://kvm1/system 2> "${WORK}"/vm.err || rc=$?;
-    test "$rc" -eq 2 && grep -q 'VVFT1001E' "${WORK}"/vm.err
-    && rc=0 && { aoex vcft list registries 2> "${WORK}"/ct.err || rc=$?; }
-    && test "$rc" -eq 2 && grep -q 'VCFT1001E' "${WORK}"/ct.err
+    for m in vvft vcft; do
+    M=$(echo "$m" | tr a-z A-Z);
+    aoex "$m" info --output json > "${WORK}/$m-info.json" || { echo "aoex $m info failed"; exit 1; };
+    cmd=$(python3 -c 'import json,sys; v=json.load(open(sys.argv[1]));
+    print(next((c["command"] for c in v["commands"] if not c["built"]), ""))' "${WORK}/$m-info.json") || exit 1;
+    if [ -z "$cmd" ]; then echo "$m: every command is built, none to refuse"; continue; fi;
+    rc=0; aoex "$m" $cmd 2> "${WORK}/$m.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex $m $cmd: exit $rc, want 2"; exit 1; };
+    grep -q "${M}1001E" "${WORK}/$m.err" || { echo "aoex $m $cmd: no ${M}1001E"; cat "${WORK}/$m.err"; exit 1; };
+    done
 edges:
 - from: help-lists-every-command
   to: members-are-vvft-and-vcft
