@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
-# host remove.sh — standalone shell form of ../../../specs/run/wf/atomic/host.remove.yaml.
-# Take a host out of management (its workloads stay where they run)
+# list hosts.sh — standalone shell form of ../../../specs/run/wf/atomic/list.hosts.yaml.
+# List the hosts under management
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --force, --name, --output, --time-limit, --memory-limit
+# --label, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
-FORCE="${FORCE:-false}"
-NAME="${NAME:-}"
+LABEL="${LABEL:-}"
 OUTPUT="${OUTPUT:-text}"
 TIME_LIMIT="${TIME_LIMIT:-}"
 MEMORY_LIMIT="${MEMORY_LIMIT:-}"
@@ -20,8 +19,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
-    --force) FORCE="$2"; shift 2 ;;
-    --name) NAME="$2"; shift 2 ;;
+    --label) LABEL="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
     --time-limit) TIME_LIMIT="$2"; shift 2 ;;
     --memory-limit) MEMORY_LIMIT="$2"; shift 2 ;;
@@ -32,7 +30,7 @@ done
 
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
-log "Step 1/1: remove"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift host remove --force "${FORCE}" --name "${NAME}" --output "${OUTPUT}"
+log "Step 1/1: hosts"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift list hosts --label "${LABEL}" --output "${OUTPUT}"
 
-log "host remove complete."
+log "list hosts complete."

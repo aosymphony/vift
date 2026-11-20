@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# platform show.sh — standalone shell form of ../../../specs/run/wf/atomic/platform.show.yaml.
-# One platform or engine: its provider, its connection, its state
+# check host.sh — standalone shell form of ../../../specs/run/wf/atomic/check.host.yaml.
+# Check that a host answers on each of its connections
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --output, --target, --time-limit, --memory-limit
+# --name, --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
+NAME="${NAME:-}"
 OUTPUT="${OUTPUT:-text}"
-TARGET="${TARGET:-}"
 TIME_LIMIT="${TIME_LIMIT:-}"
 MEMORY_LIMIT="${MEMORY_LIMIT:-}"
 
@@ -19,8 +19,8 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
+    --name) NAME="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
-    --target) TARGET="$2"; shift 2 ;;
     --time-limit) TIME_LIMIT="$2"; shift 2 ;;
     --memory-limit) MEMORY_LIMIT="$2"; shift 2 ;;
     -h | --help) grep "^# " "$0" | sed "s/^# //"; exit 0 ;;
@@ -30,7 +30,7 @@ done
 
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
-log "Step 1/1: show"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift platform show --output "${OUTPUT}" --target "${TARGET}"
+log "Step 1/1: host"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift check host --name "${NAME}" --output "${OUTPUT}"
 
-log "platform show complete."
+log "check host complete."

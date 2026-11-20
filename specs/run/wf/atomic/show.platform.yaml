@@ -2,24 +2,21 @@
 # — do not edit; regenerate. An ATOMIC command's card (user-ruled 2026-10-01):
 # one step, the compiled command itself, so it runs under a workflow engine
 # (and a workload engine's resource control) like every other command.
-name: host update
+name: show platform
 kind: atomic
 group: execute
 description: |-
-  Change a host's address, connections or labels
+  One platform or engine: its provider, its connection, its state
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  ADDRESS: ''  # where the host is reached (a name, an ssh destination, an address)
-  CONNECTION: ''  # a connection of the host (a provider connection by name; secrets by reference only); repeatable
-  LABEL: ''  # a label k=v (env=prod, site=fra1); repeatable
-  NAME: ''  # the host's name — how the hosts under management call it (host:<name>)
   OUTPUT: 'text'  # text for a person, json for a program — text | json
+  TARGET: ''  # the platform or engine acted on — its endpoint URI (libvirt+ssh://kvm1/system, podman://kvm1)
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
-- name: update
+- name: platform
   command: >-
-    aoex vift host update --address "${ADDRESS}" --connection "${CONNECTION}" --label "${LABEL}" --name "${NAME}" --output "${OUTPUT}"
+    aoex vift show platform --output "${OUTPUT}" --target "${TARGET}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}
