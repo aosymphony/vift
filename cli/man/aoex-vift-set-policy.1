@@ -1,10 +1,10 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH aoex-vift-policy-set 1  "aoex-vift-policy-set " 
+.TH aoex-vift-set-policy 1  "aoex-vift-set-policy " 
 .SH NAME
-aoex\-vift\-policy\-set \- Set a parameter policy as its next version
+aoex\-vift\-set\-policy \- Set a parameter policy as its next version
 .SH SYNOPSIS
-\fBaoex\-vift\-policy\-set\fR <\fB\-\-command\fR> <\fB\-\-name\fR> [\fB\-\-dry\-run\fR] [\fB\-\-description\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fI\-\-<param> <VALUE>\fR] 
+\fBaoex\-vift\-set\-policy\fR <\fB\-\-command\fR> <\fB\-\-name\fR> [\fB\-\-dry\-run\fR] [\fB\-\-description\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fI\-\-<param> <VALUE>\fR] 
 .SH DESCRIPTION
 Set a parameter policy as its next version.
 .PP
@@ -19,9 +19,19 @@ The command whose parameters the policy holds — the parameters after it are th
 \fIPossible values:\fR
 .RS 14
 .IP \(bu 2
-host
+add host
 .IP \(bu 2
-platform
+list hosts
+.IP \(bu 2
+list platforms
+.IP \(bu 2
+show host
+.IP \(bu 2
+show platform
+.IP \(bu 2
+update host
+.IP \(bu 2
+remove host
 .IP \(bu 2
 inventory
 .IP \(bu 2
@@ -40,6 +50,8 @@ docs
 config
 .IP \(bu 2
 check
+.IP \(bu 2
+check host
 .RE
 .TP
 \fB\-\-name\fR \fI<NAME>\fR
@@ -59,7 +71,7 @@ false
 .RE
 .TP
 \fB\-\-description\fR \fI<DESCRIPTION>\fR
-What the policy is for — kept with it, shown by `policy get`
+What the policy is for — kept with it, shown by `get policy`
 .TP
 \fB\-h\fR, \fB\-\-help\fR
 Print help (see a summary with \*(Aq\-h\*(Aq)

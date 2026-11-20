@@ -4,7 +4,7 @@
 .SH NAME
 aoex\-vift\-check \- The self\-test: the message catalogue, the settings and the command table agree
 .SH SYNOPSIS
-\fBaoex\-vift\-check\fR [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vift\-check\fR [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fIsubcommands\fR]
 .SH DESCRIPTION
 The self\-test: the message catalogue, the settings and the command table agree
 .SH OPTIONS
@@ -24,3 +24,10 @@ json
 .TP
 \fB\-h\fR, \fB\-\-help\fR
 Print help
+.SH SUBCOMMANDS
+.TP
+aoex\-vift\-check\-host(1)
+Check that a host answers on each of its connections
+.TP
+aoex\-vift\-check\-help(1)
+Print this message or the help of the given subcommand(s)

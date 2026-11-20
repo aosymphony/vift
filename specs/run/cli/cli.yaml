@@ -23,6 +23,58 @@ about_long: |-
   containers, sandboxed and HPC containers, Wasm modules, images,
   registries).
 commands:
+  add:
+    about: Register a host under management — `add host`
+    compiled: true
+    commands:
+      host:
+        about: |-
+          Register a host under management: its address, its connections,
+          its labels
+        about_long: |-
+          Register a host under management: its address, its connections,
+          its labels.
+
+          A host is a machine under management — bare metal or itself a
+          VM — with its connections and labels. One host commonly runs a
+          hypervisor and an OCI engine at once; both members name it
+          host:<name>. The host is an asset in uasm; vift holds its
+          management binding.
+        parameters:
+          address:
+            help: |-
+              where the host is reached (a name, an ssh destination,
+              an address)
+            type: string
+            value: ADDRESS
+          connection:
+            help: |-
+              a connection of the host (a provider connection by name;
+              secrets by reference only); repeatable
+            type: string
+            value: CONNECTION
+            repeatable: true
+          label:
+            help: |-
+              a label k=v (env=prod, site=fra1); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          name:
+            help: |-
+              the host's name — how the hosts under management call
+              it (host:<name>)
+            type: string
+            value: NAME
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   capacity:
     about: |-
       Used and available CPU, memory and storage per host, VMs and
@@ -46,6 +98,7 @@ commands:
     about: |-
       The self-test: the message catalogue, the settings and the
       command table agree
+    compiled: true
     parameters:
       output:
         help: |-
@@ -56,6 +109,25 @@ commands:
         possible_values:
         - text
         - json
+    commands:
+      host:
+        about: Check that a host answers on each of its connections
+        parameters:
+          name:
+            help: |-
+              the host's name — how the hosts under management call
+              it (host:<name>)
+            type: string
+            value: NAME
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   config:
     about: The settings of vift and the value each has here
     parameters:
@@ -97,177 +169,42 @@ commands:
           only this host (host:<name>); empty = every host
         type: string
         value: HOST
-  host:
-    about: |-
-      The hosts under management: add, list, show, update, remove,
-      check
-    about_long: |-
-      The hosts under management: add, list, show, update, remove,
-      check.
-
-      A host is a machine under management — bare metal or itself a
-      VM — with its connections and labels. One host commonly runs a
-      hypervisor and an OCI engine at once; both members name it
-      host:<name>. The host is an asset in uasm; vift holds its
-      management binding.
+  get:
+    about: Show the stored parameter policies (`get policy`)
     compiled: true
     commands:
-      add:
-        about: |-
-          Register a host under management: its address, its connections,
-          its labels
+      policy:
+        about: Show the stored policies, or one of them by name
+        about_long: |-
+          Show the stored policies, or one of them by name.
+
+          Show the stored policies — every one (name, command, version,
+          the parameters it sets), or one with --name (`name`, or
+          `name@version` for a kept version). None stored is an error.
         parameters:
-          address:
+          command:
             help: |-
-              where the host is reached (a name, an ssh destination,
-              an address)
+              One command's policies (a policy is keyed by command and
+              name): with --name the one policy, alone every policy of
+              the command
             type: string
-            value: ADDRESS
-          connection:
+            value: COMMAND
+          json:
             help: |-
-              a connection of the host (a provider connection by name;
-              secrets by reference only); repeatable
-            type: string
-            value: CONNECTION
-            repeatable: true
-          label:
-            help: |-
-              a label k=v (env=prod, site=fra1); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
+              Machine-readable: one JSON object (`{family, policies:
+              […]}`)
+            value: JSON
+            possible_values:
+            - 'true'
+            - 'false'
           name:
             help: |-
-              the host's name — how the hosts under management call
-              it (host:<name>)
+              One policy: `name`, or `name@version` for a kept version
+              (none = every stored policy; without --command every
+              command's of that name — `--name default` shows every
+              command's default policy, each named like its command)
             type: string
             value: NAME
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-      check:
-        about: Check that a host answers on each of its connections
-        parameters:
-          name:
-            help: |-
-              the host's name — how the hosts under management call
-              it (host:<name>)
-            type: string
-            value: NAME
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-      list:
-        about: List the hosts under management
-        parameters:
-          label:
-            help: |-
-              a label k=v (env=prod, site=fra1); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-      remove:
-        about: |-
-          Take a host out of management (its workloads stay where they
-          run)
-        parameters:
-          force:
-            help: |-
-              also when the host still runs managed workloads (needs
-              an approval)
-          name:
-            help: |-
-              the host's name — how the hosts under management call
-              it (host:<name>)
-            type: string
-            value: NAME
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-      show:
-        about: |-
-          One host: its connections, the platforms and engines on it, its
-          labels
-        parameters:
-          name:
-            help: |-
-              the host's name — how the hosts under management call
-              it (host:<name>)
-            type: string
-            value: NAME
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-      update:
-        about: Change a host's address, connections or labels
-        parameters:
-          address:
-            help: |-
-              where the host is reached (a name, an ssh destination,
-              an address)
-            type: string
-            value: ADDRESS
-          connection:
-            help: |-
-              a connection of the host (a provider connection by name;
-              secrets by reference only); repeatable
-            type: string
-            value: CONNECTION
-            repeatable: true
-          label:
-            help: |-
-              a label k=v (env=prod, site=fra1); repeatable
-            type: string
-            value: LABEL
-            repeatable: true
-          name:
-            help: |-
-              the host's name — how the hosts under management call
-              it (host:<name>)
-            type: string
-            value: NAME
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
   info:
     about: What vift is, and which of its commands are built
     parameters:
@@ -329,27 +266,39 @@ commands:
           …); empty = every state
         type: string
         value: STATE
-  members:
+  list:
     about: |-
-      The members of the suite, their editions, and whether each is
-      installed here
-    parameters:
-      output:
-        help: |-
-          text for a person, json for a program
-        type: enum
-        value: OUTPUT
-        default: text
-        possible_values:
-        - text
-        - json
-  platform:
-    about: |-
-      The platforms and engines on the hosts, both members'
-      (read-only)
+      List the hosts under management, or the platforms and engines on
+      them — `list hosts`, `list platforms`
     compiled: true
     commands:
-      list:
+      hosts:
+        about: List the hosts under management
+        about_long: |-
+          List the hosts under management.
+
+          A host is a machine under management — bare metal or itself a
+          VM — with its connections and labels. One host commonly runs a
+          hypervisor and an OCI engine at once; both members name it
+          host:<name>. The host is an asset in uasm; vift holds its
+          management binding.
+        parameters:
+          label:
+            help: |-
+              a label k=v (env=prod, site=fra1); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      platforms:
         about: List every platform and engine on every host, of both members
         parameters:
           host:
@@ -366,9 +315,39 @@ commands:
             possible_values:
             - text
             - json
-      show:
-        about: 'One platform or engine: its provider, its connection, its state'
+  members:
+    about: |-
+      The members of the suite, their editions, and whether each is
+      installed here
+    parameters:
+      output:
+        help: |-
+          text for a person, json for a program
+        type: enum
+        value: OUTPUT
+        default: text
+        possible_values:
+        - text
+        - json
+  remove:
+    about: Take a host out of management — `remove host`
+    compiled: true
+    commands:
+      host:
+        about: |-
+          Take a host out of management (its workloads stay where they
+          run)
         parameters:
+          force:
+            help: |-
+              also when the host still runs managed workloads (needs
+              an approval)
+          name:
+            help: |-
+              the host's name — how the hosts under management call
+              it (host:<name>)
+            type: string
+            value: NAME
           output:
             help: |-
               text for a person, json for a program
@@ -378,51 +357,31 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the platform or engine acted on — its endpoint URI
-              (libvirt+ssh://kvm1/system, podman://kvm1)
-            type: string
-            value: TARGET
-  policy:
+  search:
     about: |-
-      Set a parameter policy (one command's parameters with their
-      values), or get the stored ones
+      Find a VM or container by name, label, image or address across
+      both members
+    parameters:
+      output:
+        help: |-
+          text for a person, json for a program
+        type: enum
+        value: OUTPUT
+        default: text
+        possible_values:
+        - text
+        - json
+      text:
+        help: |-
+          what to look for — a name, a label, an image or an
+          address
+        type: string
+        value: TEXT
+  set:
+    about: Set a parameter policy (`set policy`)
     compiled: true
     commands:
-      get:
-        about: Show the stored policies, or one of them by name
-        about_long: |-
-          Show the stored policies, or one of them by name.
-
-          Show the stored policies — every one (name, command, version,
-          the parameters it sets), or one with --name (`name`, or
-          `name@version` for a kept version). None stored is an error.
-        parameters:
-          command:
-            help: |-
-              One command's policies (a policy is keyed by command and
-              name): with --name the one policy, alone every policy of
-              the command
-            type: string
-            value: COMMAND
-          json:
-            help: |-
-              Machine-readable: one JSON object (`{family, policies:
-              […]}`)
-            value: JSON
-            possible_values:
-            - 'true'
-            - 'false'
-          name:
-            help: |-
-              One policy: `name`, or `name@version` for a kept version
-              (none = every stored policy; without --command every
-              command's of that name — `--name default` shows every
-              command's default policy, each named like its command)
-            type: string
-            value: NAME
-      set:
+      policy:
         about: Set a parameter policy as its next version
         about_long: |-
           Set a parameter policy as its next version.
@@ -441,8 +400,13 @@ commands:
             value: COMMAND
             required: true
             possible_values:
-            - host
-            - platform
+            - add host
+            - list hosts
+            - list platforms
+            - show host
+            - show platform
+            - update host
+            - remove host
             - inventory
             - capacity
             - events
@@ -452,10 +416,11 @@ commands:
             - docs
             - config
             - check
+            - check host
           description:
             help: |-
-              What the policy is for — kept with it, shown by
-              `policy get`
+              What the policy is for — kept with it, shown by `get
+              policy`
             type: string
             value: DESCRIPTION
           dry-run:
@@ -483,6 +448,15 @@ commands:
             value: NAME
             required: true
         by_command:
+          add host:
+            about: |-
+              Register a host under management: its address, its connections,
+              its labels
+            parameters:
+            - address
+            - connection
+            - label
+            - output
           capacity:
             about: |-
               Used and available CPU, memory and storage per host, VMs and
@@ -494,6 +468,10 @@ commands:
             about: |-
               The self-test: the message catalogue, the settings and the
               command table agree
+            parameters:
+            - output
+          check host:
+            about: Check that a host answers on each of its connections
             parameters:
             - output
           config:
@@ -509,10 +487,6 @@ commands:
             parameters:
             - follow
             - host
-          host:
-            about: |-
-              The hosts under management: add, list, show, update, remove,
-              check
           info:
             about: What vift is, and which of its commands are built
             parameters:
@@ -526,16 +500,29 @@ commands:
             - output
             - owner
             - state
+          list hosts:
+            about: List the hosts under management
+            parameters:
+            - label
+            - output
+          list platforms:
+            about: List every platform and engine on every host, of both members
+            parameters:
+            - host
+            - output
           members:
             about: |-
               The members of the suite, their editions, and whether each is
               installed here
             parameters:
             - output
-          platform:
+          remove host:
             about: |-
-              The platforms and engines on the hosts, both members'
-              (read-only)
+              Take a host out of management (its workloads stay where they
+              run)
+            parameters:
+            - force
+            - output
           search:
             about: |-
               Find a VM or container by name, label, image or address across
@@ -543,23 +530,115 @@ commands:
             parameters:
             - output
             - text
-  search:
+          show host:
+            about: |-
+              One host: its connections, the platforms and engines on it, its
+              labels
+            parameters:
+            - output
+          show platform:
+            about: |-
+              One platform or engine: its provider, its connection, its state
+            parameters:
+            - output
+          update host:
+            about: Change a host's address, connections or labels
+            parameters:
+            - address
+            - connection
+            - label
+            - output
+  show:
     about: |-
-      Find a VM or container by name, label, image or address across
-      both members
-    parameters:
-      output:
-        help: |-
-          text for a person, json for a program
-        type: enum
-        value: OUTPUT
-        default: text
-        possible_values:
-        - text
-        - json
-      text:
-        help: |-
-          what to look for — a name, a label, an image or an
-          address
-        type: string
-        value: TEXT
+      Show one host, or one platform or engine — `show host`, `show
+      platform`
+    compiled: true
+    commands:
+      host:
+        about: |-
+          One host: its connections, the platforms and engines on it, its
+          labels
+        about_long: |-
+          One host: its connections, the platforms and engines on it, its
+          labels.
+
+          A host is a machine under management — bare metal or itself a
+          VM — with its connections and labels. One host commonly runs a
+          hypervisor and an OCI engine at once; both members name it
+          host:<name>. The host is an asset in uasm; vift holds its
+          management binding.
+        parameters:
+          name:
+            help: |-
+              the host's name — how the hosts under management call
+              it (host:<name>)
+            type: string
+            value: NAME
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      platform:
+        about: 'One platform or engine: its provider, its connection, its state'
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+          target:
+            help: |-
+              the platform or engine acted on — its endpoint URI
+              (libvirt+ssh://kvm1/system, podman://kvm1)
+            type: string
+            value: TARGET
+  update:
+    about: Change a host — `update host`
+    compiled: true
+    commands:
+      host:
+        about: Change a host's address, connections or labels
+        parameters:
+          address:
+            help: |-
+              where the host is reached (a name, an ssh destination,
+              an address)
+            type: string
+            value: ADDRESS
+          connection:
+            help: |-
+              a connection of the host (a provider connection by name;
+              secrets by reference only); repeatable
+            type: string
+            value: CONNECTION
+            repeatable: true
+          label:
+            help: |-
+              a label k=v (env=prod, site=fra1); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          name:
+            help: |-
+              the host's name — how the hosts under management call
+              it (host:<name>)
+            type: string
+            value: NAME
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json

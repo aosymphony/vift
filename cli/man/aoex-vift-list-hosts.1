@@ -1,0 +1,31 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-list-hosts 1  "aoex-vift-list-hosts " 
+.SH NAME
+aoex\-vift\-list\-hosts \- List the hosts under management
+.SH SYNOPSIS
+\fBaoex\-vift\-list\-hosts\fR [\fB\-\-label\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+List the hosts under management.
+.PP
+A host is a machine under management — bare metal or itself a VM — with its connections and labels. One host commonly runs a hypervisor and an OCI engine at once; both members name it host:<name>. The host is an asset in uasm; vift holds its management binding.
+.SH OPTIONS
+.TP
+\fB\-\-label\fR \fI<LABEL>\fR
+a label k=v (env=prod, site=fra1); repeatable
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

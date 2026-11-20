@@ -1,12 +1,14 @@
 .ie \n(.g .ds Aq \(aq
 .el .ds Aq '
-.TH aoex-vift-host-update 1  "aoex-vift-host-update " 
+.TH aoex-vift-add-host 1  "aoex-vift-add-host " 
 .SH NAME
-aoex\-vift\-host\-update \- Change a host\*(Aqs address, connections or labels
+aoex\-vift\-add\-host \- Register a host under management: its address, its connections, its labels
 .SH SYNOPSIS
-\fBaoex\-vift\-host\-update\fR [\fB\-\-name\fR] [\fB\-\-address\fR] [\fB\-\-connection\fR] [\fB\-\-label\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vift\-add\-host\fR [\fB\-\-name\fR] [\fB\-\-address\fR] [\fB\-\-connection\fR] [\fB\-\-label\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Change a host\*(Aqs address, connections or labels
+Register a host under management: its address, its connections, its labels.
+.PP
+A host is a machine under management — bare metal or itself a VM — with its connections and labels. One host commonly runs a hypervisor and an OCI engine at once; both members name it host:<name>. The host is an asset in uasm; vift holds its management binding.
 .SH OPTIONS
 .TP
 \fB\-\-name\fR \fI<NAME>\fR
@@ -35,4 +37,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)
