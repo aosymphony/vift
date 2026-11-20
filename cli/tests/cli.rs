@@ -50,7 +50,7 @@ fn help_lists_every_command_and_serve() {
     let o = e.run(&["--help"]);
     assert!(o.status.success(), "{}", text(&o));
     let t = text(&o);
-    for verb in ["host", "platform", "inventory", "capacity", "events", "search", "members", "info", "docs", "config", "check"] {
+    for verb in ["add", "list", "show", "update", "remove", "inventory", "capacity", "events", "search", "members", "info", "docs", "config", "check"] {
         assert!(t.lines().any(|l| l.trim_start().split_whitespace().next() == Some(verb)), "--help lacks {verb}:\n{t}");
     }
     assert!(t.contains("serve") && t.contains("policy"), "{t}");
@@ -59,13 +59,16 @@ fn help_lists_every_command_and_serve() {
 #[test]
 fn a_command_not_built_yet_is_refused_with_its_message() {
     let e = Estate::new();
-    let o = e.run(&["host", "add"]);
-    assert_eq!(o.status.code(), Some(2), "{}", text(&o));
-    let t = text(&o);
-    assert!(t.contains("VIFT1001E") && t.contains("not built yet (phase P1"), "{t}");
-    assert!(o.stdout.is_empty(), "nothing on stdout: {t}");
+    // the command, and the other order of its words (`host add`)
+    for argv in [["add", "host"], ["host", "add"]] {
+        let o = e.run(&argv);
+        assert_eq!(o.status.code(), Some(2), "{}", text(&o));
+        let t = text(&o);
+        assert!(t.contains("VIFT1001E") && t.contains("not built yet (phase P1"), "{t}");
+        assert!(o.stdout.is_empty(), "nothing on stdout: {t}");
+    }
     // its help still shows the command
-    let h = e.run(&["host", "add",  "--help"]);
+    let h = e.run(&["add", "host", "--help"]);
     assert!(h.status.success(), "{}", text(&h));
 }
 

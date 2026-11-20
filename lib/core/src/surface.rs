@@ -20,19 +20,26 @@ const DOC: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "
 
 const HOST_WRITE: &[Flag] = &[NAME, ADDRESS, CONNECTION, LABEL, OUTPUT];
 
-const HOST_SUBS: &[Cmd] = &[
-    Cmd { name: "add", about: "Register a host under management: its address, its connections, its labels", long: "", phase: 1, flags: HOST_WRITE, subs: &[] },
-    Cmd { name: "list", about: "List the hosts under management", long: "", phase: 1, flags: &[LABEL, OUTPUT], subs: &[] },
-    Cmd { name: "show", about: "One host: its connections, the platforms and engines on it, its labels", long: "", phase: 1, flags: &[NAME, OUTPUT], subs: &[] },
-    Cmd { name: "update", about: "Change a host's address, connections or labels", long: "", phase: 1, flags: HOST_WRITE, subs: &[] },
-    Cmd { name: "remove", about: "Take a host out of management (its workloads stay where they run)", long: "", phase: 1, flags: &[NAME, FORCE, OUTPUT], subs: &[] },
-    Cmd { name: "check", about: "Check that a host answers on each of its connections", long: "", phase: 1, flags: &[NAME, OUTPUT], subs: &[] },
+/// What a host is (the long help of the host commands).
+const HOST_LONG: &str = "A host is a machine under management — bare metal or itself a VM — with its connections and labels. One host commonly runs a hypervisor and an OCI engine at once; both members name it host:<name>. The host is an asset in uasm; vift holds its management binding.";
+
+const ADD_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Register a host under management: its address, its connections, its labels", long: HOST_LONG, phase: 1, flags: HOST_WRITE, subs: &[] }];
+
+const LIST_SUBS: &[Cmd] = &[
+    Cmd { name: "hosts", about: "List the hosts under management", long: HOST_LONG, phase: 1, flags: &[LABEL, OUTPUT], subs: &[] },
+    Cmd { name: "platforms", about: "List every platform and engine on every host, of both members", long: "", phase: 1, flags: &[HOST, OUTPUT], subs: &[] },
 ];
 
-const PLATFORM_SUBS: &[Cmd] = &[
-    Cmd { name: "list", about: "List every platform and engine on every host, of both members", long: "", phase: 1, flags: &[HOST, OUTPUT], subs: &[] },
-    Cmd { name: "show", about: "One platform or engine: its provider, its connection, its state", long: "", phase: 1, flags: &[TARGET, OUTPUT], subs: &[] },
+const SHOW_SUBS: &[Cmd] = &[
+    Cmd { name: "host", about: "One host: its connections, the platforms and engines on it, its labels", long: HOST_LONG, phase: 1, flags: &[NAME, OUTPUT], subs: &[] },
+    Cmd { name: "platform", about: "One platform or engine: its provider, its connection, its state", long: "", phase: 1, flags: &[TARGET, OUTPUT], subs: &[] },
 ];
+
+const UPDATE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Change a host's address, connections or labels", long: "", phase: 1, flags: HOST_WRITE, subs: &[] }];
+
+const REMOVE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Take a host out of management (its workloads stay where they run)", long: "", phase: 1, flags: &[NAME, FORCE, OUTPUT], subs: &[] }];
+
+const CHECK_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Check that a host answers on each of its connections", long: "", phase: 1, flags: &[NAME, OUTPUT], subs: &[] }];
 
 const MEMBERS: &[Member] = &[
     Member { code: "vvft", title: "fault-tolerant virtualisation of VMs", discipline: "vm" },
@@ -40,22 +47,11 @@ const MEMBERS: &[Member] = &[
 ];
 
 const COMMANDS: &[Cmd] = &[
-    Cmd {
-        name: "host",
-        about: "The hosts under management: add, list, show, update, remove, check",
-        long: "A host is a machine under management — bare metal or itself a VM — with its connections and labels. One host commonly runs a hypervisor and an OCI engine at once; both members name it host:<name>. The host is an asset in uasm; vift holds its management binding.",
-        phase: 0,
-        flags: &[],
-        subs: HOST_SUBS,
-    },
-    Cmd {
-        name: "platform",
-        about: "The platforms and engines on the hosts, both members' (read-only)",
-        long: "",
-        phase: 0,
-        flags: &[],
-        subs: PLATFORM_SUBS,
-    },
+    Cmd { name: "add", about: "Register a host under management — `add host`", long: "", phase: 0, flags: &[], subs: ADD_SUBS },
+    Cmd { name: "list", about: "List the hosts under management, or the platforms and engines on them — `list hosts`, `list platforms`", long: "", phase: 0, flags: &[], subs: LIST_SUBS },
+    Cmd { name: "show", about: "Show one host, or one platform or engine — `show host`, `show platform`", long: "", phase: 0, flags: &[], subs: SHOW_SUBS },
+    Cmd { name: "update", about: "Change a host — `update host`", long: "", phase: 0, flags: &[], subs: UPDATE_SUBS },
+    Cmd { name: "remove", about: "Take a host out of management — `remove host`", long: "", phase: 0, flags: &[], subs: REMOVE_SUBS },
     Cmd {
         name: "inventory",
         about: "Every VM and container on the registered platforms, live",
@@ -71,7 +67,14 @@ const COMMANDS: &[Cmd] = &[
     Cmd { name: "info", about: "What vift is, and which of its commands are built", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "docs", about: "The documents of vift, or one of them", long: "", phase: 0, flags: &[DOC, OUTPUT], subs: &[] },
     Cmd { name: "config", about: "The settings of vift and the value each has here", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
-    Cmd { name: "check", about: "The self-test: the message catalogue, the settings and the command table agree", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
+    Cmd {
+        name: "check",
+        about: "The self-test: the message catalogue, the settings and the command table agree",
+        long: "",
+        phase: 0,
+        flags: &[OUTPUT],
+        subs: CHECK_SUBS,
+    },
 ];
 
 /// The family vift.

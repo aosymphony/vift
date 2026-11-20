@@ -26,8 +26,8 @@
 ## The command
 
 ```
-aoex vift host add|list|show|update|remove|check
-aoex vift platform list|show
+aoex vift add|show|update|remove|check host · list hosts
+aoex vift list platforms · show platform
 aoex vift inventory
 aoex vift capacity
 aoex vift events
@@ -37,7 +37,7 @@ aoex vift info
 aoex vift docs
 aoex vift config
 aoex vift check
-aoex vift policy set|get
+aoex vift set|get policy
 aoex vift serve
 ```
 

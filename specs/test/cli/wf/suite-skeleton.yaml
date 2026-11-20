@@ -24,7 +24,7 @@ tasks:
 - name: help-lists-every-command
   command: >-
     aoex vift --help > "${WORK}"/help.txt
-    && for v in host platform inventory capacity events search members info docs config check policy serve; do
+    && for v in add list show update remove inventory capacity events search members info docs config check set get serve; do
     grep -qE "^  ${v}( |$)" "${WORK}"/help.txt || { echo "--help lacks ${v}"; exit 1; }; done
 - name: members-are-vvft-and-vcft
   command: >-

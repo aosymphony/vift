@@ -102,7 +102,7 @@ fn output(m: &ArgMatches) -> String {
     m.try_get_one::<String>("output").ok().flatten().cloned().unwrap_or_else(|| "text".into())
 }
 
-/// The path of the subcommands a call chose (`host add`).
+/// The path of the subcommands a call chose (`add host`).
 fn chosen(m: &ArgMatches) -> (String, &ArgMatches) {
     let mut path = Vec::new();
     let mut cur = m;

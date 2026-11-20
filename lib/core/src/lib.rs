@@ -49,7 +49,8 @@ pub struct Flag {
     pub help: &'static str,
 }
 
-/// One command: a verb, or an object whose subcommands are the verbs.
+/// One command: a verb, or a verb whose subcommands are its objects
+/// (`list hosts`, `show platform`).
 pub struct Cmd {
     pub name: &'static str,
     pub about: &'static str,
@@ -128,7 +129,11 @@ fn command_of(c: &Cmd) -> Command {
         cmd = cmd.arg(arg_of(f));
     }
     if !c.subs.is_empty() {
-        cmd = cmd.subcommand_required(true).arg_required_else_help(true);
+        // a command with flags of its own runs bare too (`check` is the
+        // self-test, `check host` its subcommand); a group alone needs one
+        if c.flags.is_empty() {
+            cmd = cmd.subcommand_required(true).arg_required_else_help(true);
+        }
         for s in c.subs {
             cmd = cmd.subcommand(command_of(s));
         }
@@ -157,11 +162,11 @@ pub fn leaves(f: &Family) -> Vec<(String, &'static Cmd)> {
     fn walk(prefix: &str, cs: &'static [Cmd], out: &mut Vec<(String, &'static Cmd)>) {
         for c in cs {
             let path = if prefix.is_empty() { c.name.to_string() } else { format!("{prefix} {}", c.name) };
-            if c.subs.is_empty() {
-                out.push((path, c));
-            } else {
-                walk(&path, c.subs, out);
+            // a command with flags of its own runs bare too (`check`)
+            if c.subs.is_empty() || !c.flags.is_empty() {
+                out.push((path.clone(), c));
             }
+            walk(&path, c.subs, out);
         }
     }
     let mut out = Vec::new();
@@ -423,11 +428,11 @@ pub fn findings(f: &Family, tree: &Command) -> Vec<String> {
     fn tree_leaves(prefix: &str, c: &Command, out: &mut Vec<String>) {
         for s in c.get_subcommands().filter(|s| !s.is_hide_set() && s.get_name() != "help") {
             let p = if prefix.is_empty() { s.get_name().to_string() } else { format!("{prefix} {}", s.get_name()) };
-            if s.get_subcommands().next().is_none() {
-                out.push(p);
-            } else {
-                tree_leaves(&p, s, out);
+            // a command that runs bare too (`check`) is a row of its own
+            if s.get_subcommands().next().is_none() || !s.is_subcommand_required_set() {
+                out.push(p.clone());
             }
+            tree_leaves(&p, s, out);
         }
     }
     let mut tl = Vec::new();

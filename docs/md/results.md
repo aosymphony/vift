@@ -16,7 +16,7 @@ topic: results
 | `docs` | The documents of vift, or one of them | stdout (`--output text\|json`) |
 | `config` | The settings of vift and the value each has here | stdout (`--output text\|json`) |
 | `check` | The self-test: the message catalogue, the settings and the command table agree | stdout (`--output text\|json`) |
-| `policy set` | the stored policy, its next version | the policy store |
+| `set policy` | the stored policy, its next version | the policy store |
 
 ## Statuses
 

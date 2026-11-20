@@ -20,7 +20,7 @@ topic: providers
 | Incus / LXD | REST over unix socket / HTTPS (client certificate) | open | P2 | vvft (Incus VMs), vcft (system containers) — client in vift |
 | Proxmox VE | REST `/api2/json` (API token) | open (AGPL) | P2 | vvft (QEMU VMs), vcft (LXC) — client in vift |
 | OCI distribution registries | OCI distribution API (Harbor, Quay, Docker Hub, GHCR, Artifactory, Nexus, Zot, distribution, ECR/ACR/GCR) | open / commercial | P1 | vcft (images), vvft (KubeVirt containerDisk, OCI-packaged VM templates) |
-| host connectivity (ssh, WinRM) | ssh, WinRM | open | P1 | both members, `vift host check` |
+| host connectivity (ssh, WinRM) | ssh, WinRM | open | P1 | both members, `vift check host` |
 
 ## Tests (target)
 

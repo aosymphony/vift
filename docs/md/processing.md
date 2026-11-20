@@ -12,7 +12,7 @@ kind: architecture
 
 1. `aoex vift serve …` starts the REST API (ao-clap `command_spec::rest`) and nothing else.
 2. A call whose words name a command of a later phase (and asks for no help) is answered at once: message `VIFT1001E` with the phase, exit 2; nothing is parsed further, nothing runs, no workload is handed to wlen.
-3. Every other call goes through the shared parser of ao-clap: the policies (`policy set | get`, `--policy`), the empty values, the access gate, the dry run, the hand-over to wlen of a command that changes state.
+3. Every other call goes through the shared parser of ao-clap: the policies (`set | get policy`, `--policy`), the empty values, the access gate, the dry run, the hand-over to wlen of a command that changes state.
 4. The built verbs run: `info`, `docs`, `config`, `check`, `members`.
 5. A verb answers one catalogued message (`VIFT<NNNN>`, stderr and the family's message file) and its result on stdout (`--output text|json`).
 
@@ -29,6 +29,6 @@ kind: architecture
 
 | Card | Steps | Phase |
 |---|---|---|
-| `host-onboard` | vift host add → vift host check → disc sweep of the host → icas ingest → vvft/vcft platform probe → moni check bind | P4 |
+| `host-onboard` | vift add host → vift check host → disc sweep of the host → icas ingest → vvft/vcft platform probe → moni check bind | P4 |
 | `host-drain` | vvft vm migrate every VM off → vcft stop or move the system containers → approve | P4 |
-| `host-retire` | host-drain → vift host remove → uasm retire | P4 |
+| `host-retire` | host-drain → vift remove host → uasm retire | P4 |
