@@ -4,7 +4,7 @@
 //! `vift-lib-core` (`surface.rs`): every command with its help, flags and
 //! the phase that builds it.
 //!
-//! - built: `members`, `info`, `docs`, `config`, `check`; `policy set | get`
+//! - built: `members`, `info`, `docs`, `config`, `check`; `set | get policy`
 //!   (the fleet's parameter policies, ao-clap) and `serve` (the family's REST
 //!   API, ao-clap `command_spec::rest`);
 //! - every other command answers "not built yet (phase Pn)" (message
