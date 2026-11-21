@@ -4,18 +4,18 @@
 
 use crate::{Cmd, Family, Flag, Member, Takes, OUTPUT};
 
-const NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "the host's name — how the hosts under management call it (host:<name>)" };
+const NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the host's name — how the hosts under management call it (host:<name>)" };
 const ADDRESS: Flag = Flag { long: "address", value: "ADDRESS", takes: Takes::One, help: "where the host is reached (a name, an ssh destination, an address)" };
 const CONNECTION: Flag = Flag { long: "connection", value: "CONNECTION", takes: Takes::Many, help: "a connection of the host (a provider connection by name; secrets by reference only); repeatable" };
 const LABEL: Flag = Flag { long: "label", value: "LABEL", takes: Takes::Many, help: "a label k=v (env=prod, site=fra1); repeatable" };
 const FORCE: Flag = Flag { long: "force", value: "FORCE", takes: Takes::Switch, help: "also when the host still runs managed workloads (needs an approval)" };
 const HOST: Flag = Flag { long: "host", value: "HOST", takes: Takes::One, help: "only this host (host:<name>); empty = every host" };
-const TARGET: Flag = Flag { long: "target", value: "TARGET", takes: Takes::One, help: "the platform or engine acted on — its endpoint URI (libvirt+ssh://kvm1/system, podman://kvm1)" };
+const TARGET: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the platform or engine acted on — its endpoint URI (libvirt+ssh://kvm1/system, podman://kvm1)" };
 const KIND: Flag = Flag { long: "kind", value: "KIND", takes: Takes::One, help: "only workloads of this kind: vm · oci · system · sandbox · hpc · wasm; empty = every kind" };
 const STATE: Flag = Flag { long: "state", value: "STATE", takes: Takes::One, help: "only workloads in this state (running, stopped, paused …); empty = every state" };
 const OWNER: Flag = Flag { long: "owner", value: "OWNER", takes: Takes::One, help: "only the customer's workloads (customer) or AO's own (ao); empty = both" };
 const FOLLOW: Flag = Flag { long: "follow", value: "FOLLOW", takes: Takes::Switch, help: "keep the stream open and print each event as it comes" };
-const TEXT: Flag = Flag { long: "text", value: "TEXT", takes: Takes::One, help: "what to look for — a name, a label, an image or an address" };
+const TEXT: Flag = Flag { long: "text", value: "TEXT", takes: Takes::Must, help: "what to look for — a name, a label, an image or an address" };
 const DOC: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "one document by its name (architecture, commands …); empty = the list" };
 
 const HOST_WRITE: &[Flag] = &[NAME, ADDRESS, CONNECTION, LABEL, OUTPUT];
