@@ -7,7 +7,7 @@ area: common
 
 *Virtual machines and containers, managed alike.*
 
-`vift` is the AO fault-tolerant virtualisation suite: its members hold the virtual machines (vvft) and the containers (vcft), and the suite holds what both share — the hosts under management, the object vocabulary and endpoint URIs, the platform clients that serve both, the combined estate view and the cross-member commands. It answers to the AO manifesto and to the suite creed. Doing its work, we have come to value:
+`vift` is the AO FT virtualisation: its members hold the virtual machines (vvft) and the containers (vcft), and the suite holds what both share — the hosts under management, the object vocabulary and endpoint URIs, the platform clients that serve both, the combined estate view and the cross-member commands. It answers to the AO manifesto and to the suite creed. Doing its work, we have come to value:
 
 - **One estate of workloads** over a console per platform
 - **The host as the common ground** over two inventories of the same machine

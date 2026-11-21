@@ -1,13 +1,13 @@
-# ao-vift — fault-tolerant virtualisation, the suite
+# ao-vift — FT virtualisation, the suite
 
-**The customer's virtual machines and containers, across the platforms they run on, from one command, one REST API and one GUI — and the members that hold them.** VIFT is a suite: the VMs are vvft's, the containers vcft's; the suite holds what both share.
+**The customer's virtual machines and containers, across the platforms they run on, from one command, one REST API and one GUI — and the members that hold them.** FT is fault-tolerant: a VM or a container keeps running without interruption when its host fails. VIFT is a suite: the VMs are vvft's, the containers vcft's; the suite holds what both share.
 
 > **suite (vm and container)** · members **vvft** (vm), **vcft** (container) · surfaces: **CLI** (`aoex vift`) · **REST** (`aoex vift serve`, `/api/v1/vift`) · **GUI** (group Estate operations)
 
 | member | what it holds | the command |
 |---|---|---|
-| [ao-vvft](../vvft/README.md) — fault-tolerant virtualisation of VMs | virtual machines on KVM/libvirt, VMware vSphere, Hyper-V, Proxmox VE and the other VM platforms | `aoex vvft` |
-| [ao-vcft](../vcft/README.md) — fault-tolerant virtualisation of containers | OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images, registries | `aoex vcft` |
+| [ao-vvft](../vvft/README.md) — FT VMs | virtual machines on KVM/libvirt, VMware vSphere, Hyper-V, Proxmox VE and the other VM platforms | `aoex vvft` |
+| [ao-vcft](../vcft/README.md) — FT containers | OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images, registries | `aoex vcft` |
 
 ## What the suite holds
 

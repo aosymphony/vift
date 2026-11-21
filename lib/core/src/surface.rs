@@ -42,8 +42,8 @@ const REMOVE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Take a host out of man
 const CHECK_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Check that a host answers on each of its connections", long: "", phase: 1, flags: &[NAME, OUTPUT], subs: &[] }];
 
 const MEMBERS: &[Member] = &[
-    Member { code: "vvft", title: "fault-tolerant virtualisation of VMs", discipline: "vm" },
-    Member { code: "vcft", title: "fault-tolerant virtualisation of containers", discipline: "container" },
+    Member { code: "vvft", title: "FT VMs", discipline: "vm" },
+    Member { code: "vcft", title: "FT containers", discipline: "container" },
 ];
 
 const COMMANDS: &[Cmd] = &[
@@ -81,7 +81,7 @@ const COMMANDS: &[Cmd] = &[
 pub static FAMILY: Family = Family {
     code: "vift",
     binary: "aoex-vift",
-    title: "fault-tolerant virtualisation suite",
+    title: "FT virtualisation",
     about: "AO Platform — the vift family CLI: the VM and container management suite — the hosts under management, the combined estate of VMs and containers, its members vvft and vcft",
     long_about: "The family executor: every `aoex vift <verb> …` resolves to this binary.\n\n\
         VIFT manages the customer's virtual machines and containers across the platforms they run on. \
