@@ -34,6 +34,8 @@ use serde_json::{json, Value};
 pub enum Takes {
     /// one value
     One,
+    /// one value, a must: the command refuses to run without it
+    Must,
     /// the flag may be given more than once
     Many,
     /// a switch: present = true
@@ -117,6 +119,7 @@ fn arg_of(f: &Flag) -> Arg {
         Takes::Many => a.value_name(f.value).action(ArgAction::Append),
         Takes::One if f.long == "output" => a.value_name(f.value).value_parser(["text", "json"]).default_value("text"),
         Takes::One => a.value_name(f.value),
+        Takes::Must => a.value_name(f.value).required(true),
     }
 }
 
@@ -175,12 +178,21 @@ pub fn leaves(f: &Family) -> Vec<(String, &'static Cmd)> {
 }
 
 /// The command a call names, when it is not built yet: the leaf whose path
-/// the call's leading words are.
+/// the call's leading words are — in either order (`host add` is `add
+/// host`, as the parser takes it), so a must of the command never answers
+/// before the refusal does.
 pub fn unbuilt<S: AsRef<str>>(f: &Family, argv: &[S]) -> Option<(String, &'static Cmd)> {
     let words: Vec<&str> = argv.iter().map(|a| a.as_ref()).take_while(|a| !a.starts_with('-')).collect();
     leaves(f).into_iter().filter(|(_, c)| c.phase > 0).find(|(p, _)| {
-        let n = p.split(' ').count();
-        words.len() >= n && words[..n].join(" ") == *p
+        let mut want: Vec<&str> = p.split(' ').collect();
+        let n = want.len();
+        if words.len() < n {
+            return false;
+        }
+        let mut got = words[..n].to_vec();
+        want.sort_unstable();
+        got.sort_unstable();
+        got == want
     })
 }
 

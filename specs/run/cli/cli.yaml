@@ -66,6 +66,7 @@ commands:
               it (host:<name>)
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -119,6 +120,7 @@ commands:
               it (host:<name>)
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -348,6 +350,7 @@ commands:
               it (host:<name>)
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -377,6 +380,7 @@ commands:
           address
         type: string
         value: TEXT
+        required: true
   set:
     about: Set a parameter policy (`set policy`)
     compiled: true
@@ -574,6 +578,7 @@ commands:
               it (host:<name>)
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -601,6 +606,7 @@ commands:
               (libvirt+ssh://kvm1/system, podman://kvm1)
             type: string
             value: TARGET
+            required: true
   update:
     about: Change a host — `update host`
     compiled: true
@@ -633,6 +639,7 @@ commands:
               it (host:<name>)
             type: string
             value: NAME
+            required: true
           output:
             help: |-
               text for a person, json for a program

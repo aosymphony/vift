@@ -3,16 +3,18 @@
 # Find a VM or container by name, label, image or address across both
 # members
 # 1 step(s).
+# Required (export as environment variables): TEXT
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --output, --text, --time-limit, --memory-limit
+# --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
+: "${TEXT:?required — set the TEXT environment variable}"
+
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
 OUTPUT="${OUTPUT:-text}"
-TEXT="${TEXT:-}"
 TIME_LIMIT="${TIME_LIMIT:-}"
 MEMORY_LIMIT="${MEMORY_LIMIT:-}"
 
@@ -21,7 +23,6 @@ while [ $# -gt 0 ]; do
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
-    --text) TEXT="$2"; shift 2 ;;
     --time-limit) TIME_LIMIT="$2"; shift 2 ;;
     --memory-limit) MEMORY_LIMIT="$2"; shift 2 ;;
     -h | --help) grep "^# " "$0" | sed "s/^# //"; exit 0 ;;
