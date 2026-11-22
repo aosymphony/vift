@@ -1,0 +1,52 @@
+# AO example workflow — the example IS this file.
+# Run it with: scripts/aoex.sh vift example suite-members-and-self-test
+#
+# THE SUITE AND ITS MEMBERS: vift is the suite over vvft (fault-tolerant
+# VMs) and vcft (fault-tolerant containers). It says which members it has,
+# their editions and whether each is installed here, which of its commands
+# are built (the others answer "not built yet" with their phase), its
+# settings with the value each has here, and its self-test — the message
+# catalogue, the settings and the command table agree. The members answer
+# the same questions the same way.
+
+name: suite-members-and-self-test
+kind: complex
+group: execute
+card: members
+description: |-
+  The suite's members (vvft, vcft) and their editions, which commands are built, the settings, the self-test, the documents — and the members' own info.
+runner: shell
+variables:
+  OUTPUT: 'text'   # --output: text for a person, json for a program
+tasks:
+- name: members
+  command: >-
+    aoex vift members --output "${OUTPUT}"
+- name: info
+  # the commands and their phase
+  command: >-
+    aoex vift info --output "${OUTPUT}"
+- name: config
+  command: >-
+    aoex vift config --output "${OUTPUT}"
+- name: check
+  # the self-test
+  command: >-
+    aoex vift check --output "${OUTPUT}"
+- name: docs
+  command: >-
+    aoex vift docs --output "${OUTPUT}"
+- name: the-members-info
+  command: >-
+    for m in vvft vcft; do aoex "$m" info --output "${OUTPUT}" | head -6; echo; done
+edges:
+- from: members
+  to: info
+- from: info
+  to: config
+- from: config
+  to: check
+- from: check
+  to: docs
+- from: docs
+  to: the-members-info

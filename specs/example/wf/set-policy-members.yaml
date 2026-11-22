@@ -1,0 +1,33 @@
+# AO example workflow — the example IS this file.
+# Run it with: scripts/aoex.sh vift example set-policy-members
+#
+# A PARAMETER POLICY of a vift command: `members` answering in JSON for a
+# program that reads it, stored under a name, read back, and used by a run.
+
+name: set-policy-members
+kind: complex
+group: govern
+card: set policy
+description: |-
+  Store a parameter policy for `vift members` (JSON output), read it back and run members with it.
+runner: shell
+variables:
+  COMMAND: 'members'                           # --command: the vift command the policy is for
+  NAME: 'example-for-programs'                 # --name: the policy's name
+  DESCRIPTION: 'members as JSON, for a program'   # --description
+  POLICY_OUTPUT: 'json'                        # --output: the policy's value for members' --output
+tasks:
+- name: set-policy
+  command: >-
+    aoex vift set policy --command "${COMMAND}" --name "${NAME}" --description "${DESCRIPTION}" --output "${POLICY_OUTPUT}"
+- name: get-policy
+  command: >-
+    aoex vift get policy --command "${COMMAND}" --name "${NAME}"
+- name: run-with-the-policy
+  command: >-
+    aoex vift members --policy "${NAME}"
+edges:
+- from: set-policy
+  to: get-policy
+- from: get-policy
+  to: run-with-the-policy
