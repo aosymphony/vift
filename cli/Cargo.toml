@@ -24,3 +24,7 @@ serde_json.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+
+[build-dependencies]
+# build.rs: the release it was built from (command_spec::release::stamp)
+command-spec.workspace = true

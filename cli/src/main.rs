@@ -73,6 +73,8 @@ fn rest_family() -> command_spec::router::Family {
 }
 
 fn main() -> ExitCode {
+    // the release this binary was built from: `--version`, `info`, the GUI
+    command_spec::release_main!();
     let argv: Vec<String> = std::env::args().skip(1).collect();
     if argv.first().map(String::as_str) == Some(command_spec::rest::SERVE_VERB) {
         return match command_spec::rest::server::serve_main(&rest_family(), &argv[1..], command_spec::rest::server::Options::default()) {
@@ -118,7 +120,7 @@ fn run(m: &ArgMatches) -> bool {
     match path.as_str() {
         "members" => members(&output(sm)),
         "info" => {
-            core::info(&FAMILY, &output(sm));
+            core::info(&FAMILY, command_spec::release::get().unwrap_or(env!("AO_RELEASE")), &output(sm));
             true
         }
         "docs" => core::docs(&FAMILY, sm.get_one::<String>("name").map(String::as_str), &output(sm)),
