@@ -33,6 +33,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: search"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift search --output "${OUTPUT}" --text "${TEXT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift search --text "${TEXT}" --output "${OUTPUT}"
 
 log "search complete."

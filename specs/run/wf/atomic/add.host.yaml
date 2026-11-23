@@ -13,15 +13,15 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
+  NAME: ''  # the host's name — how the hosts under management call it (host:<name>)
   ADDRESS: ''  # where the host is reached (a name, an ssh destination, an address)
   CONNECTION: ''  # a connection of the host (a provider connection by name; secrets by reference only); repeatable
   LABEL: ''  # a label k=v (env=prod, site=fra1); repeatable
-  NAME: ''  # the host's name — how the hosts under management call it (host:<name>)
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: host
   command: >-
-    aoex vift add host --address "${ADDRESS}" --connection "${CONNECTION}" --label "${LABEL}" --name "${NAME}" --output "${OUTPUT}"
+    aoex vift add host --name "${NAME}" --address "${ADDRESS}" --connection "${CONNECTION}" --label "${LABEL}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

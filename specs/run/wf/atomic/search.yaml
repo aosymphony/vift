@@ -13,12 +13,12 @@ parameters:
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  OUTPUT: 'text'  # text for a person, json for a program — text | json
   TEXT: ''  # what to look for — a name, a label, an image or an address
+  OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: search
   command: >-
-    aoex vift search --output "${OUTPUT}" --text "${TEXT}"
+    aoex vift search --text "${TEXT}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

@@ -32,6 +32,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: platform"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift show platform --output "${OUTPUT}" --target "${TARGET}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift show platform --target "${TARGET}" --output "${OUTPUT}"
 
 log "show platform complete."

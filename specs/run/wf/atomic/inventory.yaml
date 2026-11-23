@@ -12,15 +12,15 @@ variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   HOST: ''  # only this host (host:<name>); empty = every host
-  KIND: ''  # only workloads of this kind: vm · oci · system · sandbox · hpc · wasm; empty = every kind
   LABEL: ''  # a label k=v (env=prod, site=fra1); repeatable
-  OUTPUT: 'text'  # text for a person, json for a program — text | json
-  OWNER: ''  # only the customer's workloads (customer) or AO's own (ao); empty = both
+  KIND: ''  # only workloads of this kind: vm · oci · system · sandbox · hpc · wasm; empty = every kind
   STATE: ''  # only workloads in this state (running, stopped, paused …); empty = every state
+  OWNER: ''  # only the customer's workloads (customer) or AO's own (ao); empty = both
+  OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: inventory
   command: >-
-    aoex vift inventory --host "${HOST}" --kind "${KIND}" --label "${LABEL}" --output "${OUTPUT}" --owner "${OWNER}" --state "${STATE}"
+    aoex vift inventory --host "${HOST}" --label "${LABEL}" --kind "${KIND}" --state "${STATE}" --owner "${OWNER}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

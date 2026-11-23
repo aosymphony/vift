@@ -3,7 +3,7 @@
 # Every VM and container on the registered platforms, live
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
-# --host, --kind, --label, --output, --owner, --state, --time-limit,
+# --host, --label, --kind, --state, --owner, --output, --time-limit,
 # --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
@@ -12,11 +12,11 @@ set -euo pipefail
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
 HOST="${HOST:-}"
-KIND="${KIND:-}"
 LABEL="${LABEL:-}"
-OUTPUT="${OUTPUT:-text}"
-OWNER="${OWNER:-}"
+KIND="${KIND:-}"
 STATE="${STATE:-}"
+OWNER="${OWNER:-}"
+OUTPUT="${OUTPUT:-text}"
 TIME_LIMIT="${TIME_LIMIT:-}"
 MEMORY_LIMIT="${MEMORY_LIMIT:-}"
 
@@ -25,11 +25,11 @@ while [ $# -gt 0 ]; do
     --workflow) WORKFLOW="$2"; shift 2 ;;
     --workload) WORKLOAD="$2"; shift 2 ;;
     --host) HOST="$2"; shift 2 ;;
-    --kind) KIND="$2"; shift 2 ;;
     --label) LABEL="$2"; shift 2 ;;
-    --output) OUTPUT="$2"; shift 2 ;;
-    --owner) OWNER="$2"; shift 2 ;;
+    --kind) KIND="$2"; shift 2 ;;
     --state) STATE="$2"; shift 2 ;;
+    --owner) OWNER="$2"; shift 2 ;;
+    --output) OUTPUT="$2"; shift 2 ;;
     --time-limit) TIME_LIMIT="$2"; shift 2 ;;
     --memory-limit) MEMORY_LIMIT="$2"; shift 2 ;;
     -h | --help) grep "^# " "$0" | sed "s/^# //"; exit 0 ;;
@@ -40,6 +40,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: inventory"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift inventory --host "${HOST}" --kind "${KIND}" --label "${LABEL}" --output "${OUTPUT}" --owner "${OWNER}" --state "${STATE}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift inventory --host "${HOST}" --label "${LABEL}" --kind "${KIND}" --state "${STATE}" --owner "${OWNER}" --output "${OUTPUT}"
 
 log "inventory complete."

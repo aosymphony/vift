@@ -41,6 +41,13 @@ commands:
           host:<name>. The host is an asset in uasm; vift holds its
           management binding.
         parameters:
+          name:
+            help: |-
+              the host's name — how the hosts under management call
+              it (host:<name>)
+            type: string
+            value: NAME
+            required: true
           address:
             help: |-
               where the host is reached (a name, an ssh destination,
@@ -60,13 +67,6 @@ commands:
             type: string
             value: LABEL
             repeatable: true
-          name:
-            help: |-
-              the host's name — how the hosts under management call
-              it (host:<name>)
-            type: string
-            value: NAME
-            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -163,14 +163,14 @@ commands:
   events:
     about: The merged live event stream of both members
     parameters:
-      follow:
-        help: |-
-          keep the stream open and print each event as it comes
       host:
         help: |-
           only this host (host:<name>); empty = every host
         type: string
         value: HOST
+      follow:
+        help: |-
+          keep the stream open and print each event as it comes
   get:
     about: Show the stored parameter policies (`get policy`)
     compiled: true
@@ -184,6 +184,14 @@ commands:
           the parameters it sets), or one with --name (`name`, or
           `name@version` for a kept version). None stored is an error.
         parameters:
+          name:
+            help: |-
+              One policy: `name`, or `name@version` for a kept version
+              (none = every stored policy; without --command every
+              command's of that name — `--name default` shows every
+              command's default policy, each named like its command)
+            type: string
+            value: NAME
           command:
             help: |-
               One command's policies (a policy is keyed by command and
@@ -199,14 +207,6 @@ commands:
             possible_values:
             - 'true'
             - 'false'
-          name:
-            help: |-
-              One policy: `name`, or `name@version` for a kept version
-              (none = every stored policy; without --command every
-              command's of that name — `--name default` shows every
-              command's default policy, each named like its command)
-            type: string
-            value: NAME
   info:
     about: What vift is, and which of its commands are built
     parameters:
@@ -235,18 +235,30 @@ commands:
           only this host (host:<name>); empty = every host
         type: string
         value: HOST
-      kind:
-        help: |-
-          only workloads of this kind: vm · oci · system ·
-          sandbox · hpc · wasm; empty = every kind
-        type: string
-        value: KIND
       label:
         help: |-
           a label k=v (env=prod, site=fra1); repeatable
         type: string
         value: LABEL
         repeatable: true
+      kind:
+        help: |-
+          only workloads of this kind: vm · oci · system ·
+          sandbox · hpc · wasm; empty = every kind
+        type: string
+        value: KIND
+      state:
+        help: |-
+          only workloads in this state (running, stopped, paused
+          …); empty = every state
+        type: string
+        value: STATE
+      owner:
+        help: |-
+          only the customer's workloads (customer) or AO's own
+          (ao); empty = both
+        type: string
+        value: OWNER
       output:
         help: |-
           text for a person, json for a program
@@ -256,18 +268,6 @@ commands:
         possible_values:
         - text
         - json
-      owner:
-        help: |-
-          only the customer's workloads (customer) or AO's own
-          (ao); empty = both
-        type: string
-        value: OWNER
-      state:
-        help: |-
-          only workloads in this state (running, stopped, paused
-          …); empty = every state
-        type: string
-        value: STATE
   list:
     about: |-
       List the hosts under management, or the platforms and engines on
@@ -340,10 +340,6 @@ commands:
           Take a host out of management (its workloads stay where they
           run)
         parameters:
-          force:
-            help: |-
-              also when the host still runs managed workloads (needs
-              an approval)
           name:
             help: |-
               the host's name — how the hosts under management call
@@ -351,6 +347,10 @@ commands:
             type: string
             value: NAME
             required: true
+          force:
+            help: |-
+              also when the host still runs managed workloads (needs
+              an approval)
           output:
             help: |-
               text for a person, json for a program
@@ -365,6 +365,13 @@ commands:
       Find a VM or container by name, label, image or address across
       both members
     parameters:
+      text:
+        help: |-
+          what to look for — a name, a label, an image or an
+          address
+        type: string
+        value: TEXT
+        required: true
       output:
         help: |-
           text for a person, json for a program
@@ -374,13 +381,6 @@ commands:
         possible_values:
         - text
         - json
-      text:
-        help: |-
-          what to look for — a name, a label, an image or an
-          address
-        type: string
-        value: TEXT
-        required: true
   set:
     about: Set a parameter policy (`set policy`)
     compiled: true
@@ -421,24 +421,6 @@ commands:
             - config
             - check
             - check host
-          description:
-            help: |-
-              What the policy is for — kept with it, shown by `get
-              policy`
-            type: string
-            value: DESCRIPTION
-          dry-run:
-            help: |-
-              true = a DRY RUN: the policy checked as a set checks it,
-              the version it would write and every parameter it would
-              change reported — nothing written (`--dry-run`,
-              `--dry-run true|false`)
-            type: enum
-            value: DRY_RUN
-            default: 'false'
-            possible_values:
-            - 'true'
-            - 'false'
           name:
             help: |-
               The policy's name (the next version is written; a set
@@ -451,6 +433,24 @@ commands:
             type: string
             value: NAME
             required: true
+          dry-run:
+            help: |-
+              true = a DRY RUN: the policy checked as a set checks it,
+              the version it would write and every parameter it would
+              change reported — nothing written (`--dry-run`,
+              `--dry-run true|false`)
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          description:
+            help: |-
+              What the policy is for — kept with it, shown by `get
+              policy`
+            type: string
+            value: DESCRIPTION
         by_command:
           add host:
             about: |-
@@ -489,8 +489,8 @@ commands:
           events:
             about: The merged live event stream of both members
             parameters:
-            - follow
             - host
+            - follow
           info:
             about: What vift is, and which of its commands are built
             parameters:
@@ -499,11 +499,11 @@ commands:
             about: Every VM and container on the registered platforms, live
             parameters:
             - host
-            - kind
             - label
-            - output
-            - owner
+            - kind
             - state
+            - owner
+            - output
           list hosts:
             about: List the hosts under management
             parameters:
@@ -532,8 +532,8 @@ commands:
               Find a VM or container by name, label, image or address across
               both members
             parameters:
-            - output
             - text
+            - output
           show host:
             about: |-
               One host: its connections, the platforms and engines on it, its
@@ -591,6 +591,13 @@ commands:
       platform:
         about: 'One platform or engine: its provider, its connection, its state'
         parameters:
+          target:
+            help: |-
+              the platform or engine acted on — its endpoint URI
+              (libvirt+ssh://kvm1/system, podman://kvm1)
+            type: string
+            value: TARGET
+            required: true
           output:
             help: |-
               text for a person, json for a program
@@ -600,13 +607,6 @@ commands:
             possible_values:
             - text
             - json
-          target:
-            help: |-
-              the platform or engine acted on — its endpoint URI
-              (libvirt+ssh://kvm1/system, podman://kvm1)
-            type: string
-            value: TARGET
-            required: true
   update:
     about: Change a host — `update host`
     compiled: true
@@ -614,6 +614,13 @@ commands:
       host:
         about: Change a host's address, connections or labels
         parameters:
+          name:
+            help: |-
+              the host's name — how the hosts under management call
+              it (host:<name>)
+            type: string
+            value: NAME
+            required: true
           address:
             help: |-
               where the host is reached (a name, an ssh destination,
@@ -633,13 +640,6 @@ commands:
             type: string
             value: LABEL
             repeatable: true
-          name:
-            help: |-
-              the host's name — how the hosts under management call
-              it (host:<name>)
-            type: string
-            value: NAME
-            required: true
           output:
             help: |-
               text for a person, json for a program
