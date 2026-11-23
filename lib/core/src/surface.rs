@@ -97,3 +97,136 @@ pub static FAMILY: Family = Family {
     catalog: include_str!("../../../specs/msgs/messages.yaml"),
     settings: include_str!("../../../specs/configs/settings.yaml"),
 };
+
+#[cfg(test)]
+mod tests {
+    use super::FAMILY;
+    use crate::{command, config, docs, leaves, unbuilt, Cmd, Takes};
+
+    fn leaf(path: &str) -> &'static Cmd {
+        leaves(&FAMILY).into_iter().find(|(p, _)| p == path).unwrap_or_else(|| panic!("no command `{path}`")).1
+    }
+
+    fn flags(path: &str) -> Vec<(&'static str, Takes)> {
+        leaf(path).flags.iter().map(|f| (f.long, f.takes)).collect()
+    }
+
+    /// A command of phase P1: on the surface with these flags, parsed by the
+    /// tree with the call a user types, and found as not built — in both
+    /// syntax orders — before any of its musts could answer.
+    fn planned(path: &str, want: &[(&'static str, Takes)], call: &[&str]) {
+        assert_eq!(leaf(path).phase, 1, "{path}: its phase");
+        assert_eq!(flags(path), want, "{path}: its flags");
+        let words: Vec<&str> = path.split(' ').collect();
+        let argv: Vec<&str> = std::iter::once("aoex-vift").chain(words.iter().copied()).chain(call.iter().copied()).collect();
+        command(&FAMILY).try_get_matches_from(&argv).unwrap_or_else(|e| panic!("{path}: {e}"));
+        let (found, c) = unbuilt(&FAMILY, &argv[1..]).unwrap_or_else(|| panic!("{path}: not found as unbuilt"));
+        assert_eq!((found.as_str(), c.phase), (path, 1));
+        // the other order, and without its musts: still the refusal's
+        let mut rev = words.clone();
+        rev.reverse();
+        assert_eq!(unbuilt(&FAMILY, &rev).map(|(p, _)| p).as_deref(), Some(path), "{path}: the other order");
+        // a flag the command does not take is a usage error of the parser
+        let bad: Vec<&str> = std::iter::once("aoex-vift").chain(words.iter().copied()).chain(["--no-such-flag", "x"]).collect();
+        assert!(command(&FAMILY).try_get_matches_from(&bad).is_err(), "{path}: --no-such-flag accepted");
+    }
+
+    const HOST_WRITE: &[(&str, Takes)] = &[("name", Takes::Must), ("address", Takes::One), ("connection", Takes::Many), ("label", Takes::Many), ("output", Takes::One)];
+
+    #[test]
+    fn add_host_takes_the_name_address_connections_and_labels() {
+        planned("add host", HOST_WRITE, &["--name", "kvm1", "--address", "kvm1.example", "--connection", "a", "--connection", "b", "--label", "env=prod", "--label", "site=fra1"]);
+    }
+
+    #[test]
+    fn update_host_takes_what_add_host_takes() {
+        planned("update host", HOST_WRITE, &["--name", "kvm1", "--address", "kvm1b.example"]);
+    }
+
+    #[test]
+    fn remove_host_takes_the_name_and_force() {
+        planned("remove host", &[("name", Takes::Must), ("force", Takes::Switch), ("output", Takes::One)], &["--name", "kvm1", "--force"]);
+    }
+
+    #[test]
+    fn show_host_takes_the_name() {
+        planned("show host", &[("name", Takes::Must), ("output", Takes::One)], &["--name", "kvm1", "--output", "json"]);
+    }
+
+    #[test]
+    fn check_host_takes_the_name_and_is_not_the_self_test() {
+        planned("check host", &[("name", Takes::Must), ("output", Takes::One)], &["--name", "kvm1"]);
+        // `check` alone is the built self-test
+        assert_eq!(leaf("check").phase, 0);
+        assert!(unbuilt(&FAMILY, &["check"]).is_none() && unbuilt(&FAMILY, &["check", "--output", "json"]).is_none());
+    }
+
+    #[test]
+    fn list_hosts_filters_by_label() {
+        planned("list hosts", &[("label", Takes::Many), ("output", Takes::One)], &["--label", "env=prod"]);
+    }
+
+    #[test]
+    fn list_platforms_filters_by_host() {
+        planned("list platforms", &[("host", Takes::One), ("output", Takes::One)], &["--host", "host:kvm1"]);
+    }
+
+    #[test]
+    fn show_platform_takes_the_target_endpoint() {
+        planned("show platform", &[("target", Takes::Must), ("output", Takes::One)], &["--target", "libvirt+ssh://kvm1/system"]);
+    }
+
+    #[test]
+    fn inventory_filters_by_host_label_kind_state_and_owner() {
+        planned(
+            "inventory",
+            &[("host", Takes::One), ("label", Takes::Many), ("kind", Takes::One), ("state", Takes::One), ("owner", Takes::One), ("output", Takes::One)],
+            &["--host", "host:kvm1", "--kind", "vm", "--state", "running", "--owner", "customer", "--label", "env=prod"],
+        );
+    }
+
+    #[test]
+    fn capacity_is_per_host() {
+        planned("capacity", &[("host", Takes::One), ("output", Takes::One)], &["--host", "host:kvm1"]);
+    }
+
+    #[test]
+    fn events_follow_is_a_switch_and_the_stream_has_no_output_format() {
+        planned("events", &[("host", Takes::One), ("follow", Takes::Switch)], &["--host", "host:kvm1", "--follow"]);
+    }
+
+    #[test]
+    fn search_needs_its_text() {
+        planned("search", &[("text", Takes::Must), ("output", Takes::One)], &["--text", "web-01"]);
+    }
+
+    #[test]
+    fn the_built_commands_are_members_info_docs_config_and_check() {
+        let built: Vec<String> = leaves(&FAMILY).into_iter().filter(|(_, c)| c.phase == 0).map(|(p, _)| p).collect();
+        assert_eq!(built, ["members", "info", "docs", "config", "check"]);
+        for b in &built {
+            assert!(unbuilt(&FAMILY, &[b.as_str()]).is_none(), "{b}");
+        }
+    }
+
+    #[test]
+    fn docs_lists_the_documents_and_refuses_one_that_is_not_there() {
+        assert_eq!(flags("docs"), [("name", Takes::One), ("output", Takes::One)]);
+        // the checkout's docs/md: the list, one document, and a name that is none
+        assert!(docs(&FAMILY, None, "json"));
+        assert!(docs(&FAMILY, Some(""), "json"), "an empty name is the list");
+        assert!(docs(&FAMILY, Some("architecture"), "text"));
+        assert!(docs(&FAMILY, Some("architecture.md"), "text"), "the file name is the document too");
+        assert!(!docs(&FAMILY, Some("no-such-document"), "json"));
+    }
+
+    #[test]
+    fn config_reads_every_setting_of_the_catalogue() {
+        assert_eq!(flags("config"), [("output", Takes::One)]);
+        assert!(config(&FAMILY, "json"));
+        let doc: serde_yaml::Value = serde_yaml::from_str(FAMILY.settings).unwrap();
+        let keys: Vec<&str> = doc["settings"].as_sequence().unwrap().iter().filter_map(|s| s["key"].as_str()).collect();
+        assert!(keys.contains(&"vift.runs.wl-launch") && keys.contains(&"vift.runs.wl-fast"), "{keys:?}");
+        assert!(keys.iter().all(|k| k.starts_with("vift.")), "{keys:?}");
+    }
+}
