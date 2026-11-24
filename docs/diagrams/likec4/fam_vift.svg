@@ -16,19 +16,21 @@
 <g id="node1" class="node">
 <title>vcft</title>
 <polygon fill="#3b82f6" stroke="#2563eb" stroke-width="0" points="718.02,-414 397.98,-414 397.98,-234 718.02,-234 718.02,-414"/>
-<text text-anchor="start" x="537.75" y="-351.3" font-family="Arial" font-size="26.00" fill="#eff6ff">vcft</text>
-<text text-anchor="start" x="505.88" y="-325.85" font-family="Arial" font-size="17.00" fill="#bfdbfe">FT containers</text>
-<text text-anchor="start" x="435.38" y="-299.5" font-family="Arial" font-size="20.00" fill="#bfdbfe">FT containers (a member of</text>
-<text text-anchor="start" x="434.62" y="-276.25" font-family="Arial" font-size="20.00" fill="#bfdbfe">vift; container management)</text>
+<text text-anchor="start" x="537.75" y="-362.93" font-family="Arial" font-size="26.00" fill="#eff6ff">vcft</text>
+<text text-anchor="start" x="458.25" y="-337.48" font-family="Arial" font-size="17.00" fill="#bfdbfe">FT Container virtualisation</text>
+<text text-anchor="start" x="441.75" y="-311.12" font-family="Arial" font-size="20.00" fill="#bfdbfe">FT Container virtualisation</text>
+<text text-anchor="start" x="437.25" y="-287.88" font-family="Arial" font-size="20.00" fill="#bfdbfe">(a member of vift; container</text>
+<text text-anchor="start" x="496.12" y="-264.62" font-family="Arial" font-size="20.00" fill="#bfdbfe">management)</text>
 </g>
 <!-- vvft -->
 <g id="node2" class="node">
 <title>vvft</title>
 <polygon fill="#3b82f6" stroke="#2563eb" stroke-width="0" points="368.02,-414 47.98,-414 47.98,-234 368.02,-234 368.02,-414"/>
-<text text-anchor="start" x="187.75" y="-351.3" font-family="Arial" font-size="26.00" fill="#eff6ff">vvft</text>
-<text text-anchor="start" x="178.75" y="-325.85" font-family="Arial" font-size="17.00" fill="#bfdbfe">FT VMs</text>
-<text text-anchor="start" x="76.38" y="-299.5" font-family="Arial" font-size="20.00" fill="#bfdbfe">FT VMs (a member of vift; VM</text>
-<text text-anchor="start" x="146.12" y="-276.25" font-family="Arial" font-size="20.00" fill="#bfdbfe">management)</text>
+<text text-anchor="start" x="187.75" y="-362.93" font-family="Arial" font-size="26.00" fill="#eff6ff">vvft</text>
+<text text-anchor="start" x="133" y="-337.48" font-family="Arial" font-size="17.00" fill="#bfdbfe">FT VM virtualisation</text>
+<text text-anchor="start" x="108.62" y="-311.12" font-family="Arial" font-size="20.00" fill="#bfdbfe">FT VM virtualisation (a</text>
+<text text-anchor="start" x="125.12" y="-287.88" font-family="Arial" font-size="20.00" fill="#bfdbfe">member of vift; VM</text>
+<text text-anchor="start" x="146.12" y="-264.62" font-family="Arial" font-size="20.00" fill="#bfdbfe">management)</text>
 </g>
 <!-- wfen -->
 <g id="node3" class="node">
