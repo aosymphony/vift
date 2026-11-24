@@ -251,6 +251,18 @@ mod tests {
         assert!(cat.contains(&format!("\n  {MSG_MEMBERS}:\n")), "{MSG_MEMBERS}");
     }
 
+    #[test]
+    fn members_are_vvft_and_vcft_and_a_member_nowhere_is_not_installed() {
+        assert_eq!(FAMILY.members.iter().map(|m| (m.code, m.discipline)).collect::<Vec<_>>(), [("vvft", "vm"), ("vcft", "container")]);
+        // nothing of that name in AO_HOME or on PATH: not installed
+        assert_eq!(installed("no-such-member-of-vift"), None);
+        // the listing itself answers for both members
+        assert!(members("json"));
+        let m = tree().try_get_matches_from(["aoex-vift", "members", "--output", "json"]).unwrap();
+        let (path, sm) = chosen(&m);
+        assert_eq!((path.as_str(), output(sm).as_str()), ("members", "json"));
+    }
+
     fn msgh_cat() -> String {
         FAMILY.catalog.to_string()
     }
