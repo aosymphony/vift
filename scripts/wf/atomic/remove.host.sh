@@ -34,6 +34,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: host"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift remove host --force "${FORCE}" --name "${NAME}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift remove host --name "${NAME}" --force "${FORCE}" --output "${OUTPUT}"
 
 log "remove host complete."

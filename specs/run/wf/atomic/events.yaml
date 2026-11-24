@@ -11,12 +11,12 @@ runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  FOLLOW: 'false'  # keep the stream open and print each event as it comes — true | false
   HOST: ''  # only this host (host:<name>); empty = every host
+  FOLLOW: 'false'  # keep the stream open and print each event as it comes — true | false
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: events
   command: >-
-    aoex vift events --follow "${FOLLOW}" --host "${HOST}"
+    aoex vift events --host "${HOST}" --follow "${FOLLOW}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}
