@@ -17,8 +17,8 @@
 <title>vcft</title>
 <polygon fill="#3b82f6" stroke="#2563eb" stroke-width="0" points="886.18,-480 507.82,-480 507.82,-300 886.18,-300 886.18,-480"/>
 <text text-anchor="start" x="682" y="-439.12" font-family="Arial" font-size="20.00" fill="#eff6ff">vcft</text>
-<text text-anchor="start" x="656.12" y="-418.52" font-family="Arial" font-size="13.00" fill="#bfdbfe">FT containers</text>
-<text text-anchor="start" x="556.38" y="-397.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">FT containers (a member of vift; container</text>
+<text text-anchor="start" x="656.12" y="-418.52" font-family="Arial" font-size="13.00" fill="#bfdbfe">FT Container virtualisation</text>
+<text text-anchor="start" x="556.38" y="-397.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">FT Container virtualisation (a member of vift; container</text>
 <text text-anchor="start" x="527.88" y="-379.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">management): OCI containers and pods (Podman,</text>
 <text text-anchor="start" x="540.62" y="-361.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">Docker, containerd, CRI&#45;O), system containers</text>
 <text text-anchor="start" x="575.88" y="-343.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">(LXC, Incus, LXD, systemd&#45;nspawn,</text>
@@ -29,8 +29,8 @@
 <title>vvft</title>
 <polygon fill="#3b82f6" stroke="#2563eb" stroke-width="0" points="397.93,-480 48.07,-480 48.07,-300 397.93,-300 397.93,-480"/>
 <text text-anchor="start" x="208" y="-439.12" font-family="Arial" font-size="20.00" fill="#eff6ff">vvft</text>
-<text text-anchor="start" x="200.12" y="-418.52" font-family="Arial" font-size="13.00" fill="#bfdbfe">FT VMs</text>
-<text text-anchor="start" x="70.38" y="-397.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">FT VMs (a member of vift; VM management):</text>
+<text text-anchor="start" x="200.12" y="-418.52" font-family="Arial" font-size="13.00" fill="#bfdbfe">FT VM virtualisation</text>
+<text text-anchor="start" x="70.38" y="-397.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">FT VM virtualisation (a member of vift; VM management):</text>
 <text text-anchor="start" x="88.75" y="-379.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">virtual machines on KVM/libvirt, VMware</text>
 <text text-anchor="start" x="69.62" y="-361.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">vSphere, Hyper&#45;V, Proxmox VE, Nutanix AHV,</text>
 <text text-anchor="start" x="78.25" y="-343.62" font-family="Arial" font-size="15.00" fill="#bfdbfe">KubeVirt/Harvester/OKD, oVirt/RHV/OLVM,</text>

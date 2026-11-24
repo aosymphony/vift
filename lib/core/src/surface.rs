@@ -42,8 +42,8 @@ const REMOVE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Take a host out of man
 const CHECK_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Check that a host answers on each of its connections", long: "", phase: 1, flags: &[NAME, OUTPUT], subs: &[] }];
 
 const MEMBERS: &[Member] = &[
-    Member { code: "vvft", title: "FT VMs", discipline: "vm" },
-    Member { code: "vcft", title: "FT containers", discipline: "container" },
+    Member { code: "vvft", title: "FT VM virtualisation", discipline: "vm" },
+    Member { code: "vcft", title: "FT Container virtualisation", discipline: "container" },
 ];
 
 const COMMANDS: &[Cmd] = &[

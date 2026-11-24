@@ -6,8 +6,8 @@
 
 | member | what it holds | the command |
 |---|---|---|
-| [ao-vvft](../vvft/README.md) — FT VMs | virtual machines on KVM/libvirt, VMware vSphere, Hyper-V, Proxmox VE and the other VM platforms | `aoex vvft` |
-| [ao-vcft](../vcft/README.md) — FT containers | OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images, registries | `aoex vcft` |
+| [ao-vvft](../vvft/README.md) — FT VM virtualisation | virtual machines on KVM/libvirt, VMware vSphere, Hyper-V, Proxmox VE and the other VM platforms | `aoex vvft` |
+| [ao-vcft](../vcft/README.md) — FT Container virtualisation | OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images, registries | `aoex vcft` |
 
 ## What the suite holds
 
