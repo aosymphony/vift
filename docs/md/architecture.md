@@ -66,3 +66,15 @@ kind: architecture
 | workflows and schedules | wfen |
 | Kubernetes cluster management | nobody — Kubernetes is a provider only; a node's pods are read through CRI |
 | archive containers inside packages | ctnr |
+
+## Diagrams
+
+- Every picture is a view of the generated LikeC4 model (`aoex diag`), never a drawing: the context from `REPOS.toml`, `family-deps.yaml` and `supporting-products.yaml`, a card's steps from `specs/run/wf`.
+- On the docs site a picture is live, and a card's steps are stepped through with Previous and Next under the picture; the Word and PDF twins print the same view.
+- The same views joined with the estate disc discovered — the assets the family works on, by provider class — are the GUI's Diagrams window (`aoex diag refresh`).
+
+![vift: context — the families it requires and runs, its engines and its supporting products](../diagrams/likec4/fam_vift.svg)
+
+![aoex vift members: the steps of the card (flow)](../diagrams/likec4/flow_vift_members.svg)
+
+![aoex vift check: the steps of the card (flow)](../diagrams/likec4/flow_vift_check.svg)
