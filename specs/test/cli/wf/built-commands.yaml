@@ -64,8 +64,8 @@ tasks:
     && mkdir -p "${AO_HOME}/vcft/bin"
     && PATH=/usr/bin:/bin "$(command -v aoex-vift)" members 2> "${WORK}/members2.err" > "${WORK}/members2.txt"
     && grep -q '2 member(s) of the suite, 1 installed here' "${WORK}/members2.err"
-    && grep -Eq '^vvft +FT VMs +vm +not installed$' "${WORK}/members2.txt"
-    && grep -Eq "^vcft +FT containers +container +installed \(${AO_HOME}/vcft\)$" "${WORK}/members2.txt"
+    && grep -Eq '^vvft +FT VM virtualisation +vm +not installed$' "${WORK}/members2.txt"
+    && grep -Eq "^vcft +FT Container virtualisation +container +installed \(${AO_HOME}/vcft\)$" "${WORK}/members2.txt"
 edges:
 - from: docs-lists-and-prints
   to: config-shows-each-setting-and-its-source
