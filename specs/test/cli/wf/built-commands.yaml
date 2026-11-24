@@ -1,0 +1,75 @@
+# AO workflow — scenario: built-commands
+#
+# THE COMMANDS OF PHASE P0, EACH WITH EVERY PARAMETER: `docs` lists the
+# family's documents (text and JSON) and prints one by its name, an unknown
+# name is refused (VIFT1004E, exit 1); `config` shows each setting with its
+# value here and where it comes from — the default, or the environment
+# variable that sets it; `check` (the self-test) finds the message
+# catalogue, the settings and the command table in agreement; `members` says
+# for vvft and vcft whether each is installed here — not installed in an
+# estate without them, installed once the member's tree is there.
+name: built-commands
+description: |-
+  Scenario: vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate).
+runner: shell
+variables:
+  WORK: ''        # the answers. Required.
+sandbox:
+  env:
+    AO_HOME: $CASE_TMP/ao-home
+  dirs: ['$WORK', '$CASE_TMP/ao-home']
+tier: single
+tasks:
+- name: docs-lists-and-prints
+  command: >-
+    aoex vift docs --output json > "${WORK}/docs.json" 2> "${WORK}/docs.err"
+    && grep -q 'VIFT1003I .* document(s) in ' "${WORK}/docs.err"
+    && python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); d={x["name"]: x["title"] for x in v["documents"]};
+    assert {"architecture", "commands", "configs"} <= set(d) and d["architecture"], sorted(d);
+    assert v["dir"].endswith("docs/md"), v["dir"]' "${WORK}/docs.json"
+    && aoex vift docs 2> /dev/null > "${WORK}/docs.txt"
+    && grep -Eq '^architecture +' "${WORK}/docs.txt"
+    && test "$(wc -l < "${WORK}/docs.txt")" -eq "$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["documents"]))' "${WORK}/docs.json")"
+    && aoex vift docs --name architecture 2> /dev/null > "${WORK}/architecture.md"
+    && grep -q '^# ' "${WORK}/architecture.md"
+    && { rc=0; aoex vift docs --name no-such-document > "${WORK}/nodoc.out" 2> "${WORK}/nodoc.err" || rc=$?; test "$rc" -eq 1; }
+    && grep -q 'VIFT1004E .* no document no-such-document' "${WORK}/nodoc.err" && test ! -s "${WORK}/nodoc.out"
+- name: config-shows-each-setting-and-its-source
+  command: >-
+    aoex vift config --output json 2> /dev/null > "${WORK}/config.json"
+    && python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); s={x["key"] if "key" in x else x["name"]: x for x in v["settings"]};
+    assert v["family"]=="vift" and "vift.runs.wl-launch" in s and "vift.runs.wl-fast" in s, sorted(s);
+    assert all(x["from"]=="default" for x in s.values()), s; assert s["vift.runs.wl-launch"]["env"]=="AO_VIFT_WL_LAUNCH", s' "${WORK}/config.json"
+    && aoex vift config 2> "${WORK}/config.err" > "${WORK}/config.txt"
+    && grep -q 'VIFT1006I .* setting(s) of vift' "${WORK}/config.err"
+    && grep -q '^vift.runs.wl-launch = "default"  (default)' "${WORK}/config.txt"
+    && AO_VIFT_WL_LAUNCH=direct aoex vift config --output json 2> /dev/null > "${WORK}/config-env.json"
+    && python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); x=[x for x in v["settings"] if x["env"]=="AO_VIFT_WL_LAUNCH"][0];
+    assert x["from"]!="default" and "direct" in json.dumps(x), x' "${WORK}/config-env.json"
+- name: check-is-the-self-test
+  command: >-
+    aoex vift check > "${WORK}/check.txt" 2> "${WORK}/check.err"
+    && grep -qx ok "${WORK}/check.txt"
+    && grep -Eq 'VIFT1007S .* vift: [0-9]+ command\(s\), [0-9]+ message\(s\) and [0-9]+ setting\(s\) agree' "${WORK}/check.err"
+    && aoex vift check --output json 2> /dev/null > "${WORK}/check.json"
+    && python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert v["ok"] is True and v["findings"]==[], v' "${WORK}/check.json"
+- name: members-installed-or-not
+  # the estate decides: AO_HOME/<member>/bin, else an aoex-<member> on PATH
+  command: >-
+    PATH=/usr/bin:/bin "$(command -v aoex-vift)" members --output json 2> "${WORK}/members.err" > "${WORK}/members.json"
+    && grep -q 'VIFT1010I .* 2 member(s) of the suite, 0 installed here' "${WORK}/members.err"
+    && python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); m=v["members"];
+    assert v["suite"]=="vift" and [(x["family"], x["discipline"], x["installed"], x["where"]) for x in m]==[("vvft","vm",False,None),("vcft","container",False,None)], m;
+    assert m[0]["editions"]==["community","vvft.enterprise"], m[0]' "${WORK}/members.json"
+    && mkdir -p "${AO_HOME}/vcft/bin"
+    && PATH=/usr/bin:/bin "$(command -v aoex-vift)" members 2> "${WORK}/members2.err" > "${WORK}/members2.txt"
+    && grep -q '2 member(s) of the suite, 1 installed here' "${WORK}/members2.err"
+    && grep -Eq '^vvft +FT VMs +vm +not installed$' "${WORK}/members2.txt"
+    && grep -Eq "^vcft +FT containers +container +installed \(${AO_HOME}/vcft\)$" "${WORK}/members2.txt"
+edges:
+- from: docs-lists-and-prints
+  to: config-shows-each-setting-and-its-source
+- from: config-shows-each-setting-and-its-source
+  to: check-is-the-self-test
+- from: check-is-the-self-test
+  to: members-installed-or-not

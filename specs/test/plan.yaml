@@ -1,0 +1,36 @@
+# THE TEST PLAN of vift (ao docs/md/test-plans.md): what `aoex vift test run`
+# tests. The estate's own plan, $AO_HOME/config/vift/test/plan.yaml, goes
+# over this one key by key.
+family: vift
+plans:
+  gate:
+    about: every command with its unit and functional tests — the fleet gate's plan
+    tier: fast
+    kinds: [cli]
+  nightly:
+    about: the gate's, and the volume, load and failure policies
+    tier: nightly
+    kinds: [cli]
+  weekly:
+    about: every class
+    tier: weekly
+    kinds: [cli]
+# a command the plan leaves out is reported as EXCLUDED with its reason
+exclude: []
+# THE COMMANDS OF PHASE P1 THAT REACH A PLATFORM (the hypervisors and engines
+# of the registered hosts) are on the surface and NOT BUILT: each is refused
+# with VIFT1001E and does nothing (scenario unbuilt-commands, the unit tests
+# of the surface table). An integration test needs the command and a
+# platform to reach; it is required again — by taking the line out — in the
+# slice that builds the command.
+commands:
+  capacity:
+    not_required: [integration]
+  events:
+    not_required: [integration]
+  inventory:
+    not_required: [integration]
+  list platforms:
+    not_required: [integration]
+  show platform:
+    not_required: [integration]

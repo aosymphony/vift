@@ -1,0 +1,136 @@
+# AO workflow — scenario: unbuilt-commands
+#
+# EVERY COMMAND OF PHASE P1 IS REFUSED BY NAME, AND DOES NOTHING: the host
+# commands (add, list, show, update, remove, check host), the platforms (list
+# platforms, show platform) and the combined estate (inventory, capacity,
+# events, search) are on the surface with their flags — `--help` shows each —
+# and are not built yet. Called with the flags a real call gives, each one
+# exits 2 with VIFT1001E naming the command and its phase, prints nothing on
+# stdout and leaves no host, no state and no file behind. When a command is
+# built, its step here fails — and is replaced by the command's own scenario.
+name: unbuilt-commands
+description: |-
+  Scenario: the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written; --help shows each.
+runner: shell
+variables:
+  WORK: ''        # the answers. Required.
+sandbox:
+  env:
+    AO_HOME: $CASE_TMP/ao-home
+  dirs: ['$WORK', '$CASE_TMP/ao-home']
+tier: single
+tasks:
+- name: refused-add-host
+  command: >-
+    rc=0; aoex vift add host --name kvm1 --address kvm1.example --connection libvirt-kvm1 --label env=test > "${WORK}/refused-add-host.out" 2> "${WORK}/refused-add-host.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex vift add host: exit $rc, want 2"; exit 1; };
+    grep -q "VIFT1001E .* add host: not built yet (phase P1" "${WORK}/refused-add-host.err" || { cat "${WORK}/refused-add-host.err"; exit 1; };
+    grep -q 'nothing was done' "${WORK}/refused-add-host.err" && test ! -s "${WORK}/refused-add-host.out"
+    && aoex vift add host --help > "${WORK}/refused-add-host.help" && grep -q -- '--name' "${WORK}/refused-add-host.help"
+- name: refused-list-hosts
+  command: >-
+    rc=0; aoex vift list hosts --label env=test --output json > "${WORK}/refused-list-hosts.out" 2> "${WORK}/refused-list-hosts.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex vift list hosts: exit $rc, want 2"; exit 1; };
+    grep -q "VIFT1001E .* list hosts: not built yet (phase P1" "${WORK}/refused-list-hosts.err" || { cat "${WORK}/refused-list-hosts.err"; exit 1; };
+    grep -q 'nothing was done' "${WORK}/refused-list-hosts.err" && test ! -s "${WORK}/refused-list-hosts.out"
+    && aoex vift list hosts --help > "${WORK}/refused-list-hosts.help" && grep -q -- '--label' "${WORK}/refused-list-hosts.help"
+- name: refused-list-platforms
+  command: >-
+    rc=0; aoex vift list platforms --host host:kvm1 --output json > "${WORK}/refused-list-platforms.out" 2> "${WORK}/refused-list-platforms.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex vift list platforms: exit $rc, want 2"; exit 1; };
+    grep -q "VIFT1001E .* list platforms: not built yet (phase P1" "${WORK}/refused-list-platforms.err" || { cat "${WORK}/refused-list-platforms.err"; exit 1; };
+    grep -q 'nothing was done' "${WORK}/refused-list-platforms.err" && test ! -s "${WORK}/refused-list-platforms.out"
+    && aoex vift list platforms --help > "${WORK}/refused-list-platforms.help" && grep -q -- '--host' "${WORK}/refused-list-platforms.help"
+- name: refused-show-host
+  command: >-
+    rc=0; aoex vift show host --name kvm1 > "${WORK}/refused-show-host.out" 2> "${WORK}/refused-show-host.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex vift show host: exit $rc, want 2"; exit 1; };
+    grep -q "VIFT1001E .* show host: not built yet (phase P1" "${WORK}/refused-show-host.err" || { cat "${WORK}/refused-show-host.err"; exit 1; };
+    grep -q 'nothing was done' "${WORK}/refused-show-host.err" && test ! -s "${WORK}/refused-show-host.out"
+    && aoex vift show host --help > "${WORK}/refused-show-host.help" && grep -q -- '--name' "${WORK}/refused-show-host.help"
+- name: refused-show-platform
+  command: >-
+    rc=0; aoex vift show platform --target libvirt+ssh://kvm1/system > "${WORK}/refused-show-platform.out" 2> "${WORK}/refused-show-platform.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex vift show platform: exit $rc, want 2"; exit 1; };
+    grep -q "VIFT1001E .* show platform: not built yet (phase P1" "${WORK}/refused-show-platform.err" || { cat "${WORK}/refused-show-platform.err"; exit 1; };
+    grep -q 'nothing was done' "${WORK}/refused-show-platform.err" && test ! -s "${WORK}/refused-show-platform.out"
+    && aoex vift show platform --help > "${WORK}/refused-show-platform.help" && grep -q -- '--target' "${WORK}/refused-show-platform.help"
+- name: refused-update-host
+  command: >-
+    rc=0; aoex vift update host --name kvm1 --address kvm1b.example --label site=fra1 > "${WORK}/refused-update-host.out" 2> "${WORK}/refused-update-host.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex vift update host: exit $rc, want 2"; exit 1; };
+    grep -q "VIFT1001E .* update host: not built yet (phase P1" "${WORK}/refused-update-host.err" || { cat "${WORK}/refused-update-host.err"; exit 1; };
+    grep -q 'nothing was done' "${WORK}/refused-update-host.err" && test ! -s "${WORK}/refused-update-host.out"
+    && aoex vift update host --help > "${WORK}/refused-update-host.help" && grep -q -- '--name' "${WORK}/refused-update-host.help"
+- name: refused-remove-host
+  command: >-
+    rc=0; aoex vift remove host --name kvm1 --force true > "${WORK}/refused-remove-host.out" 2> "${WORK}/refused-remove-host.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex vift remove host: exit $rc, want 2"; exit 1; };
+    grep -q "VIFT1001E .* remove host: not built yet (phase P1" "${WORK}/refused-remove-host.err" || { cat "${WORK}/refused-remove-host.err"; exit 1; };
+    grep -q 'nothing was done' "${WORK}/refused-remove-host.err" && test ! -s "${WORK}/refused-remove-host.out"
+    && aoex vift remove host --help > "${WORK}/refused-remove-host.help" && grep -q -- '--name' "${WORK}/refused-remove-host.help"
+- name: refused-check-host
+  command: >-
+    rc=0; aoex vift check host --name kvm1 > "${WORK}/refused-check-host.out" 2> "${WORK}/refused-check-host.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex vift check host: exit $rc, want 2"; exit 1; };
+    grep -q "VIFT1001E .* check host: not built yet (phase P1" "${WORK}/refused-check-host.err" || { cat "${WORK}/refused-check-host.err"; exit 1; };
+    grep -q 'nothing was done' "${WORK}/refused-check-host.err" && test ! -s "${WORK}/refused-check-host.out"
+    && aoex vift check host --help > "${WORK}/refused-check-host.help" && grep -q -- '--name' "${WORK}/refused-check-host.help"
+- name: refused-inventory
+  command: >-
+    rc=0; aoex vift inventory --host host:kvm1 --kind vm --state running --owner customer --label env=test --output json > "${WORK}/refused-inventory.out" 2> "${WORK}/refused-inventory.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex vift inventory: exit $rc, want 2"; exit 1; };
+    grep -q "VIFT1001E .* inventory: not built yet (phase P1" "${WORK}/refused-inventory.err" || { cat "${WORK}/refused-inventory.err"; exit 1; };
+    grep -q 'nothing was done' "${WORK}/refused-inventory.err" && test ! -s "${WORK}/refused-inventory.out"
+    && aoex vift inventory --help > "${WORK}/refused-inventory.help" && grep -q -- '--host' "${WORK}/refused-inventory.help"
+- name: refused-capacity
+  command: >-
+    rc=0; aoex vift capacity --host host:kvm1 --output json > "${WORK}/refused-capacity.out" 2> "${WORK}/refused-capacity.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex vift capacity: exit $rc, want 2"; exit 1; };
+    grep -q "VIFT1001E .* capacity: not built yet (phase P1" "${WORK}/refused-capacity.err" || { cat "${WORK}/refused-capacity.err"; exit 1; };
+    grep -q 'nothing was done' "${WORK}/refused-capacity.err" && test ! -s "${WORK}/refused-capacity.out"
+    && aoex vift capacity --help > "${WORK}/refused-capacity.help" && grep -q -- '--host' "${WORK}/refused-capacity.help"
+- name: refused-events
+  command: >-
+    rc=0; aoex vift events --host host:kvm1 --follow true > "${WORK}/refused-events.out" 2> "${WORK}/refused-events.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex vift events: exit $rc, want 2"; exit 1; };
+    grep -q "VIFT1001E .* events: not built yet (phase P1" "${WORK}/refused-events.err" || { cat "${WORK}/refused-events.err"; exit 1; };
+    grep -q 'nothing was done' "${WORK}/refused-events.err" && test ! -s "${WORK}/refused-events.out"
+    && aoex vift events --help > "${WORK}/refused-events.help" && grep -q -- '--host' "${WORK}/refused-events.help"
+- name: refused-search
+  command: >-
+    rc=0; aoex vift search --text web-01 --output json > "${WORK}/refused-search.out" 2> "${WORK}/refused-search.err" || rc=$?;
+    test "$rc" -eq 2 || { echo "aoex vift search: exit $rc, want 2"; exit 1; };
+    grep -q "VIFT1001E .* search: not built yet (phase P1" "${WORK}/refused-search.err" || { cat "${WORK}/refused-search.err"; exit 1; };
+    grep -q 'nothing was done' "${WORK}/refused-search.err" && test ! -s "${WORK}/refused-search.out"
+    && aoex vift search --help > "${WORK}/refused-search.help" && grep -q -- '--text' "${WORK}/refused-search.help"
+- name: nothing-was-left-behind
+  # no host registered, no state of vift in the data or the home
+  command: >-
+    test ! -e "${AO_DATA}/vift" && test ! -e "${AO_DATA}/state/vift"
+    && test -z "$(find "${AO_HOME}" -type f 2> /dev/null)"
+edges:
+- from: refused-add-host
+  to: refused-list-hosts
+- from: refused-list-hosts
+  to: refused-list-platforms
+- from: refused-list-platforms
+  to: refused-show-host
+- from: refused-show-host
+  to: refused-show-platform
+- from: refused-show-platform
+  to: refused-update-host
+- from: refused-update-host
+  to: refused-remove-host
+- from: refused-remove-host
+  to: refused-check-host
+- from: refused-check-host
+  to: refused-inventory
+- from: refused-inventory
+  to: refused-capacity
+- from: refused-capacity
+  to: refused-events
+- from: refused-events
+  to: refused-search
+- from: refused-search
+  to: nothing-was-left-behind
