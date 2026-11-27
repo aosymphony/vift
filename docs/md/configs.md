@@ -40,8 +40,8 @@ The zone, the GUI and REST port blocks, the services `ao-gui` and `ao-api`, and 
 
 | port | proto | what | binds by default | opened by |
 |---|---|---|---|---|
-| 7884 | tcp | the GUI (its port P in `$AO_DATA/ao/fgui-ports.map`) | 127.0.0.1 (`AO_FGUI_HOST`) | service `ao-gui` |
-| 7984 | tcp | the REST API, `aoex vift serve` (P + 100) | 127.0.0.1 (`--listen`) | service `ao-api` |
+| P | tcp | the GUI (its port P in `$AO_DATA/ao/fgui-ports.map`) | 127.0.0.1 (`AO_FGUI_HOST`) | service `ao-gui` |
+| P + 100 | tcp | the REST API, `aoex vift serve` (P + 100) | 127.0.0.1 (`--listen`) | service `ao-api` |
 
-- 7884 is the reference host's value of P.
+- The reference host does not hold vift, so its map names no P: an estate that installs the family reads P from its own map.
 <!-- END GENERATED firewall -->
