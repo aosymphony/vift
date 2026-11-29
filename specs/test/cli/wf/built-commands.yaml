@@ -39,12 +39,12 @@ tasks:
     aoex vift config --output json 2> /dev/null > "${WORK}/config.json"
     && python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); s={x["key"] if "key" in x else x["name"]: x for x in v["settings"]};
     assert v["family"]=="vift" and "vift.runs.wl-launch" in s and "vift.runs.wl-fast" in s, sorted(s);
-    assert all(x["from"]=="default" for x in s.values()), s; assert s["vift.runs.wl-launch"]["env"]=="AO_VIFT_WL_LAUNCH", s' "${WORK}/config.json"
+    assert all(x["from"]=="default" for x in s.values()), s; assert s["vift.runs.wl-launch"]["env"]=="AO_VIFT_RUNS_WL_LAUNCH", s' "${WORK}/config.json"
     && aoex vift config 2> "${WORK}/config.err" > "${WORK}/config.txt"
     && grep -q 'VIFT1006I .* setting(s) of vift' "${WORK}/config.err"
     && grep -q '^vift.runs.wl-launch = "default"  (default)' "${WORK}/config.txt"
-    && AO_VIFT_WL_LAUNCH=direct aoex vift config --output json 2> /dev/null > "${WORK}/config-env.json"
-    && python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); x=[x for x in v["settings"] if x["env"]=="AO_VIFT_WL_LAUNCH"][0];
+    && AO_VIFT_RUNS_WL_LAUNCH=direct aoex vift config --output json 2> /dev/null > "${WORK}/config-env.json"
+    && python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); x=[x for x in v["settings"] if x["env"]=="AO_VIFT_RUNS_WL_LAUNCH"][0];
     assert x["from"]!="default" and "direct" in json.dumps(x), x' "${WORK}/config-env.json"
 - name: check-is-the-self-test
   command: >-
