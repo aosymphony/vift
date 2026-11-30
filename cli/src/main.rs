@@ -148,14 +148,14 @@ fn run(m: &ArgMatches) -> bool {
 /// Is a member installed here: its directory under $AO_HOME, else its
 /// binary on the PATH.
 fn installed(code: &str) -> Option<String> {
-    if let Some(h) = std::env::var_os("AO_HOME").filter(|h| !h.is_empty()).map(PathBuf::from) {
+    if let Some(h) = fndn_prim::place::home_given(&|k| std::env::var(k).ok()) {
         let d = h.join(code);
         if d.join("bin").is_dir() || d.join("specs").is_dir() {
             return Some(d.display().to_string());
         }
     }
-    let bin = format!("aoex-{code}");
-    std::env::var_os("PATH").and_then(|p| std::env::split_paths(&p).map(|d| d.join(&bin)).find(|p| p.is_file()).map(|p| p.display().to_string()))
+    let f = fndn_prim::place::Family::new(code).ok()?;
+    fndn_prim::place::family_bin(&fndn_prim::place::Roots::now(), &f).ok().map(|p| p.display().to_string())
 }
 
 /// `members`: the suite's members, their editions, installed or not.
@@ -274,3 +274,8 @@ mod tests {
         FAMILY.catalog.to_string()
     }
 }
+
+#[cfg(test)]
+mod prim_roots_diff;
+#[cfg(test)]
+mod prim_place_diff;
