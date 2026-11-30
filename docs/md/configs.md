@@ -13,8 +13,8 @@ topic: configs
 
 | Setting | Environment | File | Default | What |
 |---|---|---|---|---|
-| `vift.runs.wl-launch` | `AO_VIFT_WL_LAUNCH` | `$AO_HOME/config/vift/runs.env` | default | how a run of vift reaches the workload engine wlen (daemon · spawn) |
-| `vift.runs.wl-fast` | `AO_VIFT_WL_FAST` | `$AO_HOME/config/vift/runs.env` | default | whether a step of vift runs as a fast wlen run |
+| `vift.runs.wl-launch` | `AO_VIFT_RUNS_WL_LAUNCH` | `$AO_HOME/config/vift/runs.env` | default | how a run of vift reaches the workload engine wlen (daemon · spawn) |
+| `vift.runs.wl-fast` | `AO_VIFT_RUNS_WL_FAST` | `$AO_HOME/config/vift/runs.env` | default | whether a step of vift runs as a fast wlen run |
 
 ## The places
 
