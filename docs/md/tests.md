@@ -16,7 +16,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios | `specs/test/cli/scenarios.tab` | 3 cases in 3 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 2 |
-| unit tests | `#[test]` in the crates' `src/` | 23 |
+| unit tests | `#[test]` in the crates' `src/` | 26 |
 | integration tests | `#[test]` in the crates' `tests/` | 8 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 0 test policies |
 
@@ -24,8 +24,8 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vift` | 3 | 8 | 0 |
-| `vift-lib-core` | 20 | 0 | 0 |
+| `aoex-vift` | 5 | 8 | 0 |
+| `vift-lib-core` | 21 | 0 | 0 |
 
 ## 2. The commands and their tests
 
