@@ -73,6 +73,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list hosts` | unit | `vift-lib-core` `list_platforms_filters_by_host` | test | list platforms filters by host |
 | `list platforms` | cli | `unbuilt-commands` | asserted | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `list platforms` | unit | `vift-lib-core` `list_platforms_filters_by_host` | test | list platforms filters by host |
+| `members` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate). |
 | `members` | cli | `suite-skeleton` | asserted | the vift suite and its members in phase P0 — the built verbs answer, a command not built yet is refused with its message and exit 2. |
 | `members` | unit | `aoex-vift` `members_are_vvft_and_vcft_and_a_member_nowhere_is_not_installed` | test | members are vvft and vcft and a member nowhere is not installed |
 | `members` | unit | `vift-lib-core` `the_built_commands_are_members_info_docs_config_and_check` | test | the built commands are members info docs config and check |
