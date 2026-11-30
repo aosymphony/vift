@@ -118,8 +118,13 @@ fn members_lists_vvft_and_vcft() {
     let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
     let names: Vec<&str> = v["members"].as_array().unwrap().iter().map(|m| m["family"].as_str().unwrap()).collect();
     assert_eq!(names, ["vvft", "vcft"]);
-    // nothing is installed in the scratch estate
-    assert!(v["members"].as_array().unwrap().iter().all(|m| m["installed"] == false), "{v}");
+    // the scratch estate installs nothing: a member shown installed is a binary the fleet's lookup found
+    // (fndn_prim::place::family_bin: the plugin dir, beside this binary in a shared target, the PATH)
+    for m in v["members"].as_array().unwrap() {
+        if m["installed"] == true {
+            assert!(std::path::Path::new(m["where"].as_str().unwrap()).exists(), "{v}");
+        }
+    }
     assert!(text(&o).contains("VIFT1010I"), "{}", text(&o));
 }
 

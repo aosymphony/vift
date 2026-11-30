@@ -54,15 +54,17 @@ tasks:
     && aoex vift check --output json 2> /dev/null > "${WORK}/check.json"
     && python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); assert v["ok"] is True and v["findings"]==[], v' "${WORK}/check.json"
 - name: members-installed-or-not
-  # the estate decides: AO_HOME/<member>/bin, else an aoex-<member> on PATH
+  # the estate decides: AO_HOME/<member>/bin, else an aoex-<member> the fleet's lookup finds
+  # (beside the program, AO_PLUGIN_DIR, PATH) — the program runs alone in a directory of its own
   command: >-
-    PATH=/usr/bin:/bin "$(command -v aoex-vift)" members --output json 2> "${WORK}/members.err" > "${WORK}/members.json"
+    mkdir -p "${WORK}/alone" && cp "$(command -v aoex-vift)" "${WORK}/alone/aoex-vift"
+    && PATH=/usr/bin:/bin AO_PLUGIN_DIR= "${WORK}/alone/aoex-vift" members --output json 2> "${WORK}/members.err" > "${WORK}/members.json"
     && grep -q 'VIFT1010I .* 2 member(s) of the suite, 0 installed here' "${WORK}/members.err"
     && python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); m=v["members"];
     assert v["suite"]=="vift" and [(x["family"], x["discipline"], x["installed"], x["where"]) for x in m]==[("vvft","vm",False,None),("vcft","container",False,None)], m;
     assert m[0]["editions"]==["community","vvft.enterprise"], m[0]' "${WORK}/members.json"
     && mkdir -p "${AO_HOME}/vcft/bin"
-    && PATH=/usr/bin:/bin "$(command -v aoex-vift)" members 2> "${WORK}/members2.err" > "${WORK}/members2.txt"
+    && PATH=/usr/bin:/bin AO_PLUGIN_DIR= "${WORK}/alone/aoex-vift" members 2> "${WORK}/members2.err" > "${WORK}/members2.txt"
     && grep -q '2 member(s) of the suite, 1 installed here' "${WORK}/members2.err"
     && grep -Eq '^vvft +FT VM virtualisation +vm +not installed$' "${WORK}/members2.txt"
     && grep -Eq "^vcft +FT Container virtualisation +container +installed \(${AO_HOME}/vcft\)$" "${WORK}/members2.txt"
