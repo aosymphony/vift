@@ -16,7 +16,7 @@ settings:
     store: env-file
     file: config/vift/runs.env
     env: AO_VIFT_RUNS_WL_LAUNCH
-    env_legacy: {name: AO_VIFT_WL_LAUNCH, until: v1.1.39}
+    env_retired: {name: AO_VIFT_WL_LAUNCH, until: v1.1.39}
     label: wl-launch
     type: enum
     values:
@@ -43,7 +43,7 @@ settings:
     store: env-file
     file: config/vift/runs.env
     env: AO_VIFT_RUNS_WL_FAST
-    env_legacy: {name: AO_VIFT_WL_FAST, until: v1.1.39}
+    env_retired: {name: AO_VIFT_WL_FAST, until: v1.1.39}
     label: wl-fast
     type: enum
     values:
