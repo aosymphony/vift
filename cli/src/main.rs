@@ -4,7 +4,8 @@
 //! `vift-lib-core` (`surface.rs`): every command with its help, flags and
 //! the phase that builds it.
 //!
-//! - built: `members`, `info`, `docs`, `config`, `check`; `set | get policy`
+//! - built: `capacity`, `search` (the estate inventory's, family invt),
+//!   `members`, `info`, `docs`, `config`, `check`; `set | get policy`
 //!   (the fleet's parameter policies, ao-clap) and `serve` (the family's REST
 //!   API, ao-clap `command_spec::rest`);
 //! - every other command answers "not built yet (phase Pn)" (message
@@ -19,6 +20,7 @@ use vift_lib_core::{self as core, surface::FAMILY};
 
 /// The message the suite's own verb emits.
 const MSG_MEMBERS: u16 = 1010;
+const MSG_NO_INVENTORY: u16 = 1011;
 
 /// THE PARSER over the table: the clap tree is built from the command
 /// table, so the shared parser (policy, empty values, the access gate)
@@ -126,6 +128,11 @@ fn run(m: &ArgMatches) -> bool {
     let (path, sm) = chosen(m);
     match path.as_str() {
         "members" => members(&output(sm)),
+        "capacity" => {
+            let host = sm.get_one::<String>("host").map(|h| h.trim().trim_start_matches("host:").to_string()).unwrap_or_default();
+            inventory("capacity", "--node", &host, &output(sm))
+        }
+        "search" => inventory("workloads", "--text", sm.get_one::<String>("text").map_or("", |t| t), &output(sm)),
         "info" => {
             core::info(&FAMILY, command_spec::release::get().unwrap_or(env!("AO_RELEASE")), &output(sm));
             true
@@ -156,6 +163,30 @@ fn installed(code: &str) -> Option<String> {
     }
     let f = fndn_prim::place::Family::new(code).ok()?;
     fndn_prim::place::family_bin(&fndn_prim::place::Roots::now(), &f).ok().map(|p| p.display().to_string())
+}
+
+/// What the estate inventory lists (`aoex invt list …`): it owns the one list
+/// of the VMs and containers.
+fn inventory(list: &str, flag: &str, value: &str, output: &str) -> bool {
+    let mut args = vec!["invt", "list", list];
+    if !value.is_empty() {
+        args.extend([flag, value]);
+    }
+    if output == "json" {
+        args.push("--json");
+    }
+    let done = fndn_prim::call::Call::program(fndn_prim::call::program_of("ao")).args(args).run();
+    match done.exit() {
+        Some(e) => {
+            eprint!("{}", e.stderr_text());
+            print!("{}", e.stdout_text());
+            e.success()
+        }
+        None => {
+            core::msg(&FAMILY, MSG_NO_INVENTORY, &[("reason", &format!("{done:?}"))]);
+            false
+        }
+    }
 }
 
 /// `members`: the suite's members, their editions, installed or not.

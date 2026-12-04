@@ -47,6 +47,9 @@ messages:
     text: "{count} member(s) of the suite, {installed} installed here"
   # ── the shared policy command (ao-clap policy-lib; block 8000-8099 in
   # every family) ─────────────────────────────────────────────────
+  1011:
+    severity: E
+    text: "the inventory does not answer (aoex invt): {reason}"
   8001:
     severity: E
     text: "no policy stored for {family} (in {dir}) — `aoex {family} set policy --name <policy> --command <command> …` stores one"

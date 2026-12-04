@@ -2,15 +2,15 @@
 #
 # EVERY COMMAND OF PHASE P1 IS REFUSED BY NAME, AND DOES NOTHING: the host
 # commands (add, list, show, update, remove, check host), the platforms (list
-# platforms, show platform) and the combined estate (inventory, capacity,
-# events, search) are on the surface with their flags — `--help` shows each —
+# platforms, show platform) and the combined estate (inventory,
+# events) are on the surface with their flags — `--help` shows each —
 # and are not built yet. Called with the flags a real call gives, each one
 # exits 2 with VIFT1001E naming the command and its phase, prints nothing on
 # stdout and leaves no host, no state and no file behind. When a command is
 # built, its step here fails — and is replaced by the command's own scenario.
 name: unbuilt-commands
 description: |-
-  Scenario: the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written; --help shows each.
+  Scenario: the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written; --help shows each.
 runner: shell
 variables:
   WORK: ''        # the answers. Required.
@@ -83,13 +83,6 @@ tasks:
     grep -q "VIFT1001E .* inventory: not built yet (phase P1" "${WORK}/refused-inventory.err" || { cat "${WORK}/refused-inventory.err"; exit 1; };
     grep -q 'nothing was done' "${WORK}/refused-inventory.err" && test ! -s "${WORK}/refused-inventory.out"
     && aoex vift inventory --help > "${WORK}/refused-inventory.help" && grep -q -- '--host' "${WORK}/refused-inventory.help"
-- name: refused-capacity
-  command: >-
-    rc=0; aoex vift capacity --host host:kvm1 --output json > "${WORK}/refused-capacity.out" 2> "${WORK}/refused-capacity.err" || rc=$?;
-    test "$rc" -eq 2 || { echo "aoex vift capacity: exit $rc, want 2"; exit 1; };
-    grep -q "VIFT1001E .* capacity: not built yet (phase P1" "${WORK}/refused-capacity.err" || { cat "${WORK}/refused-capacity.err"; exit 1; };
-    grep -q 'nothing was done' "${WORK}/refused-capacity.err" && test ! -s "${WORK}/refused-capacity.out"
-    && aoex vift capacity --help > "${WORK}/refused-capacity.help" && grep -q -- '--host' "${WORK}/refused-capacity.help"
 - name: refused-events
   command: >-
     rc=0; aoex vift events --host host:kvm1 --follow true > "${WORK}/refused-events.out" 2> "${WORK}/refused-events.err" || rc=$?;
@@ -97,13 +90,6 @@ tasks:
     grep -q "VIFT1001E .* events: not built yet (phase P1" "${WORK}/refused-events.err" || { cat "${WORK}/refused-events.err"; exit 1; };
     grep -q 'nothing was done' "${WORK}/refused-events.err" && test ! -s "${WORK}/refused-events.out"
     && aoex vift events --help > "${WORK}/refused-events.help" && grep -q -- '--host' "${WORK}/refused-events.help"
-- name: refused-search
-  command: >-
-    rc=0; aoex vift search --text web-01 --output json > "${WORK}/refused-search.out" 2> "${WORK}/refused-search.err" || rc=$?;
-    test "$rc" -eq 2 || { echo "aoex vift search: exit $rc, want 2"; exit 1; };
-    grep -q "VIFT1001E .* search: not built yet (phase P1" "${WORK}/refused-search.err" || { cat "${WORK}/refused-search.err"; exit 1; };
-    grep -q 'nothing was done' "${WORK}/refused-search.err" && test ! -s "${WORK}/refused-search.out"
-    && aoex vift search --help > "${WORK}/refused-search.help" && grep -q -- '--text' "${WORK}/refused-search.help"
 - name: nothing-was-left-behind
   # no host registered, no state of vift in the data or the home
   command: >-
@@ -127,10 +113,6 @@ edges:
 - from: refused-check-host
   to: refused-inventory
 - from: refused-inventory
-  to: refused-capacity
-- from: refused-capacity
   to: refused-events
 - from: refused-events
-  to: refused-search
-- from: refused-search
   to: nothing-was-left-behind

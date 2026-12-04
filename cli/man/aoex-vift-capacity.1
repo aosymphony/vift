@@ -2,11 +2,13 @@
 .el .ds Aq '
 .TH aoex-vift-capacity 1  "aoex-vift-capacity " 
 .SH NAME
-aoex\-vift\-capacity \- Used and available CPU, memory and storage per host, VMs and containers together
+aoex\-vift\-capacity \- CPU, memory and storage per node: what it has, what its VMs are given, what is free — VMs and containers together
 .SH SYNOPSIS
 \fBaoex\-vift\-capacity\fR [\fB\-\-host\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Used and available CPU, memory and storage per host, VMs and containers together
+CPU, memory and storage per node: what it has, what its VMs are given, what is free — VMs and containers together.
+.PP
+The estate inventory\*(Aqs view (aoex invt list capacity).
 .SH OPTIONS
 .TP
 \fB\-\-host\fR \fI<HOST>\fR
@@ -26,4 +28,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)

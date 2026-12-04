@@ -78,8 +78,13 @@ commands:
             - json
   capacity:
     about: |-
-      Used and available CPU, memory and storage per host, VMs and
-      containers together
+      CPU, memory and storage per node: what it has, what its VMs are
+      given, what is free — VMs and containers together
+    about_long: |-
+      CPU, memory and storage per node: what it has, what its VMs are
+      given, what is free — VMs and containers together.
+
+      The estate inventory's view (aoex invt list capacity).
     parameters:
       host:
         help: |-
@@ -362,13 +367,18 @@ commands:
             - json
   search:
     about: |-
-      Find a VM or container by name, label, image or address across
-      both members
+      Find VMs and containers by name, label, image, port or node, in
+      one list
+    about_long: |-
+      Find VMs and containers by name, label, image, port or node, in
+      one list.
+
+      The estate inventory's search (aoex invt list workloads).
     parameters:
       text:
         help: |-
-          what to look for — a name, a label, an image or an
-          address
+          words of a name, a label (name=value), an image, a port,
+          a node or a state; each must be found
         type: string
         value: TEXT
         required: true
@@ -463,8 +473,8 @@ commands:
             - output
           capacity:
             about: |-
-              Used and available CPU, memory and storage per host, VMs and
-              containers together
+              CPU, memory and storage per node: what it has, what its VMs are
+              given, what is free — VMs and containers together
             parameters:
             - host
             - output
@@ -529,8 +539,8 @@ commands:
             - output
           search:
             about: |-
-              Find a VM or container by name, label, image or address across
-              both members
+              Find VMs and containers by name, label, image, port or node, in
+              one list
             parameters:
             - text
             - output

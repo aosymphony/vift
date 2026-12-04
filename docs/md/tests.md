@@ -16,20 +16,20 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios | `specs/test/cli/scenarios.tab` | 3 cases in 3 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 1 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 2 |
-| unit tests | `#[test]` in the crates' `src/` | 26 |
-| integration tests | `#[test]` in the crates' `tests/` | 8 |
+| unit tests | `#[test]` in the crates' `src/` | 24 |
+| integration tests | `#[test]` in the crates' `tests/` | 9 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 0 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vift` | 5 | 8 | 0 |
-| `vift-lib-core` | 21 | 0 | 0 |
+| `aoex-vift` | 5 | 9 | 0 |
+| `vift-lib-core` | 19 | 0 | 0 |
 
 ## 2. The commands and their tests
 
-19 commands; 17 have every test kind their class requires.
+19 commands; 15 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -37,57 +37,52 @@ A scenario with cases names them; `exit` in the check column means only the exit
 
 | command | kind | test | check | what it proves |
 |---|---|---|---|---|
-| `add host` | cli | `unbuilt-commands` | asserted | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `add host` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `add host` | unit | `vift-lib-core` `add_host_takes_the_name_address_connections_and_labels` | test | add host takes the name address connections and labels |
 | `add host` | unit | `vift-lib-core` `update_host_takes_what_add_host_takes` | test | update host takes what add host takes |
 | `add host` | integration | `aoex-vift` `a_command_not_built_yet_is_refused_with_its_message` | test | a command not built yet is refused with its message |
-| `capacity` | cli | `unbuilt-commands` | asserted | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
-| `capacity` | unit | `vift-lib-core` `capacity_is_per_host` | test | capacity is per host |
-| `check` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate). |
+| `capacity` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
+| `capacity` | integration | `aoex-vift` `search_and_capacity_ask_the_inventory` | test | search and capacity ask the inventory |
+| `check` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
 | `check` | cli | `suite-skeleton` | asserted | the vift suite and its members in phase P0 — the built verbs answer, a command not built yet is refused with its message and exit 2. |
-| `check` | cli | `unbuilt-commands` | exit | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `check` | cli | `unbuilt-commands` | exit | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `check` | unit | `vift-lib-core` `check_host_takes_the_name_and_is_not_the_self_test` | test | check host takes the name and is not the self test |
-| `check` | unit | `vift-lib-core` `the_built_commands_are_members_info_docs_config_and_check` | test | the built commands are members info docs config and check |
 | `check` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
-| `check host` | cli | `unbuilt-commands` | asserted | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `check host` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `check host` | unit | `vift-lib-core` `check_host_takes_the_name_and_is_not_the_self_test` | test | check host takes the name and is not the self test |
-| `config` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate). |
-| `config` | unit | `vift-lib-core` `the_built_commands_are_members_info_docs_config_and_check` | test | the built commands are members info docs config and check |
+| `config` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
 | `config` | unit | `vift-lib-core` `config_reads_every_setting_of_the_catalogue` | test | config reads every setting of the catalogue |
 | `config` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
-| `docs` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate). |
-| `docs` | unit | `vift-lib-core` `the_built_commands_are_members_info_docs_config_and_check` | test | the built commands are members info docs config and check |
+| `docs` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
 | `docs` | unit | `vift-lib-core` `docs_lists_the_documents_and_refuses_one_that_is_not_there` | test | docs lists the documents and refuses one that is not there |
 | `docs` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
-| `events` | cli | `unbuilt-commands` | asserted | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `events` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `events` | unit | `vift-lib-core` `events_follow_is_a_switch_and_the_stream_has_no_output_format` | test | events follow is a switch and the stream has no output format |
 | `get policy` | — | — | — | excluded by the test plan |
 | `info` | cli | `suite-skeleton` | asserted | the vift suite and its members in phase P0 — the built verbs answer, a command not built yet is refused with its message and exit 2. |
 | `info` | unit | `vift-lib-core` `an_unbuilt_command_is_found_by_its_words` | test | an unbuilt command is found by its words |
-| `info` | unit | `vift-lib-core` `the_built_commands_are_members_info_docs_config_and_check` | test | the built commands are members info docs config and check |
 | `info` | integration | `aoex-vift` `info_lists_every_command_with_its_phase` | test | info lists every command with its phase |
-| `inventory` | cli | `unbuilt-commands` | asserted | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `inventory` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `inventory` | unit | `vift-lib-core` `inventory_filters_by_host_label_kind_state_and_owner` | test | inventory filters by host label kind state and owner |
-| `list hosts` | cli | `unbuilt-commands` | asserted | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `list hosts` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `list hosts` | unit | `vift-lib-core` `list_hosts_filters_by_label` | test | list hosts filters by label |
 | `list hosts` | unit | `vift-lib-core` `list_platforms_filters_by_host` | test | list platforms filters by host |
-| `list platforms` | cli | `unbuilt-commands` | asserted | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `list platforms` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `list platforms` | unit | `vift-lib-core` `list_platforms_filters_by_host` | test | list platforms filters by host |
-| `members` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate). |
+| `members` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
 | `members` | cli | `suite-skeleton` | asserted | the vift suite and its members in phase P0 — the built verbs answer, a command not built yet is refused with its message and exit 2. |
 | `members` | unit | `aoex-vift` `members_are_vvft_and_vcft_and_a_member_nowhere_is_not_installed` | test | members are vvft and vcft and a member nowhere is not installed |
-| `members` | unit | `vift-lib-core` `the_built_commands_are_members_info_docs_config_and_check` | test | the built commands are members info docs config and check |
 | `members` | integration | `aoex-vift` `members_lists_vvft_and_vcft` | test | members lists vvft and vcft |
-| `remove host` | cli | `unbuilt-commands` | asserted | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `remove host` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `remove host` | unit | `vift-lib-core` `remove_host_takes_the_name_and_force` | test | remove host takes the name and force |
-| `search` | cli | `unbuilt-commands` | asserted | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
-| `search` | unit | `vift-lib-core` `search_needs_its_text` | test | search needs its text |
+| `search` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
+| `search` | integration | `aoex-vift` `search_and_capacity_ask_the_inventory` | test | search and capacity ask the inventory |
 | `set policy` | — | — | — | excluded by the test plan |
-| `show host` | cli | `unbuilt-commands` | asserted | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `show host` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `show host` | unit | `vift-lib-core` `show_host_takes_the_name` | test | show host takes the name |
-| `show platform` | cli | `unbuilt-commands` | asserted | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `show platform` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `show platform` | unit | `vift-lib-core` `show_platform_takes_the_target_endpoint` | test | show platform takes the target endpoint |
-| `update host` | cli | `unbuilt-commands` | asserted | the twelve vift commands of phase P1 (hosts, platforms, inventory, capacity, events, search), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `update host` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `update host` | unit | `vift-lib-core` `update_host_takes_what_add_host_takes` | test | update host takes what add host takes |
 
 ## 3. The test plan and its policies
@@ -105,7 +100,12 @@ The plan `specs/test/plan.yaml` (the estate's `$AO_HOME/config/vift/test/plan.ya
 
 ## 4. Not tested yet
 
-Every command has every required kind.
+A required kind without a test, and the rule that requires it.
+
+| command | missing | required because |
+|---|---|---|
+| `capacity` | unit | a spec command of a family with Rust crates |
+| `search` | unit | a spec command of a family with Rust crates |
 
 ## 5. Called, the result not checked
 

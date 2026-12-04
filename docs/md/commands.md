@@ -25,9 +25,9 @@ topic: commands
 | `list` | `platforms` | execute | List every platform and engine on every host, of both members | P1 |
 | `show` | `platform` | execute | One platform or engine: its provider, its connection, its state | P1 |
 | `inventory` |  | execute | Every VM and container on the registered platforms, live | P1 |
-| `capacity` |  | execute | Used and available CPU, memory and storage per host, VMs and containers together | P1 |
+| `capacity` |  | execute | CPU, memory and storage per node: what it has, what its VMs are given, what is free (the inventory's `aoex invt list capacity`) | P0 |
 | `events` |  | execute | The merged live event stream of both members | P1 |
-| `search` |  | execute | Find a VM or container by name, label, image or address across both members | P1 |
+| `search` |  | execute | Find VMs and containers by name, label, image, port or node, in one list (the inventory's `aoex invt list workloads`) | P0 |
 | `members` |  | execute | The members of the suite, their editions, and whether each is installed here | P0 |
 | `info` |  | execute | What vift is, and which of its commands are built | P0 |
 | `docs` |  | execute | The documents of vift, or one of them | P0 |
@@ -43,9 +43,10 @@ aoex vift info
 aoex vift members
 aoex vift inventory --host host:kvm1 --kind vm
 aoex vift capacity
+aoex vift search --text 'nginx ao02'
 ```
 
-- `aoex vift members` answers today.
+- `aoex vift members`, `capacity` and `search` answer today.
 - `aoex vift inventory --host host:kvm1` answers "not built yet" with its phase and exits 2.
 
 ## The suite's compound cards (target)

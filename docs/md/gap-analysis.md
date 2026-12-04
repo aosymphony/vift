@@ -32,11 +32,11 @@ kind: analysis
 | Row | Capability | vift | VMware vCenter / Aria | Nutanix Prism | Proxmox VE | Cockpit | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | V1 | One pane over several VM platforms and container engines | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V2 | VMs and containers in one inventory, with kind, host, state, owner | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V2 | VMs and containers in one inventory, with kind, host, state, owner | **full** — `aoex invt list workloads` | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V3 | Hosts under management as objects (connections, labels, which platforms run there) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V4 | Capacity per host, VMs and containers together | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V4 | Capacity per host, VMs and containers together | **partial** — `capacity`: the estate's nodes; hypervisors reached only over their API are not in it | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V5 | Merged live event stream across platforms and engines | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V6 | Search across VMs and containers by name, label, image, address | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V6 | Search across VMs and containers by name, label, image, address | **partial** — `search`: name, label, image, port, node; a VM's address is not collected | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V7 | Host onboarding as one workflow (register, check, discover, ingest, probe, monitor) | **missing** — P4 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V8 | Host drain and retire with an approval gate | **missing** — P4 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V9 | AO's own workloads marked, not hidden (owner column) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
