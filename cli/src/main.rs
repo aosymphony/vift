@@ -75,7 +75,7 @@ fn rest_family() -> command_spec::router::Family {
 /// THE READS whose verb is no read (the dry-run registry's `class: read`
 /// records of vift, ao-ao specs/catalogs/dry-run.yaml): under the dry
 /// run's latch they run — never reported as not run.
-const READS: &[&str] = &["capacity", "config", "docs", "members"];
+const READS: &[&str] = &["capacity", "config", "docs"];
 
 fn main() -> ExitCode {
     // the release this binary was built from: `--version`, `info`, the GUI
