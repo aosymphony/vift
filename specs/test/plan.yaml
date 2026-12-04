@@ -24,8 +24,6 @@ exclude: []
 # platform to reach; it is required again — by taking the line out — in the
 # slice that builds the command.
 commands:
-  capacity:
-    not_required: [integration]
   events:
     not_required: [integration]
   inventory:

@@ -10,7 +10,7 @@
 # estate without them, installed once the member's tree is there.
 name: built-commands
 description: |-
-  Scenario: vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate).
+  Scenario: vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a container of the inventory.
 runner: shell
 variables:
   WORK: ''        # the answers. Required.
@@ -68,6 +68,16 @@ tasks:
     && grep -q '2 member(s) of the suite, 1 installed here' "${WORK}/members2.err"
     && grep -Eq '^vvft +FT VM virtualisation +vm +not installed$' "${WORK}/members2.txt"
     && grep -Eq "^vcft +FT Container virtualisation +container +installed \(${AO_HOME}/vcft\)$" "${WORK}/members2.txt"
+- name: search-and-capacity-are-the-inventorys
+  # a node's collection in an estate store of the case: one VM, one container, its capacity
+  command: >-
+    mkdir -p "${WORK}/store/invt/collected" && export AO_INVT_ESTATE_STORE="${WORK}/store" AO_NODE=n1
+    && printf '%s\n' 'source: collect:n1' 'node: n1' "at: '$(date -u +%Y-%m-%dT%H:%M:%SZ)'" 'vms: [{uri: "libvirt+node://n1/system/web01", name: web01, node: n1, state: running, cpus: 2, memory_mib: 1024}]' 'containers: [{uri: "podman+node://n1/system/web-proxy", name: web-proxy, node: n1, state: running, image: "docker.io/library/nginx:1.27"}]' 'capacity: {cpus: 8, load: 1.0, memory: 8589934592, memory_free: 4294967296}' > "${WORK}/store/invt/collected/n1.yaml"
+    && aoex vift search --text web --output json 2> /dev/null > "${WORK}/both.json"
+    && python3 -c 'import json,sys; v=json.load(open(sys.argv[1]))["workloads"]; assert sorted(x["kind"] for x in v)==["container","vm"], v' "${WORK}/both.json"
+    && aoex vift search --text nginx 2> /dev/null > "${WORK}/one.txt" && grep -q web-proxy "${WORK}/one.txt" && { ! grep -q web01 "${WORK}/one.txt" || exit 1; }
+    && aoex vift capacity --host host:n1 --output json 2> /dev/null > "${WORK}/capacity.json"
+    && python3 -c 'import json,sys; n=json.load(open(sys.argv[1]))["nodes"][0]; assert (n["node"], n["cpus_vms"], n["cpus_free"], n["containers"])==("n1", 2, 7, 1), n' "${WORK}/capacity.json"
 edges:
 - from: docs-lists-and-prints
   to: config-shows-each-setting-and-its-source
@@ -75,3 +85,5 @@ edges:
   to: check-is-the-self-test
 - from: check-is-the-self-test
   to: members-installed-or-not
+- from: members-installed-or-not
+  to: search-and-capacity-are-the-inventorys

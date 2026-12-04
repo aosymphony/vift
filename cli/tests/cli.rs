@@ -187,3 +187,14 @@ fn served_port(child: &mut std::process::Child) -> u16 {
         said.push_str(&line);
     }
 }
+
+// tests: capacity, search
+#[test]
+fn search_and_capacity_ask_the_inventory() {
+    let e = Estate::new();
+    let asked = |args: &[&str]| text(&e.cmd(args).env("AOEX_AO_BIN", "/bin/echo").output().unwrap());
+    assert!(asked(&["capacity", "--host", "host:n1", "--output", "json"]).contains("invt list capacity --node n1 --json"));
+    assert!(asked(&["search", "--text", "web ao02"]).contains("invt list workloads --text web ao02"));
+    let gone = e.cmd(&["capacity"]).env("AOEX_AO_BIN", "/nowhere/aoex").output().unwrap();
+    assert!(gone.status.code() == Some(1) && text(&gone).contains("VIFT1011E"), "{}", text(&gone));
+}

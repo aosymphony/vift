@@ -6,7 +6,7 @@ name: capacity
 kind: atomic
 group: execute
 description: |-
-  Used and available CPU, memory and storage per host, VMs and containers together
+  CPU, memory and storage per node: what it has, what its VMs are given, what is free — VMs and containers together
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card

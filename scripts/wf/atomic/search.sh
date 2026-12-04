@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # search.sh — standalone shell form of ../../../specs/run/wf/atomic/search.yaml.
-# Find a VM or container by name, label, image or address across both
-# members
+# Find VMs and containers by name, label, image, port or node, in one
+# list
 # 1 step(s).
 # Required (export as environment variables): TEXT
 # Optional (--flag, or environment variable): --workflow, --workload,

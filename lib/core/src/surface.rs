@@ -15,7 +15,7 @@ const KIND: Flag = Flag { long: "kind", value: "KIND", takes: Takes::One, help: 
 const STATE: Flag = Flag { long: "state", value: "STATE", takes: Takes::One, help: "only workloads in this state (running, stopped, paused …); empty = every state" };
 const OWNER: Flag = Flag { long: "owner", value: "OWNER", takes: Takes::One, help: "only the customer's workloads (customer) or AO's own (ao); empty = both" };
 const FOLLOW: Flag = Flag { long: "follow", value: "FOLLOW", takes: Takes::Switch, help: "keep the stream open and print each event as it comes" };
-const TEXT: Flag = Flag { long: "text", value: "TEXT", takes: Takes::Must, help: "what to look for — a name, a label, an image or an address" };
+const TEXT: Flag = Flag { long: "text", value: "TEXT", takes: Takes::Must, help: "words of a name, a label (name=value), an image, a port, a node or a state; each must be found" };
 const DOC: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "one document by its name (architecture, commands …); empty = the list" };
 
 const HOST_WRITE: &[Flag] = &[NAME, ADDRESS, CONNECTION, LABEL, OUTPUT];
@@ -60,9 +60,9 @@ const COMMANDS: &[Cmd] = &[
         flags: &[HOST, LABEL, KIND, STATE, OWNER, OUTPUT],
         subs: &[],
     },
-    Cmd { name: "capacity", about: "Used and available CPU, memory and storage per host, VMs and containers together", long: "", phase: 1, flags: &[HOST, OUTPUT], subs: &[] },
+    Cmd { name: "capacity", about: "CPU, memory and storage per node: what it has, what its VMs are given, what is free — VMs and containers together", long: "The estate inventory's view (aoex invt list capacity).", phase: 0, flags: &[HOST, OUTPUT], subs: &[] },
     Cmd { name: "events", about: "The merged live event stream of both members", long: "", phase: 1, flags: &[HOST, FOLLOW], subs: &[] },
-    Cmd { name: "search", about: "Find a VM or container by name, label, image or address across both members", long: "", phase: 1, flags: &[TEXT, OUTPUT], subs: &[] },
+    Cmd { name: "search", about: "Find VMs and containers by name, label, image, port or node, in one list", long: "The estate inventory's search (aoex invt list workloads).", phase: 0, flags: &[TEXT, OUTPUT], subs: &[] },
     Cmd { name: "members", about: "The members of the suite, their editions, and whether each is installed here", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "info", about: "What vift is, and which of its commands are built", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "docs", about: "The documents of vift, or one of them", long: "", phase: 0, flags: &[DOC, OUTPUT], subs: &[] },
@@ -186,24 +186,21 @@ mod tests {
     }
 
     #[test]
-    fn capacity_is_per_host() {
-        planned("capacity", &[("host", Takes::One), ("output", Takes::One)], &["--host", "host:kvm1"]);
-    }
-
-    #[test]
     fn events_follow_is_a_switch_and_the_stream_has_no_output_format() {
         planned("events", &[("host", Takes::One), ("follow", Takes::Switch)], &["--host", "host:kvm1", "--follow"]);
     }
 
+    // tests: search, capacity
     #[test]
-    fn search_needs_its_text() {
-        planned("search", &[("text", Takes::Must), ("output", Takes::One)], &["--text", "web-01"]);
+    fn search_needs_its_text_and_capacity_takes_a_host() {
+        assert_eq!(flags("search"), [("text", Takes::Must), ("output", Takes::One)]);
+        assert_eq!(flags("capacity"), [("host", Takes::One), ("output", Takes::One)]);
     }
 
     #[test]
-    fn the_built_commands_are_members_info_docs_config_and_check() {
+    fn the_built_commands() {
         let built: Vec<String> = leaves(&FAMILY).into_iter().filter(|(_, c)| c.phase == 0).map(|(p, _)| p).collect();
-        assert_eq!(built, ["members", "info", "docs", "config", "check"]);
+        assert_eq!(built, ["capacity", "search", "members", "info", "docs", "config", "check"]);
         for b in &built {
             assert!(unbuilt(&FAMILY, &[b.as_str()]).is_none(), "{b}");
         }

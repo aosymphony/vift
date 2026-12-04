@@ -2,15 +2,17 @@
 .el .ds Aq '
 .TH aoex-vift-search 1  "aoex-vift-search " 
 .SH NAME
-aoex\-vift\-search \- Find a VM or container by name, label, image or address across both members
+aoex\-vift\-search \- Find VMs and containers by name, label, image, port or node, in one list
 .SH SYNOPSIS
 \fBaoex\-vift\-search\fR <\fB\-\-text\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Find a VM or container by name, label, image or address across both members
+Find VMs and containers by name, label, image, port or node, in one list.
+.PP
+The estate inventory\*(Aqs search (aoex invt list workloads).
 .SH OPTIONS
 .TP
 \fB\-\-text\fR \fI<TEXT>\fR
-what to look for — a name, a label, an image or an address
+words of a name, a label (name=value), an image, a port, a node or a state; each must be found
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program
@@ -26,4 +28,4 @@ json
 .RE
 .TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)

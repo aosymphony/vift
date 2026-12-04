@@ -27,14 +27,14 @@ kind: overview
 
 ## Where it stands
 
-- vift is in phase P0, the skeleton: the command, its catalogues, its REST API and its GUI exist; it manages nothing yet.
+- vift is in phase P0, the skeleton: the command, its catalogues, its REST API and its GUI exist; `search` and `capacity` read the estate's inventory; it manages nothing yet.
 - A command of a later phase answers `VIFT1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something.
 - `aoex vift info` lists every command with its phase.
 
 | Phase | What it brings | Commands |
 |---|---|---|
-| P0 | the skeleton — built | 5 |
-| P1 | the first live slice | 12 |
+| P0 | the skeleton; search and capacity over the estate's inventory — built | 7 |
+| P1 | the first live slice | 10 |
 
 ## The editions
 

@@ -13,7 +13,8 @@ const READS: &[(&[&str], &str)] = &[
     (&["docs"], "document(s)"),
     (&["config"], "setting(s) of vift"),
     (&["members"], "member(s) of the suite"),
-    (&["capacity"], "not built yet"),
+    (&["capacity"], "invt list capacity"),
+    (&["search", "--text", "web"], "invt list workloads --text web"),
 ];
 
 /// Changes, each with what its dry run says.
@@ -34,6 +35,8 @@ fn fam(t: &Path, latched: bool, args: &[&str]) -> Output {
     for v in ["AO_HOME", "AO_OUTPUT", "AO_DRY_RUN", "AO_ICAS_STORE"] {
         c.env_remove(v);
     }
+    // the inventory's command, as a program that says its arguments
+    c.env("AOEX_AO_BIN", "/bin/echo");
     if latched {
         c.env("AO_DRY_RUN", "1");
     }
