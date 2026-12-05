@@ -9,9 +9,15 @@ readme.workspace = true
 description = "aoex vift — the VM and container management suite: hosts, platforms, inventory, capacity, events, search, members"
 publish = false
 
+# THE CLI IS A LIBRARY TOO (aoex_vift): the add-on vift.enterprise builds its
+# binary on it (cl/vift) and registers its commands (ENTERPRISE, main_with).
+[lib]
+name = "aoex_vift"
+path = "src/main.rs"
+
 [[bin]]
 name = "aoex-vift"
-path = "src/main.rs"
+path = "src/bin.rs"
 
 [dependencies]
 # the fleet's roots (fndn_prim::place)

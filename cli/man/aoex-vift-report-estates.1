@@ -1,0 +1,31 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-report-estates 1  "aoex-vift-report-estates " 
+.SH NAME
+aoex\-vift\-report\-estates \- Per estate and host: the VMs, the containers, the capacity given and free, the hosts draining or retired
+.SH SYNOPSIS
+\fBaoex\-vift\-report\-estates\fR [\fB\-\-estate\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Per estate and host: the VMs, the containers, the capacity given and free, the hosts draining or retired.
+.PP
+Comes with the add\-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.
+.SH OPTIONS
+.TP
+\fB\-\-estate\fR \fI<ESTATE>\fR
+only this estate (its name, `list estates`); repeatable; empty = this one and every defined estate
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

@@ -1,0 +1,34 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-undrain-host 1  "aoex-vift-undrain-host " 
+.SH NAME
+aoex\-vift\-undrain\-host \- Take a drained host back: it takes workloads again
+.SH SYNOPSIS
+\fBaoex\-vift\-undrain\-host\fR <\fB\-\-name\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Take a drained host back: it takes workloads again.
+.PP
+Comes with the add\-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.
+.SH OPTIONS
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+the host\*(Aqs name — how the hosts under management call it (host:<name>)
+.TP
+\fB\-\-dry\-run\fR
+change nothing: say what would be done, the calls to the members and the state now
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

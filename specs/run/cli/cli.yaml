@@ -76,6 +76,52 @@ commands:
             possible_values:
             - text
             - json
+  advise:
+    about: Advice with its reasons — `advise placement`
+    compiled: true
+    commands:
+      placement:
+        about: |-
+          Where a new VM or container fits best: every host ranked, each
+          with its reasons
+        about_long: |-
+          Where a new VM or container fits best: every host ranked, each
+          with its reasons.
+
+          From the estate inventory's capacity (`aoex invt list
+          capacity`): a host fits when its free vCPUs and memory hold the
+          workload; the fitting hosts are ranked by the memory left after
+          it, then the vCPUs; a draining or retired host, a host whose
+          inventory is stale and a host that does not fit are listed with
+          the reason. Comes with the add-on vift.enterprise (edition
+          Enterprise); without it the command answers E501 not_in_edition.
+        parameters:
+          cpus:
+            help: |-
+              the vCPUs the workload needs; empty = 1
+            type: string
+            value: CPUS
+          memory:
+            help: |-
+              the memory the workload needs, with its unit (4GiB,
+              512MiB)
+            type: string
+            value: MEMORY
+            required: true
+          kind:
+            help: |-
+              vm · container — what is placed; empty = vm
+            type: string
+            value: KIND
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   capacity:
     about: |-
       CPU, memory and storage per node: what it has, what its VMs are
@@ -147,6 +193,47 @@ commands:
         possible_values:
         - text
         - json
+  define:
+    about: Name another estate — `define estate`
+    compiled: true
+    commands:
+      estate:
+        about: |-
+          Name another estate and how its aoex is reached, for search and
+          report across estates
+        about_long: |-
+          Name another estate and how its aoex is reached, for search and
+          report across estates.
+
+          Comes with the add-on vift.enterprise (edition Enterprise);
+          without it the command answers E501 not_in_edition.
+        parameters:
+          name:
+            help: |-
+              the estate's name
+            type: string
+            value: NAME
+            required: true
+          via:
+            help: |-
+              how the estate's aoex is reached: the words that run it
+              (`ssh aoops@ao11 aoex`, `/appl/ao/bin/aoex`)
+            type: string
+            value: VIA
+            required: true
+          dry-run:
+            help: |-
+              change nothing: say what would be done, the calls to the
+              members and the state now
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   docs:
     about: The documents of vift, or one of them
     parameters:
@@ -165,6 +252,84 @@ commands:
         possible_values:
         - text
         - json
+  drain:
+    about: Empty a host before its maintenance or its end — `drain host`
+    compiled: true
+    commands:
+      host:
+        about: |-
+          Empty a host: its VMs move to other hosts through vvft, what
+          cannot move is listed with the reason, and it takes nothing new
+        about_long: |-
+          Empty a host: its VMs move to other hosts through vvft, what
+          cannot move is listed with the reason, and it takes nothing new.
+
+          The VMs move as `aoex vvft evacuate host` moves them (live where
+          the platform can) and the host is held in maintenance; a
+          container is not moved — it is listed with its engine, for its
+          owner or orchestrator to start elsewhere. The host stays
+          draining until `retire host` or `undrain host`; `advise
+          placement` never proposes it. Comes with the add-on
+          vift.enterprise (edition Enterprise); without it the command
+          answers E501 not_in_edition.
+        parameters:
+          name:
+            help: |-
+              the host's name — how the hosts under management call
+              it (host:<name>)
+            type: string
+            value: NAME
+            required: true
+          to:
+            help: |-
+              the host the VMs move to (host:<name>); empty = each to
+              the host of its cluster with the most room
+            type: string
+            value: HOST
+          dry-run:
+            help: |-
+              change nothing: say what would be done, the calls to the
+              members and the state now
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+  drop:
+    about: Drop an estate — `drop estate`
+    compiled: true
+    commands:
+      estate:
+        about: Drop an estate from search and report across estates
+        about_long: |-
+          Drop an estate from search and report across estates.
+
+          Comes with the add-on vift.enterprise (edition Enterprise);
+          without it the command answers E501 not_in_edition.
+        parameters:
+          name:
+            help: |-
+              the estate's name
+            type: string
+            value: NAME
+            required: true
+          dry-run:
+            help: |-
+              change nothing: say what would be done, the calls to the
+              members and the state now
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   events:
     about: The merged live event stream of both members
     parameters:
@@ -279,6 +444,26 @@ commands:
       them — `list hosts`, `list platforms`
     compiled: true
     commands:
+      estates:
+        about: |-
+          List the estates search and report reach, and the hosts drained
+          or retired here
+        about_long: |-
+          List the estates search and report reach, and the hosts drained
+          or retired here.
+
+          Comes with the add-on vift.enterprise (edition Enterprise);
+          without it the command answers E501 not_in_edition.
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
       hosts:
         about: List the hosts under management
         about_long: |-
@@ -365,6 +550,72 @@ commands:
             possible_values:
             - text
             - json
+  report:
+    about: Reports over several estates — `report estates`
+    compiled: true
+    commands:
+      estates:
+        about: |-
+          Per estate and host: the VMs, the containers, the capacity given
+          and free, the hosts draining or retired
+        about_long: |-
+          Per estate and host: the VMs, the containers, the capacity given
+          and free, the hosts draining or retired.
+
+          Comes with the add-on vift.enterprise (edition Enterprise);
+          without it the command answers E501 not_in_edition.
+        parameters:
+          estate:
+            help: |-
+              only this estate (its name, `list estates`); repeatable;
+              empty = this one and every defined estate
+            type: string
+            value: ESTATE
+            repeatable: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+  retire:
+    about: Retire a drained host for good — `retire host`
+    compiled: true
+    commands:
+      host:
+        about: |-
+          Retire a drained host: refused while the inventory lists a
+          workload on it; then it takes nothing new for good
+        about_long: |-
+          Retire a drained host: refused while the inventory lists a
+          workload on it; then it takes nothing new for good.
+
+          Comes with the add-on vift.enterprise (edition Enterprise);
+          without it the command answers E501 not_in_edition.
+        parameters:
+          name:
+            help: |-
+              the host's name — how the hosts under management call
+              it (host:<name>)
+            type: string
+            value: NAME
+            required: true
+          dry-run:
+            help: |-
+              change nothing: say what would be done, the calls to the
+              members and the state now
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   search:
     about: |-
       Find VMs and containers by name, label, image, port or node, in
@@ -374,6 +625,7 @@ commands:
       one list.
 
       The estate inventory's search (aoex invt list workloads).
+    compiled: true
     parameters:
       text:
         help: |-
@@ -391,6 +643,41 @@ commands:
         possible_values:
         - text
         - json
+    commands:
+      estates:
+        about: |-
+          Find VMs and containers in several estates at once, each row
+          with its estate
+        about_long: |-
+          Find VMs and containers in several estates at once, each row
+          with its estate.
+
+          Comes with the add-on vift.enterprise (edition Enterprise);
+          without it the command answers E501 not_in_edition.
+        parameters:
+          text:
+            help: |-
+              words of a name, a label (name=value), an image, a port,
+              a node or a state; each must be found
+            type: string
+            value: TEXT
+            required: true
+          estate:
+            help: |-
+              only this estate (its name, `list estates`); repeatable;
+              empty = this one and every defined estate
+            type: string
+            value: ESTATE
+            repeatable: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   set:
     about: Set a parameter policy (`set policy`)
     compiled: true
@@ -417,6 +704,7 @@ commands:
             - add host
             - list hosts
             - list platforms
+            - list estates
             - show host
             - show platform
             - update host
@@ -425,6 +713,14 @@ commands:
             - capacity
             - events
             - search
+            - search estates
+            - drain host
+            - undrain host
+            - retire host
+            - advise placement
+            - report estates
+            - define estate
+            - drop estate
             - members
             - info
             - docs
@@ -471,6 +767,15 @@ commands:
             - connection
             - label
             - output
+          advise placement:
+            about: |-
+              Where a new VM or container fits best: every host ranked, each
+              with its reasons
+            parameters:
+            - cpus
+            - memory
+            - kind
+            - output
           capacity:
             about: |-
               CPU, memory and storage per node: what it has, what its VMs are
@@ -492,8 +797,26 @@ commands:
             about: The settings of vift and the value each has here
             parameters:
             - output
+          define estate:
+            about: |-
+              Name another estate and how its aoex is reached, for search and
+              report across estates
+            parameters:
+            - via
+            - output
           docs:
             about: The documents of vift, or one of them
+            parameters:
+            - output
+          drain host:
+            about: |-
+              Empty a host: its VMs move to other hosts through vvft, what
+              cannot move is listed with the reason, and it takes nothing new
+            parameters:
+            - to
+            - output
+          drop estate:
+            about: Drop an estate from search and report across estates
             parameters:
             - output
           events:
@@ -513,6 +836,12 @@ commands:
             - kind
             - state
             - owner
+            - output
+          list estates:
+            about: |-
+              List the estates search and report reach, and the hosts drained
+              or retired here
+            parameters:
             - output
           list hosts:
             about: List the hosts under management
@@ -537,12 +866,33 @@ commands:
             parameters:
             - force
             - output
+          report estates:
+            about: |-
+              Per estate and host: the VMs, the containers, the capacity given
+              and free, the hosts draining or retired
+            parameters:
+            - estate
+            - output
+          retire host:
+            about: |-
+              Retire a drained host: refused while the inventory lists a
+              workload on it; then it takes nothing new for good
+            parameters:
+            - output
           search:
             about: |-
               Find VMs and containers by name, label, image, port or node, in
               one list
             parameters:
             - text
+            - output
+          search estates:
+            about: |-
+              Find VMs and containers in several estates at once, each row
+              with its estate
+            parameters:
+            - text
+            - estate
             - output
           show host:
             about: |-
@@ -553,6 +903,10 @@ commands:
           show platform:
             about: |-
               One platform or engine: its provider, its connection, its state
+            parameters:
+            - output
+          undrain host:
+            about: 'Take a drained host back: it takes workloads again'
             parameters:
             - output
           update host:
@@ -608,6 +962,38 @@ commands:
             type: string
             value: TARGET
             required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+  undrain:
+    about: Take a drained host back — `undrain host`
+    compiled: true
+    commands:
+      host:
+        about: 'Take a drained host back: it takes workloads again'
+        about_long: |-
+          Take a drained host back: it takes workloads again.
+
+          Comes with the add-on vift.enterprise (edition Enterprise);
+          without it the command answers E501 not_in_edition.
+        parameters:
+          name:
+            help: |-
+              the host's name — how the hosts under management call
+              it (host:<name>)
+            type: string
+            value: NAME
+            required: true
+          dry-run:
+            help: |-
+              change nothing: say what would be done, the calls to the
+              members and the state now
           output:
             help: |-
               text for a person, json for a program

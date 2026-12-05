@@ -11,7 +11,7 @@
 //! - every other command answers "not built yet (phase Pn)" (message
 //!   VIFT1001E) and exits 2 — nothing is done.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::ExitCode;
 
 use clap::{Arg, ArgMatches, Command};
@@ -27,7 +27,8 @@ const MSG_NO_INVENTORY: u16 = 1011;
 /// takes it like any derived one.
 struct Cli(ArgMatches);
 
-fn tree() -> Command {
+/// The parser: the table with the generators (the add-on parses its tests with it).
+pub fn tree() -> Command {
     core::command(&FAMILY)
         .subcommand(Command::new("gen-man").hide(true).about("Write the man pages").arg(Arg::new("out").long("out").default_value("cli/man")))
         .subcommand(Command::new("gen-specs-cli").hide(true).about("Write the CLI surface spec").arg(Arg::new("out").long("out").default_value("specs/run/cli/cli.yaml")))
@@ -77,9 +78,60 @@ fn rest_family() -> command_spec::router::Family {
 /// THE READS whose verb is no read (the dry-run registry's `class: read`
 /// records of vift, ao-ao specs/catalogs/dry-run.yaml): under the dry
 /// run's latch they run — never reported as not run.
-const READS: &[&str] = &["capacity", "config", "docs"];
+const READS: &[&str] = &["capacity", "config", "docs", "advise placement"];
 
-fn main() -> ExitCode {
+/// THE COMMANDS OF THE ADD-ON vift.enterprise: in the table in every
+/// edition, run by what the add-on's binary registers ([`main_with`]);
+/// without it each answers E501 not_in_edition.
+pub const ENTERPRISE: &[&str] = &["drain host", "undrain host", "retire host", "advise placement", "search estates", "report estates", "define estate", "drop estate", "list estates"];
+
+/// What a command of the add-on answers: its JSON and its text.
+#[derive(Debug)]
+pub struct Answer {
+    pub json: serde_json::Value,
+    pub text: String,
+}
+
+/// What the add-on registers: the command's path and its parsed flags.
+pub type Handler = fn(&str, &ArgMatches) -> Result<Answer, String>;
+
+static HANDLER: std::sync::OnceLock<Handler> = std::sync::OnceLock::new();
+
+/// The refusal without the add-on.
+pub fn not_in_edition(path: &str) -> String {
+    format!("E501 not_in_edition: `{path}` comes with the add-on vift.enterprise (edition Enterprise), which is not installed here")
+}
+
+/// A command of the add-on: its answer printed, or the refusal.
+fn enterprise(path: &str, m: &ArgMatches) -> bool {
+    let r = match HANDLER.get() {
+        Some(h) => h(path, m),
+        None => Err(not_in_edition(path)),
+    };
+    match r {
+        Ok(a) => {
+            if output(m) == "json" {
+                println!("{}", serde_json::to_string_pretty(&a.json).unwrap_or_default());
+            } else {
+                println!("{}", a.text);
+            }
+            true
+        }
+        Err(e) => {
+            eprintln!("aoex vift {path}: {e}");
+            false
+        }
+    }
+}
+
+/// The add-on's binary: its commands registered, then [`main`].
+pub fn main_with(h: Handler) -> ExitCode {
+    let _ = HANDLER.set(h);
+    main()
+}
+
+/// The binary's main (src/bin.rs).
+pub fn main() -> ExitCode {
     // the release this binary was built from: `--version`, `info`, the GUI
     command_spec::release_main!();
     // the reads whose verb is no read run under the dry run's latch (READS)
@@ -126,6 +178,9 @@ fn chosen(m: &ArgMatches) -> (String, &ArgMatches) {
 
 fn run(m: &ArgMatches) -> bool {
     let (path, sm) = chosen(m);
+    if ENTERPRISE.contains(&path.as_str()) {
+        return enterprise(&path, sm);
+    }
     match path.as_str() {
         "members" => members(&output(sm)),
         "capacity" => {
@@ -299,6 +354,29 @@ mod tests {
         let m = tree().try_get_matches_from(["aoex-vift", "members", "--output", "json"]).unwrap();
         let (path, sm) = chosen(&m);
         assert_eq!((path.as_str(), output(sm).as_str()), ("members", "json"));
+    }
+
+    // tests: drain host, undrain host, retire host, advise placement, search estates, report estates, define estate, drop estate, list estates
+    #[test]
+    fn without_the_add_on_its_commands_are_refused_by_name() {
+        for p in ENTERPRISE {
+            let mut argv: Vec<&str> = vec!["aoex-vift"];
+            argv.extend(p.split(' '));
+            let must: &[&str] = match *p {
+                "drain host" | "undrain host" | "retire host" => &["--name", "kvm1"],
+                "advise placement" => &["--memory", "4GiB"],
+                "search estates" => &["--text", "web"],
+                "define estate" => &["--name", "b", "--via", "aoex"],
+                "drop estate" => &["--name", "b"],
+                _ => &[],
+            };
+            argv.extend(must);
+            let m = tree().try_get_matches_from(&argv).unwrap_or_else(|e| panic!("{p}: {e}"));
+            let (path, sm) = chosen(&m);
+            assert_eq!(path, *p);
+            assert!(!enterprise(&path, sm), "{p} is refused without the add-on");
+        }
+        assert!(not_in_edition("drain host").starts_with("E501 not_in_edition: `drain host` comes with the add-on vift.enterprise"));
     }
 
     fn msgh_cat() -> String {

@@ -1,0 +1,28 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-list-estates 1  "aoex-vift-list-estates " 
+.SH NAME
+aoex\-vift\-list\-estates \- List the estates search and report reach, and the hosts drained or retired here
+.SH SYNOPSIS
+\fBaoex\-vift\-list\-estates\fR [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+List the estates search and report reach, and the hosts drained or retired here.
+.PP
+Comes with the add\-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.
+.SH OPTIONS
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

@@ -30,5 +30,4 @@ kind: architecture
 | Card | Steps | Phase |
 |---|---|---|
 | `host-onboard` | vift add host → vift check host → disc sweep of the host → icas ingest → vvft/vcft platform probe → moni check bind | P4 |
-| `host-drain` | vvft vm migrate every VM off → vcft stop or move the system containers → approve | P4 |
-| `host-retire` | host-drain → vift remove host → uasm retire | P4 |
+| `host-retire` | `drain host` → vift remove host → uasm retire | P4 |

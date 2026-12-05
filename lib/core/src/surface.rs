@@ -16,6 +16,19 @@ const STATE: Flag = Flag { long: "state", value: "STATE", takes: Takes::One, hel
 const OWNER: Flag = Flag { long: "owner", value: "OWNER", takes: Takes::One, help: "only the customer's workloads (customer) or AO's own (ao); empty = both" };
 const FOLLOW: Flag = Flag { long: "follow", value: "FOLLOW", takes: Takes::Switch, help: "keep the stream open and print each event as it comes" };
 const TEXT: Flag = Flag { long: "text", value: "TEXT", takes: Takes::Must, help: "words of a name, a label (name=value), an image, a port, a node or a state; each must be found" };
+const TO: Flag = Flag { long: "to", value: "HOST", takes: Takes::One, help: "the host the VMs move to (host:<name>); empty = each to the host of its cluster with the most room" };
+const DRY: Flag = Flag { long: "dry-run", value: "DRY_RUN", takes: Takes::Switch, help: "change nothing: say what would be done, the calls to the members and the state now" };
+const CPUS: Flag = Flag { long: "cpus", value: "CPUS", takes: Takes::One, help: "the vCPUs the workload needs; empty = 1" };
+const MEMORY: Flag = Flag { long: "memory", value: "MEMORY", takes: Takes::Must, help: "the memory the workload needs, with its unit (4GiB, 512MiB)" };
+const PLACE_KIND: Flag = Flag { long: "kind", value: "KIND", takes: Takes::One, help: "vm · container — what is placed; empty = vm" };
+const ESTATES: Flag = Flag { long: "estate", value: "ESTATE", takes: Takes::Many, help: "only this estate (its name, `list estates`); repeatable; empty = this one and every defined estate" };
+const ESTATE_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the estate's name" };
+const VIA: Flag = Flag { long: "via", value: "VIA", takes: Takes::Must, help: "how the estate's aoex is reached: the words that run it (`ssh aoops@ao11 aoex`, `/appl/ao/bin/aoex`)" };
+const ESTATE_TEXT: Flag = Flag { long: "text", value: "TEXT", takes: Takes::Must, help: "words of a name, a label (name=value), an image, a port, a node or a state; each must be found" };
+
+/// What the add-on is (the long help of its commands).
+const ENTERPRISE_LONG: &str = "Comes with the add-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.";
+
 const DOC: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "one document by its name (architecture, commands …); empty = the list" };
 
 const HOST_WRITE: &[Flag] = &[NAME, ADDRESS, CONNECTION, LABEL, OUTPUT];
@@ -28,6 +41,7 @@ const ADD_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Register a host under man
 const LIST_SUBS: &[Cmd] = &[
     Cmd { name: "hosts", about: "List the hosts under management", long: HOST_LONG, phase: 1, flags: &[LABEL, OUTPUT], subs: &[] },
     Cmd { name: "platforms", about: "List every platform and engine on every host, of both members", long: "", phase: 1, flags: &[HOST, OUTPUT], subs: &[] },
+    Cmd { name: "estates", about: "List the estates search and report reach, and the hosts drained or retired here", long: ENTERPRISE_LONG, phase: 0, flags: &[OUTPUT], subs: &[] },
 ];
 
 const SHOW_SUBS: &[Cmd] = &[
@@ -38,6 +52,43 @@ const SHOW_SUBS: &[Cmd] = &[
 const UPDATE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Change a host's address, connections or labels", long: "", phase: 1, flags: HOST_WRITE, subs: &[] }];
 
 const REMOVE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Take a host out of management (its workloads stay where they run)", long: "", phase: 1, flags: &[NAME, FORCE, OUTPUT], subs: &[] }];
+
+const DRAIN_SUBS: &[Cmd] = &[Cmd {
+    name: "host",
+    about: "Empty a host: its VMs move to other hosts through vvft, what cannot move is listed with the reason, and it takes nothing new",
+    long: "The VMs move as `aoex vvft evacuate host` moves them (live where the platform can) and the host is held in maintenance; a container is not moved — it is listed with its engine, for its owner or orchestrator to start elsewhere. The host stays draining until `retire host` or `undrain host`; `advise placement` never proposes it. Comes with the add-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.",
+    phase: 0,
+    flags: &[NAME, TO, DRY, OUTPUT],
+    subs: &[],
+}];
+
+const UNDRAIN_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Take a drained host back: it takes workloads again", long: ENTERPRISE_LONG, phase: 0, flags: &[NAME, DRY, OUTPUT], subs: &[] }];
+
+const RETIRE_SUBS: &[Cmd] = &[Cmd {
+    name: "host",
+    about: "Retire a drained host: refused while the inventory lists a workload on it; then it takes nothing new for good",
+    long: ENTERPRISE_LONG,
+    phase: 0,
+    flags: &[NAME, DRY, OUTPUT],
+    subs: &[],
+}];
+
+const ADVISE_SUBS: &[Cmd] = &[Cmd {
+    name: "placement",
+    about: "Where a new VM or container fits best: every host ranked, each with its reasons",
+    long: "From the estate inventory's capacity (`aoex invt list capacity`): a host fits when its free vCPUs and memory hold the workload; the fitting hosts are ranked by the memory left after it, then the vCPUs; a draining or retired host, a host whose inventory is stale and a host that does not fit are listed with the reason. Comes with the add-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.",
+    phase: 0,
+    flags: &[CPUS, MEMORY, PLACE_KIND, OUTPUT],
+    subs: &[],
+}];
+
+const SEARCH_SUBS: &[Cmd] = &[Cmd { name: "estates", about: "Find VMs and containers in several estates at once, each row with its estate", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_TEXT, ESTATES, OUTPUT], subs: &[] }];
+
+const REPORT_SUBS: &[Cmd] = &[Cmd { name: "estates", about: "Per estate and host: the VMs, the containers, the capacity given and free, the hosts draining or retired", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATES, OUTPUT], subs: &[] }];
+
+const DEFINE_SUBS: &[Cmd] = &[Cmd { name: "estate", about: "Name another estate and how its aoex is reached, for search and report across estates", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_NAME, VIA, DRY, OUTPUT], subs: &[] }];
+
+const DROP_SUBS: &[Cmd] = &[Cmd { name: "estate", about: "Drop an estate from search and report across estates", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_NAME, DRY, OUTPUT], subs: &[] }];
 
 const CHECK_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Check that a host answers on each of its connections", long: "", phase: 1, flags: &[NAME, OUTPUT], subs: &[] }];
 
@@ -62,7 +113,14 @@ const COMMANDS: &[Cmd] = &[
     },
     Cmd { name: "capacity", about: "CPU, memory and storage per node: what it has, what its VMs are given, what is free — VMs and containers together", long: "The estate inventory's view (aoex invt list capacity).", phase: 0, flags: &[HOST, OUTPUT], subs: &[] },
     Cmd { name: "events", about: "The merged live event stream of both members", long: "", phase: 1, flags: &[HOST, FOLLOW], subs: &[] },
-    Cmd { name: "search", about: "Find VMs and containers by name, label, image, port or node, in one list", long: "The estate inventory's search (aoex invt list workloads).", phase: 0, flags: &[TEXT, OUTPUT], subs: &[] },
+    Cmd { name: "search", about: "Find VMs and containers by name, label, image, port or node, in one list", long: "The estate inventory's search (aoex invt list workloads).", phase: 0, flags: &[TEXT, OUTPUT], subs: SEARCH_SUBS },
+    Cmd { name: "drain", about: "Empty a host before its maintenance or its end — `drain host`", long: "", phase: 0, flags: &[], subs: DRAIN_SUBS },
+    Cmd { name: "undrain", about: "Take a drained host back — `undrain host`", long: "", phase: 0, flags: &[], subs: UNDRAIN_SUBS },
+    Cmd { name: "retire", about: "Retire a drained host for good — `retire host`", long: "", phase: 0, flags: &[], subs: RETIRE_SUBS },
+    Cmd { name: "advise", about: "Advice with its reasons — `advise placement`", long: "", phase: 0, flags: &[], subs: ADVISE_SUBS },
+    Cmd { name: "report", about: "Reports over several estates — `report estates`", long: "", phase: 0, flags: &[], subs: REPORT_SUBS },
+    Cmd { name: "define", about: "Name another estate — `define estate`", long: "", phase: 0, flags: &[], subs: DEFINE_SUBS },
+    Cmd { name: "drop", about: "Drop an estate — `drop estate`", long: "", phase: 0, flags: &[], subs: DROP_SUBS },
     Cmd { name: "members", about: "The members of the suite, their editions, and whether each is installed here", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "info", about: "What vift is, and which of its commands are built", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "docs", about: "The documents of vift, or one of them", long: "", phase: 0, flags: &[DOC, OUTPUT], subs: &[] },
@@ -92,7 +150,7 @@ pub static FAMILY: Family = Family {
     suite: None,
     members: MEMBERS,
     community: "hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution)",
-    enterprise: "host drain and retire across the members, search and reporting beyond one estate, placement advice",
+    enterprise: "host drain and retire across the members (drain | undrain | retire host), search and reporting over several estates (search | report estates, define | drop | list estates), placement advice with its reasons (advise placement)",
     commands: COMMANDS,
     catalog: include_str!("../../../specs/msgs/messages.yaml"),
     settings: include_str!("../../../specs/configs/settings.yaml"),
@@ -200,7 +258,7 @@ mod tests {
     #[test]
     fn the_built_commands() {
         let built: Vec<String> = leaves(&FAMILY).into_iter().filter(|(_, c)| c.phase == 0).map(|(p, _)| p).collect();
-        assert_eq!(built, ["capacity", "search", "members", "info", "docs", "config", "check"]);
+        assert_eq!(built, ["list estates", "capacity", "search", "search estates", "drain host", "undrain host", "retire host", "advise placement", "report estates", "define estate", "drop estate", "members", "info", "docs", "config", "check"]);
         for b in &built {
             assert!(unbuilt(&FAMILY, &[b.as_str()]).is_none(), "{b}");
         }

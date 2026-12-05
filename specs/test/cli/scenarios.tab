@@ -6,6 +6,7 @@
 # Columns:  NAME  TIER  SCRIPT-OR-WORKFLOW [KEY=VALUE…]
 # TIER ∈ single | journey | subcommand, + `-fake` when the scenario runs
 # against a stand-in rather than the real component.
-built-commands    single   wf/built-commands.yaml
-suite-skeleton    journey  wf/suite-skeleton.yaml
-unbuilt-commands  single   wf/unbuilt-commands.yaml
+built-commands     single   wf/built-commands.yaml
+hosts-and-estates  single   wf/hosts-and-estates.yaml
+suite-skeleton     journey  wf/suite-skeleton.yaml
+unbuilt-commands   single   wf/unbuilt-commands.yaml

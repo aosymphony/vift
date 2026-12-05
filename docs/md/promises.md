@@ -21,7 +21,7 @@ Every value, proposition and maxim of the vift manifesto, set against the code o
 | 2.1 | The combined view reads both members; it copies neither | **not yet kept** | `inventory` is phase 1 | gap-analysis V2 (P1): the inventory reading both members live |
 | 3 | The host is what both members share | **not yet kept** | the host commands are phase 1 (`lib/core/src/surface.rs`) | gap-analysis V3 (P1) |
 | 3.1 | A host is onboarded once, labelled once, and known to both | **not yet kept** | `add host` is phase 1; no host-onboard card exists under `specs/run/wf` | gap-analysis V3 (P1) and V7 (P4): the host-onboard workflow |
-| 3.2 | Drain and retire are planned across both members, so that nothing on a host is forgotten | **not yet kept** | no drain or retire command in `lib/core/src/surface.rs` | gap-analysis V8 (P4): host drain and retire with an approval gate |
+| 3.2 | Drain and retire are planned across both members, so that nothing on a host is forgotten | **kept** (vift.enterprise) | `drain host` moves the VMs through vvft's `evacuate host` and names every workload that did not move with the reason, containers included; `retire host` is refused while the inventory lists a workload on the host (cl/vift `lib/enterprise`, tests `a_host_is_drained_through_the_members_and_retired_once_empty`, scenario `hosts-and-estates`) | an approval gate of its own (gap-analysis V8) |
 | 4 | A platform that serves both members has one client, in the suite | **not yet kept** | the suite has only `lib/core`; no platform client exists | the shared clients in the suite (gap-analysis V1, P1) |
 | 4.1 | Incus, Proxmox VE and the OCI distribution API are not written twice | **not yet kept** | no Incus, Proxmox VE or OCI distribution client in ao-vift, ao-vvft or ao-vcft | the Incus, Proxmox VE and OCI distribution clients in ao-vift (vvft M9, vcft C5, C10) |
 | 5 | Capacity is read per host, across VMs and containers together | **partly kept** | `capacity` reads every node of the estate; hypervisors reached only over their API are not in it | gap-analysis V4 |
@@ -29,6 +29,6 @@ Every value, proposition and maxim of the vift manifesto, set against the code o
 | 7 | A command that is not built says so, with its phase, and does nothing | **kept** | `lib/core/src/lib.rs: fn refuse_unbuilt`; test `cli/tests/cli.rs: a_command_not_built_yet_is_refused_with_its_message` | — |
 | 7.1 | The suite grows by phases; it never claims a phase it has not reached | **kept** | `lib/core/src/lib.rs: fn info` lists every command with its phase (test `info_lists_every_command_with_its_phase`); `fn findings` refuses a phase the plan does not have | — |
 | M1 | Two inventories of one host are two opinions about it | **not yet kept** | no host binding exists; uasm's asset is not yet referenced by vift | gap-analysis V3 (P1): the host binding on the one uasm asset |
-| M2 | The workload forgotten on a drained host is found by the outage | **not yet kept** | no drain command | gap-analysis V8 (P4) |
+| M2 | The workload forgotten on a drained host is found by the outage | **kept** (vift.enterprise) | the drain lists what stays on the host; `retire host` names every workload still there | — |
 
 kept 3 · partly kept 4 · not yet kept 13
