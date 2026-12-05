@@ -1,0 +1,37 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-advise-placement 1  "aoex-vift-advise-placement " 
+.SH NAME
+aoex\-vift\-advise\-placement \- Where a new VM or container fits best: every host ranked, each with its reasons
+.SH SYNOPSIS
+\fBaoex\-vift\-advise\-placement\fR [\fB\-\-cpus\fR] <\fB\-\-memory\fR> [\fB\-\-kind\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Where a new VM or container fits best: every host ranked, each with its reasons.
+.PP
+From the estate inventory\*(Aqs capacity (`aoex invt list capacity`): a host fits when its free vCPUs and memory hold the workload; the fitting hosts are ranked by the memory left after it, then the vCPUs; a draining or retired host, a host whose inventory is stale and a host that does not fit are listed with the reason. Comes with the add\-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.
+.SH OPTIONS
+.TP
+\fB\-\-cpus\fR \fI<CPUS>\fR
+the vCPUs the workload needs; empty = 1
+.TP
+\fB\-\-memory\fR \fI<MEMORY>\fR
+the memory the workload needs, with its unit (4GiB, 512MiB)
+.TP
+\fB\-\-kind\fR \fI<KIND>\fR
+vm · container — what is placed; empty = vm
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

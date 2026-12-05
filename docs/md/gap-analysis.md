@@ -38,10 +38,12 @@ kind: analysis
 | V5 | Merged live event stream across platforms and engines | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V6 | Search across VMs and containers by name, label, image, address | **partial** — `search`: name, label, image, port, node; a VM's address is not collected | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V7 | Host onboarding as one workflow (register, check, discover, ingest, probe, monitor) | **missing** — P4 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V8 | Host drain and retire with an approval gate | **missing** — P4 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V8 | Host drain and retire with an approval gate | **partial** — `drain host`, `undrain host`, `retire host` (vift.enterprise): the VMs move through vvft, the containers are named as not moved, the host takes nothing new; no approval gate of its own | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V9 | AO's own workloads marked, not hidden (owner column) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V10 | Rights per operation and scope, the same on CLI, REST and GUI | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V11 | Desired-state apply with a dry-run diff | **missing** — P5 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V12 | Placement advice with its reasons | **full** — `advise placement` (vift.enterprise): every host ranked from the inventory's capacity, each with its reasons | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V13 | Search and report over several estates | **full** — `search estates`, `report estates` (vift.enterprise): each row with its estate, an estate that does not answer named | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 
 ### 2.2 The standard row groups
 

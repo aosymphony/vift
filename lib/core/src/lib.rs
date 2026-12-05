@@ -138,6 +138,9 @@ fn command_of(c: &Cmd) -> Command {
         // self-test, `check host` its subcommand); a group alone needs one
         if c.flags.is_empty() {
             cmd = cmd.subcommand_required(true).arg_required_else_help(true);
+        } else {
+            // its musts are its own: `search estates` does not need search's --text
+            cmd = cmd.subcommand_negates_reqs(true).args_conflicts_with_subcommands(true);
         }
         for s in c.subs {
             cmd = cmd.subcommand(command_of(s));

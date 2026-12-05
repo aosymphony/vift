@@ -58,5 +58,10 @@ aoex vift create container --target podman:///user/web --image docker.io/library
 ## The suite's compound cards (target)
 
 - `host-onboard` — vift add host → vift check host → disc sweep of the host → icas ingest → vvft/vcft platform probe → moni check bind (P4).
-- `host-drain` — vvft vm migrate every VM off → vcft stop or move the system containers → approve (P4).
-- `host-retire` — host-drain → vift remove host → uasm retire (P4).
+- `host-retire` as a card — `drain host` → vift remove host → uasm retire (P4).
+
+## The commands of the add-on vift.enterprise
+
+- `drain host`, `undrain host`, `retire host`: [`hosts-and-estates.md`](hosts-and-estates.md).
+- `advise placement`: the same document.
+- `search estates`, `report estates`, `define estate`, `drop estate`, `list estates`: the same document.

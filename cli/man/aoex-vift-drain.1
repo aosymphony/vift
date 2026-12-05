@@ -1,0 +1,20 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-drain 1  "aoex-vift-drain " 
+.SH NAME
+aoex\-vift\-drain \- Empty a host before its maintenance or its end — `drain host`
+.SH SYNOPSIS
+\fBaoex\-vift\-drain\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Empty a host before its maintenance or its end — `drain host`
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+aoex\-vift\-drain\-host(1)
+Empty a host: its VMs move to other hosts through vvft, what cannot move is listed with the reason, and it takes nothing new
+.TP
+aoex\-vift\-drain\-help(1)
+Print this message or the help of the given subcommand(s)

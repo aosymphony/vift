@@ -1,0 +1,63 @@
+# AO workflow — scenario: hosts-and-estates
+#
+# THE COMMANDS OF THE ADD-ON vift.enterprise against a stand-in `aoex`
+# (fixtures/stand-in-aoex.sh: the inventory's and vvft's answers from files,
+# every call recorded) — never a host. A host is drained (its dry run first):
+# its VMs go through vvft's evacuate with the host held in maintenance, a
+# container and a VM vvft refused are listed with the reason; the placement
+# advice ranks the hosts with their reasons and leaves the draining one out;
+# retire is refused while a workload runs there, then the host is retired;
+# two estates are searched and reported, one that does not answer is named.
+name: hosts-and-estates
+description: |-
+  Scenario: drain, undrain and retire a host through vvft (stand-in), placement advice with its reasons, search and report over several estates — with the refusals and the dry runs
+runner: shell
+variables:
+  WORK: ''      # the stand-in's files and the answers. Required.
+  FIXTURES: ''  # the committed fixtures dir. Required.
+sandbox:
+  env:
+    AO_HOME: $CASE_TMP/ao-home
+    AO_DATA: $CASE_TMP/ao-data
+    STAND_IN: $CASE_TMP/work
+  dirs: ['$WORK', '$CASE_TMP/ao-home', '$CASE_TMP/ao-data']
+tier: single
+tasks:
+- name: drain-a-host
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    printf '%s' '{"workloads":[{"kind":"vm","name":"web1","state":"running","node":"kvm1"},{"kind":"vm","name":"db1","state":"running","node":"kvm1"},{"kind":"oci","name":"cache","state":"running","node":"kvm1","platform_name":"kvm1-podman"},{"kind":"vm","name":"web2","state":"running","node":"kvm2"}]}' > "${WORK}/workloads.json";
+    printf '%s' '{"nodes":[{"node":"kvm1","cpus":32,"cpus_free":20,"memory":137438953472,"memory_free":68719476736,"vms":2,"containers":1},{"node":"kvm2","cpus":16,"cpus_free":12,"memory":68719476736,"memory_free":34359738368,"vms":1,"containers":0},{"node":"kvm3","cpus":16,"cpus_free":2,"memory":68719476736,"memory_free":60129542144,"vms":5,"containers":0}]}' > "${WORK}/capacity.json";
+    printf '%s' '{"moved":[{"vm":"web1","to":"host:kvm2"}],"refused":[{"vm":"db1","to":"host:kvm2","reason":"local disks and no --copy-storage"}]}' > "${WORK}/evacuate.json";
+    aoex vift drain host --name kvm1 --dry-run > "${WORK}/dry.txt";
+    grep -q '^DRY RUN — host:kvm1 draining' "${WORK}/dry.txt"; grep -q 'evacuate host --target host:kvm1 --maintenance on --output json --dry-run' "${WORK}/calls";
+    aoex vift list estates --output json > "${WORK}/none.json";
+    python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["hosts"] == []' "${WORK}/none.json";
+    aoex vift drain host --name kvm1 --output json > "${WORK}/drain.json";
+    python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); n={x["workload"]: x["reason"] for x in v["not_moved"]}; assert v["moved"][0]["workload"] == "web1" and "copy-storage" in n["db1"] and "not moved live" in n["cache"], v' "${WORK}/drain.json"
+- name: advice-and-retire
+  depends_on: [drain-a-host]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex vift advise placement --cpus 4 --memory 16GiB --output json > "${WORK}/advice.json";
+    python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); h={x["host"]: x for x in v["hosts"]}; assert v["best"] == "host:kvm2" and not h["host:kvm1"]["fits"] and "draining" in h["host:kvm1"]["reasons"][0] and "2 vCPU(s) free, 4 needed" in " ".join(h["host:kvm3"]["reasons"]), v' "${WORK}/advice.json";
+    rc=0; aoex vift advise placement --memory 16 2> "${WORK}/bare.err" || rc=$?; test "$rc" -ne 0;
+    rc=0; aoex vift retire host --name kvm1 2> "${WORK}/busy.err" || rc=$?; test "$rc" -ne 0; grep -q 'still runs 3 workload(s)' "${WORK}/busy.err";
+    printf '%s' '{"workloads":[{"kind":"vm","name":"web2","node":"kvm2"}]}' > "${WORK}/workloads.json";
+    aoex vift retire host --name kvm1 | grep -q 'host:kvm1 retired';
+    rc=0; aoex vift undrain host --name kvm1 2> "${WORK}/back.err" || rc=$?; test "$rc" -ne 0; grep -q 'does not come back' "${WORK}/back.err";
+    aoex vift drain host --name kvm2 > /dev/null; aoex vift undrain host --name kvm2 | grep -q 'takes workloads again';
+    grep -q 'vvft update host --target host:kvm2 --maintenance off' "${WORK}/calls"
+- name: several-estates
+  depends_on: [advice-and-retire]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex vift define estate --name fra --via "${FIXTURES}/stand-in-aoex.sh" > /dev/null;
+    aoex vift define estate --name gone --via /nonexistent/aoex > /dev/null;
+    aoex vift list estates | grep -q '^estate fra ';
+    aoex vift search estates --text web --output json > "${WORK}/found.json";
+    python3 -c 'import json,sys; v=json.load(open(sys.argv[1])); e=sorted({r["estate"] for r in v["workloads"]}); assert e == ["fra", "here"] and v["unreached"][0]["estate"] == "gone", v' "${WORK}/found.json";
+    aoex vift report estates --estate here --output json > "${WORK}/report.json";
+    python3 -c 'import json,sys; r=json.load(open(sys.argv[1]))["estates"][0]; assert (r["estate"], r["hosts"], r["held"]) == ("here", 3, 1), r' "${WORK}/report.json";
+    aoex vift drop estate --name gone > /dev/null;
+    rc=0; aoex vift drop estate --name gone 2> /dev/null || rc=$?; test "$rc" -ne 0
