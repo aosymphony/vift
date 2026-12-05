@@ -7,5 +7,6 @@
 # TIER ∈ single | journey | subcommand, + `-fake` when the scenario runs
 # against a stand-in rather than the real component.
 built-commands    single   wf/built-commands.yaml
+create-handover   journey  wf/create-handover.yaml
 suite-skeleton    journey  wf/suite-skeleton.yaml
 unbuilt-commands  single   wf/unbuilt-commands.yaml

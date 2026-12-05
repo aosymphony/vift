@@ -1,0 +1,34 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-create-container 1  "aoex-vift-create-container " 
+.SH NAME
+aoex\-vift\-create\-container \- Create a container on an engine — handed to `aoex vcft create container` with the same parameters
+.SH SYNOPSIS
+\fBaoex\-vift\-create\-container\fR <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Create a container on an engine — handed to `aoex vcft create container` with the same parameters.
+.PP
+The one entry for a new container: the kind is the word container, the engine its \-\-target; the command is handed to `aoex vcft create container` with every flag as given — the same parameters, checks, refusals and dry run (`aoex vcft create container \-\-help` names them all: image, command, CPUs, memory, mounts, ports, variables, user, DNS, devices and GPUs, capabilities, logging, stop signal). A VM platform\*(Aqs \-\-target is refused: `create vm`.
+.SH OPTIONS
+.TP
+\fB\-\-target\fR \fI<TARGET>\fR
+where it is made and its name: <platform\-uri>/<name> (libvirt+ssh://kvm1/system/web\-01, podman:///user/web) — `aoex vift list platforms` names the platforms and engines
+.TP
+\fB\-\-dry\-run\fR \fI<DRY_RUN>\fR
+true: say what would be made, make nothing; empty = false
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

@@ -1,0 +1,43 @@
+# AO workflow — scenario: create-handover
+#
+# ONE ENTRY FOR A NEW VM OR CONTAINER: `aoex vift create vm|container` asks
+# for the platform (--target, a must) and hands the call to vvft or vcft as
+# it was given — what the member says and its exit are the answer; a
+# container engine for a VM, or a VM platform for a container, is refused by
+# name before anything is asked; nothing is made.
+# tests: create vm, create container
+name: create-handover
+description: |-
+  Scenario: vift create vm and create container hand over to vvft and vcft
+  with the same parameters; the wrong kind of platform is refused.
+runner: shell
+variables:
+  WORK: ''        # the answers. Required.
+sandbox:
+  env:
+    AO_HOME: $CASE_TMP/ao-home
+    AO_DATA: $CASE_TMP/ao-data
+  dirs: ['$WORK', '$CASE_TMP/ao-home', '$CASE_TMP/ao-data']
+tier: journey
+tasks:
+- name: the-platform-is-asked
+  command: >-
+    rc=0; aoex vift create vm > "${WORK}"/none.out 2> "${WORK}"/none.err || rc=$?;
+    test "$rc" -eq 2 || { echo "exit $rc, want 2"; exit 1; };
+    grep -q 'vift list platforms' "${WORK}"/none.err || { cat "${WORK}"/none.err; exit 1; }
+- name: the-wrong-kind-is-refused
+  command: >-
+    rc=0; aoex vift create vm --target podman:///user/web > "${WORK}"/k1.out 2> "${WORK}"/k1.err || rc=$?;
+    test "$rc" -eq 2 || { echo "exit $rc, want 2"; exit 1; };
+    grep -q 'is a container engine: `aoex vift create container`' "${WORK}"/k1.err || { cat "${WORK}"/k1.err; exit 1; };
+    rc=0; aoex vift create container --target libvirt:///session/web --image docker.io/library/nginx:1 > "${WORK}"/k2.out 2> "${WORK}"/k2.err || rc=$?;
+    test "$rc" -eq 2 || { echo "exit $rc, want 2"; exit 1; };
+    grep -q 'is a VM platform: `aoex vift create vm`' "${WORK}"/k2.err || { cat "${WORK}"/k2.err; exit 1; }
+- name: the-call-is-the-members
+  command: >-
+    rc=0; aoex vift create vm --target libvirt:///session/web --cpus 2 --dry-run true > "${WORK}"/vm.out 2> "${WORK}"/vm.err || rc=$?;
+    test "$rc" -ne 0 || { echo "a VM without its image was not refused"; exit 1; };
+    grep -q -- '--image' "${WORK}"/vm.err || { echo "not vvft's refusal"; cat "${WORK}"/vm.err; exit 1; };
+    rc=0; aoex vift create container --target podman:///user/web --dry-run true > "${WORK}"/ct.out 2> "${WORK}"/ct.err || rc=$?;
+    test "$rc" -ne 0 || { echo "a container without its image was not refused"; exit 1; };
+    grep -q -- '--image' "${WORK}"/ct.err || { echo "not vcft's refusal"; cat "${WORK}"/ct.err; exit 1; }

@@ -25,6 +25,8 @@ topic: commands
 | `list` | `platforms` | execute | List every platform and engine on every host, of both members | P1 |
 | `show` | `platform` | execute | One platform or engine: its provider, its connection, its state | P1 |
 | `inventory` |  | execute | Every VM and container on the registered platforms, live | P1 |
+| `create` | `vm` | execute | Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters | P0 |
+| `create` | `container` | execute | Create a container on an engine — handed to `aoex vcft create container` with the same parameters | P0 |
 | `capacity` |  | execute | CPU, memory and storage per node: what it has, what its VMs are given, what is free (the inventory's `aoex invt list capacity`) | P0 |
 | `events` |  | execute | The merged live event stream of both members | P1 |
 | `search` |  | execute | Find VMs and containers by name, label, image, port or node, in one list (the inventory's `aoex invt list workloads`) | P0 |
@@ -44,9 +46,13 @@ aoex vift members
 aoex vift inventory --host host:kvm1 --kind vm
 aoex vift capacity
 aoex vift search --text 'nginx ao02'
+aoex vift create vm --target libvirt:///system/web-01 --image vmimage://libvirt:///system/default/rhel-10.qcow2 --cpus 2 --memory 4GiB --cpu-priority high
+aoex vift create container --target podman:///user/web --image docker.io/library/nginx:1.27 --read-only on --cap-drop all
 ```
 
 - `aoex vift members`, `capacity` and `search` answer today.
+- `aoex vift create vm` and `create container` ask for the platform (`--target <platform-uri>/<name>`) and hand the call to vvft or vcft as it was given: the same parameters, checks, refusals and dry run; a container engine for a VM, or a VM platform for a container, is refused by name.
+- The suite's window has the same entry: ✚ New VM and ✚ New container open the member's own form.
 - `aoex vift inventory --host host:kvm1` answers "not built yet" with its phase and exits 2.
 
 ## The suite's compound cards (target)

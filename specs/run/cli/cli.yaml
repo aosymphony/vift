@@ -147,6 +147,94 @@ commands:
         possible_values:
         - text
         - json
+  create:
+    about: |-
+      Create a VM or a container — `create vm`, `create container`:
+      handed to vvft or vcft
+    compiled: true
+    commands:
+      container:
+        about: |-
+          Create a container on an engine — handed to `aoex vcft create
+          container` with the same parameters
+        about_long: |-
+          Create a container on an engine — handed to `aoex vcft create
+          container` with the same parameters.
+
+          The one entry for a new container: the kind is the word
+          container, the engine its --target; the command is handed to
+          `aoex vcft create container` with every flag as given — the
+          same parameters, checks, refusals and dry run (`aoex vcft create
+          container --help` names them all: image, command, CPUs, memory,
+          mounts, ports, variables, user, DNS, devices and GPUs,
+          capabilities, logging, stop signal). A VM platform's --target is
+          refused: `create vm`.
+        parameters:
+          target:
+            help: |-
+              where it is made and its name: <platform-uri>/<name>
+              (libvirt+ssh://kvm1/system/web-01, podman:///user/web)
+              — `aoex vift list platforms` names the platforms and
+              engines
+            type: string
+            value: TARGET
+            required: true
+          dry-run:
+            help: |-
+              true: say what would be made, make nothing; empty =
+              false
+            type: string
+            value: DRY_RUN
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      vm:
+        about: |-
+          Create a VM on a platform — handed to `aoex vvft create vm`
+          with the same parameters
+        about_long: |-
+          Create a VM on a platform — handed to `aoex vvft create vm`
+          with the same parameters.
+
+          The one entry for a new VM: the kind is the word vm, the
+          platform its --target; the command is handed to `aoex vvft
+          create vm` with every flag as given — the same parameters,
+          checks, refusals and dry run (`aoex vvft create vm --help` names
+          them all: CPUs, memory, sockets, disks and their settings,
+          network cards and theirs, firmware, boot, the guest's first
+          boot, CPU and memory shares, devices, start order). A container
+          engine's --target is refused: `create container`.
+        parameters:
+          target:
+            help: |-
+              where it is made and its name: <platform-uri>/<name>
+              (libvirt+ssh://kvm1/system/web-01, podman:///user/web)
+              — `aoex vift list platforms` names the platforms and
+              engines
+            type: string
+            value: TARGET
+            required: true
+          dry-run:
+            help: |-
+              true: say what would be made, make nothing; empty =
+              false
+            type: string
+            value: DRY_RUN
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   docs:
     about: The documents of vift, or one of them
     parameters:
@@ -417,6 +505,8 @@ commands:
             - add host
             - list hosts
             - list platforms
+            - create vm
+            - create container
             - show host
             - show platform
             - update host
@@ -490,6 +580,18 @@ commands:
             - output
           config:
             about: The settings of vift and the value each has here
+            parameters:
+            - output
+          create container:
+            about: |-
+              Create a container on an engine — handed to `aoex vcft create
+              container` with the same parameters
+            parameters:
+            - output
+          create vm:
+            about: |-
+              Create a VM on a platform — handed to `aoex vvft create vm`
+              with the same parameters
             parameters:
             - output
           docs:
