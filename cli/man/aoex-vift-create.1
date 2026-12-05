@@ -1,0 +1,23 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-create 1  "aoex-vift-create " 
+.SH NAME
+aoex\-vift\-create \- Create a VM or a container — `create vm`, `create container`: handed to vvft or vcft
+.SH SYNOPSIS
+\fBaoex\-vift\-create\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Create a VM or a container — `create vm`, `create container`: handed to vvft or vcft
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+aoex\-vift\-create\-vm(1)
+Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters
+.TP
+aoex\-vift\-create\-container(1)
+Create a container on an engine — handed to `aoex vcft create container` with the same parameters
+.TP
+aoex\-vift\-create\-help(1)
+Print this message or the help of the given subcommand(s)

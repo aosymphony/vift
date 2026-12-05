@@ -94,6 +94,10 @@ fn main() -> ExitCode {
             }
         };
     }
+    // A NEW VM OR CONTAINER: handed to its member with every flag as given
+    if let Some(code) = create(&argv) {
+        return code;
+    }
     // A COMMAND NOT BUILT YET says so before anything else (no workload
     // hand-over for a call that does nothing); its --help still shows it
     if !argv.iter().any(|a| a == "-h" || a == "--help") {
@@ -107,6 +111,57 @@ fn main() -> ExitCode {
     } else {
         ExitCode::from(1)
     }
+}
+
+/// The schemes of the container engines, and of the VM platforms.
+const ENGINES: &[&str] = &["podman", "docker", "kubernetes", "k8s", "incus", "lxc", "containerd"];
+const PLATFORMS: &[&str] = &["libvirt", "qemu", "hyperv", "firecracker", "cloud-hypervisor", "vsphere", "proxmox", "nutanix", "ovirt", "opennebula", "xen", "kubevirt", "harvester"];
+
+/// The member a new object of this kind is made by: (its code, its words),
+/// or why the target is not one for it.
+pub fn handover(kind: &str, target: &str) -> Result<(&'static str, &'static str), String> {
+    let scheme = target.split("://").next().unwrap_or("").split('+').next().unwrap_or("");
+    match kind {
+        "vm" if ENGINES.contains(&scheme) => Err(format!("{target} is a container engine: `aoex vift create container`")),
+        "container" if PLATFORMS.contains(&scheme) => Err(format!("{target} is a VM platform: `aoex vift create vm`")),
+        "vm" => Ok(("vvft", "vm")),
+        "container" => Ok(("vcft", "container")),
+        _ => Err(format!("{kind}: vm or container")),
+    }
+}
+
+/// `create vm|container …`: the kind and the platform asked, then the call
+/// handed to vvft or vcft as it was given — its output and exit are theirs.
+fn create(argv: &[String]) -> Option<ExitCode> {
+    if argv.first().map(String::as_str) != Some("create") || argv.iter().any(|a| a == "-h" || a == "--help") {
+        return None;
+    }
+    let kind = argv.get(1)?.as_str();
+    if !["vm", "container"].contains(&kind) {
+        return None;
+    }
+    let target = argv.iter().position(|a| a == "--target").and_then(|i| argv.get(i + 1).cloned()).or_else(|| argv.iter().find_map(|a| a.strip_prefix("--target=").map(str::to_string))).unwrap_or_default();
+    if target.trim().is_empty() {
+        eprintln!("aoex vift create {kind}: --target: where it is made and its name, <platform-uri>/<name> — `aoex vift list platforms` names the platforms and engines");
+        return Some(ExitCode::from(2));
+    }
+    let (member, object) = match handover(kind, target.trim()) {
+        Ok(m) => m,
+        Err(why) => {
+            eprintln!("aoex vift create {kind}: --target {target}: {why}");
+            return Some(ExitCode::from(2));
+        }
+    };
+    let mut a = vec![member.to_string(), "create".into(), object.into()];
+    a.extend(argv[2..].iter().cloned());
+    let status = std::process::Command::new(fndn_prim::call::program_of("ao")).args(&a).status();
+    Some(match status {
+        Ok(s) => ExitCode::from(s.code().unwrap_or(1).clamp(0, 255) as u8),
+        Err(e) => {
+            eprintln!("aoex vift create {kind}: `aoex {member}` could not be started: {e}");
+            ExitCode::from(1)
+        }
+    })
 }
 
 fn output(m: &ArgMatches) -> String {
@@ -131,6 +186,10 @@ fn run(m: &ArgMatches) -> bool {
         "capacity" => {
             let host = sm.get_one::<String>("host").map(|h| h.trim().trim_start_matches("host:").to_string()).unwrap_or_default();
             inventory("capacity", "--node", &host, &output(sm))
+        }
+        "create vm" | "create container" => {
+            eprintln!("aoex vift {path}: --target: where it is made and its name");
+            false
         }
         "search" => inventory("workloads", "--text", sm.get_one::<String>("text").map_or("", |t| t), &output(sm)),
         "info" => {
@@ -277,6 +336,15 @@ fn gen_specs_cli(out: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // tests: create vm, create container
+    #[test]
+    fn a_new_object_goes_to_the_member_of_its_kind() {
+        assert_eq!(handover("vm", "libvirt+ssh://kvm1/system/web"), Ok(("vvft", "vm")));
+        assert_eq!(handover("container", "podman:///user/web"), Ok(("vcft", "container")));
+        assert!(handover("vm", "podman:///user/web").unwrap_err().contains("create container"));
+        assert!(handover("container", "hyperv://hv1/web").unwrap_err().contains("create vm"));
+    }
 
     #[test]
     fn the_tree_with_the_generators_is_consistent() {

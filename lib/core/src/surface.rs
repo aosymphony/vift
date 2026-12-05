@@ -18,6 +18,18 @@ const FOLLOW: Flag = Flag { long: "follow", value: "FOLLOW", takes: Takes::Switc
 const TEXT: Flag = Flag { long: "text", value: "TEXT", takes: Takes::Must, help: "words of a name, a label (name=value), an image, a port, a node or a state; each must be found" };
 const DOC: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "one document by its name (architecture, commands …); empty = the list" };
 
+const NEW_AT: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "where it is made and its name: <platform-uri>/<name> (libvirt+ssh://kvm1/system/web-01, podman:///user/web) — `aoex vift list platforms` names the platforms and engines" };
+const DRY_RUN: Flag = Flag { long: "dry-run", value: "DRY_RUN", takes: Takes::One, help: "true: say what would be made, make nothing; empty = false" };
+
+/// What `create vm` and `create container` are (their long help).
+const CREATE_VM_LONG: &str = "The one entry for a new VM: the kind is the word vm, the platform its --target; the command is handed to `aoex vvft create vm` with every flag as given — the same parameters, checks, refusals and dry run (`aoex vvft create vm --help` names them all: CPUs, memory, sockets, disks and their settings, network cards and theirs, firmware, boot, the guest's first boot, CPU and memory shares, devices, start order). A container engine's --target is refused: `create container`.";
+const CREATE_CT_LONG: &str = "The one entry for a new container: the kind is the word container, the engine its --target; the command is handed to `aoex vcft create container` with every flag as given — the same parameters, checks, refusals and dry run (`aoex vcft create container --help` names them all: image, command, CPUs, memory, mounts, ports, variables, user, DNS, devices and GPUs, capabilities, logging, stop signal). A VM platform's --target is refused: `create vm`.";
+
+const CREATE_SUBS: &[Cmd] = &[
+    Cmd { name: "vm", about: "Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters", long: CREATE_VM_LONG, phase: 0, flags: &[NEW_AT, DRY_RUN, OUTPUT], subs: &[] },
+    Cmd { name: "container", about: "Create a container on an engine — handed to `aoex vcft create container` with the same parameters", long: CREATE_CT_LONG, phase: 0, flags: &[NEW_AT, DRY_RUN, OUTPUT], subs: &[] },
+];
+
 const HOST_WRITE: &[Flag] = &[NAME, ADDRESS, CONNECTION, LABEL, OUTPUT];
 
 /// What a host is (the long help of the host commands).
@@ -49,6 +61,7 @@ const MEMBERS: &[Member] = &[
 const COMMANDS: &[Cmd] = &[
     Cmd { name: "add", about: "Register a host under management — `add host`", long: "", phase: 0, flags: &[], subs: ADD_SUBS },
     Cmd { name: "list", about: "List the hosts under management, or the platforms and engines on them — `list hosts`, `list platforms`", long: "", phase: 0, flags: &[], subs: LIST_SUBS },
+    Cmd { name: "create", about: "Create a VM or a container — `create vm`, `create container`: handed to vvft or vcft", long: "", phase: 0, flags: &[], subs: CREATE_SUBS },
     Cmd { name: "show", about: "Show one host, or one platform or engine — `show host`, `show platform`", long: "", phase: 0, flags: &[], subs: SHOW_SUBS },
     Cmd { name: "update", about: "Change a host — `update host`", long: "", phase: 0, flags: &[], subs: UPDATE_SUBS },
     Cmd { name: "remove", about: "Take a host out of management — `remove host`", long: "", phase: 0, flags: &[], subs: REMOVE_SUBS },
