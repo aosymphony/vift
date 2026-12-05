@@ -17,19 +17,19 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 2 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 2 |
 | unit tests | `#[test]` in the crates' `src/` | 26 |
-| integration tests | `#[test]` in the crates' `tests/` | 9 |
+| integration tests | `#[test]` in the crates' `tests/` | 10 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 0 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vift` | 6 | 9 | 0 |
+| `aoex-vift` | 6 | 10 | 0 |
 | `vift-lib-core` | 20 | 0 | 0 |
 
 ## 2. The commands and their tests
 
-21 commands; 17 have every test kind their class requires.
+21 commands; 19 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -56,8 +56,10 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `config` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
 | `create container` | cli | `create-handover` | asserted | vift create vm and create container hand over to vvft and vcft with the same parameters |
 | `create container` | unit | `aoex-vift` `a_new_object_goes_to_the_member_of_its_kind` | test | a new object goes to the member of its kind |
+| `create container` | integration | `aoex-vift` `a_new_vm_and_a_new_container_are_handed_to_their_member_as_given` | test | a new vm and a new container are handed to their member as given |
 | `create vm` | cli | `create-handover` | asserted | vift create vm and create container hand over to vvft and vcft with the same parameters |
 | `create vm` | unit | `aoex-vift` `a_new_object_goes_to_the_member_of_its_kind` | test | a new object goes to the member of its kind |
+| `create vm` | integration | `aoex-vift` `a_new_vm_and_a_new_container_are_handed_to_their_member_as_given` | test | a new vm and a new container are handed to their member as given |
 | `docs` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
 | `docs` | unit | `vift-lib-core` `docs_lists_the_documents_and_refuses_one_that_is_not_there` | test | docs lists the documents and refuses one that is not there |
 | `docs` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
@@ -78,6 +80,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `members` | cli | `suite-skeleton` | asserted | the vift suite and its members in phase P0 — the built verbs answer, a command not built yet is refused with its message and exit 2. |
 | `members` | unit | `aoex-vift` `members_are_vvft_and_vcft_and_a_member_nowhere_is_not_installed` | test | members are vvft and vcft and a member nowhere is not installed |
 | `members` | integration | `aoex-vift` `members_lists_vvft_and_vcft` | test | members lists vvft and vcft |
+| `members` | integration | `aoex-vift` `a_new_vm_and_a_new_container_are_handed_to_their_member_as_given` | test | a new vm and a new container are handed to their member as given |
 | `remove host` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `remove host` | unit | `vift-lib-core` `remove_host_takes_the_name_and_force` | test | remove host takes the name and force |
 | `search` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
@@ -106,12 +109,7 @@ The plan `specs/test/plan.yaml` (the estate's `$AO_HOME/config/vift/test/plan.ya
 
 ## 4. Not tested yet
 
-A required kind without a test, and the rule that requires it.
-
-| command | missing | required because |
-|---|---|---|
-| `create container` | integration | the endpoint parameter --target |
-| `create vm` | integration | the endpoint parameter --target |
+Every command has every required kind.
 
 ## 5. Called, the result not checked
 
