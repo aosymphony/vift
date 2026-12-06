@@ -73,8 +73,34 @@ kind: architecture
 - On the docs site a picture is live, and a card's steps are stepped through with Previous and Next under the picture; the Word and PDF twins print the same view.
 - The same views joined with the estate disc discovered — the assets the family works on, by provider class — are the GUI's Diagrams window (`aoex diag refresh`).
 
+<!-- diag:view fam_vift -->
 ![vift: context — the families it requires and runs, its engines and its supporting products](../diagrams/likec4/fam_vift.svg)
 
 ![aoex vift members: the steps of the card (flow)](../diagrams/likec4/flow_vift_members.svg)
 
 ![aoex vift check: the steps of the card (flow)](../diagrams/likec4/flow_vift_check.svg)
+
+- The suite: its members and what they need outside it (C4).
+
+<!-- diag:view suite_vift -->
+![Suite vift — its members and what they need](../diagrams/likec4/suite_vift.svg)
+
+- As a UML component: what it uses, what uses it, the daemons it ships.
+
+<!-- diag:view uml_component_vift -->
+![UML: vift — components](../diagrams/types/uml_component_vift.svg)
+
+- A card as BPMN (a directed acyclic graph, DAG: no path comes back).
+
+<!-- diag:view bpmn_vift_check -->
+![BPMN: aoex vift check](../diagrams/types/bpmn_vift_check.svg)
+
+- The member vcft: its context (C4).
+
+<!-- diag:view fam_vcft -->
+![vcft — FT Container virtualisation: context](../diagrams/likec4/fam_vcft.svg)
+
+- The member vvft: its context (C4).
+
+<!-- diag:view fam_vvft -->
+![vvft — FT VM virtualisation: context](../diagrams/likec4/fam_vvft.svg)
