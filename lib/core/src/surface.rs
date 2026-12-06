@@ -271,7 +271,7 @@ mod tests {
     #[test]
     fn the_built_commands() {
         let built: Vec<String> = leaves(&FAMILY).into_iter().filter(|(_, c)| c.phase == 0).map(|(p, _)| p).collect();
-        assert_eq!(built, ["list estates", "capacity", "search", "search estates", "drain host", "undrain host", "retire host", "advise placement", "report estates", "define estate", "drop estate", "members", "info", "docs", "config", "check"]);
+        assert_eq!(built, ["list estates", "create vm", "create container", "capacity", "search", "search estates", "drain host", "undrain host", "retire host", "advise placement", "report estates", "define estate", "drop estate", "members", "info", "docs", "config", "check"]);
         for b in &built {
             assert!(unbuilt(&FAMILY, &[b.as_str()]).is_none(), "{b}");
         }
