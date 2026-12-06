@@ -16,6 +16,7 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 | vcft | invt | its platforms and engines (rows of kind container) and the nodes | vcft cli/Cargo.toml (invt-lib) |
 | vcft | vvft | the Proxmox VE transport and login, for the LXC containers of a Proxmox cluster | vcft cli/src/platform.rs, session.rs (vvft-remote) |
 | vift | invt | the combined view across VMs and containers: `aoex vift inventory`, `search`, `capacity` read `aoex invt list …` | vift cli/src/main.rs `inventory()` |
+| vcft | vvft | failover: the one failover state of the estate (VMs and containers), its store and its rules; vvft's host watch fences a failed host once and places its VMs and containers together, vcft's container watch starts what it is given | vcft cli/src/failover.rs, cli/Cargo.toml (vvft-failover = vvft lib/failover) |
 | vvft | prot | backup, restore and verify of a VM: the compound cards run `aoex prot backup`, `restore`, `recovery` | vvft specs/run/wf/base (backup.vm, restore.vm, restore.file, verify.backup, list.backups) |
 
 - The suite's own command comes first: `aoex vift list hosts` is vift's, `aoex vift vvft list hosts` vvft's.
