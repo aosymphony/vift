@@ -28,7 +28,7 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 | member | role | why it belongs | commands |
 |---|---|---|---|
 | vvft | product | a product of the suite (vm) | 109 |
-| vcft | product | a product of the suite (container) | 122 |
+| vcft | product | a product of the suite (container) | 128 |
 | vift | own | the suite's own commands | 28 |
 | invt | substrate | the estate inventory vift's search and capacity answer from, and vvft and vcft write their VMs and containers into | 12 |
 
@@ -50,7 +50,7 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 | Storage and networks | vvft | attach nic · attach volume · create network · create volume · delete network · delete volume · detach nic · detach volume · list networks · list volumes · migrate volume · resize volume · show network · show volume · update network |
 | Storage and networks | vcft | backup volume · create network · create volume · delete network · delete volume · export volume · import volume · list networks · list volumes · restore volume · show network · show volume |
 | Snapshots, backup and failover | vvft | add failover · add fence · add gate · create snapshot · delete snapshot · list failovers · list snapshots · remove failover · remove fence · remove gate · revert snapshot · show snapshot · status failover · verify fence · verify start · backup vm · list backups · restore file · restore vm · verify backup |
-| Snapshots, backup and failover | vcft | create snapshot · delete snapshot · list backups · list snapshots · revert snapshot · show snapshot · verify backup |
+| Snapshots, backup and failover | vcft | add failover · create snapshot · delete snapshot · list backups · list failovers · list snapshots · remove failover · revert snapshot · show snapshot · status failover · verify backup · verify start · watch failovers |
 | Platforms and engines | vvft | add platform · detect software · import platforms · list platforms · list sign-ins · list software · probe platform · remove platform · remove sign-in · show platform · show sign-in · update platform · update sign-in · verify platform |
 | Platforms and engines | vcft | add engine · add platform · detect software · import platforms · list engines · list platforms · list runtimes · list software · probe engine · register runtime · remove engine · remove platform · show engine · show runtime · stats engine · unregister runtime · verify engine · verify platform |
 | Platforms and engines | vift | list platforms · show platform |
