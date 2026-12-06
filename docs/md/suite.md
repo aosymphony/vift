@@ -18,6 +18,7 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 | vift | invt | the combined view across VMs and containers: `aoex vift inventory`, `search`, `capacity` read `aoex invt list …` | vift cli/src/main.rs `inventory()` |
 | vcft | vvft | failover: the one failover state of the estate (VMs and containers), its store and its rules; vvft's host watch fences a failed host once and places its VMs and containers together, vcft's container watch starts what it is given | vcft cli/src/failover.rs, cli/Cargo.toml (vvft-failover = vvft lib/failover) |
 | vvft | prot | backup, restore and verify of a VM: the compound cards run `aoex prot backup`, `restore`, `recovery` | vvft specs/run/wf/base (backup.vm, restore.vm, restore.file, verify.backup, list.backups) |
+| prot | vvft, vcft | site failover: a site plan's VMs and containers brought up at the second site from their backups there, in order, each proven; a VM's interfaces put on that site's networks (`restore vm --network-map`); inside each site the VM and container failover of vvft and vcft goes on (the plan's steps add and remove the failover marks) | prot cli/src/site.rs, docs/md/site-failover.md; prot lib/vm/src/restore.rs (map_networks) |
 
 - The suite's own command comes first: `aoex vift list hosts` is vift's, `aoex vift vvft list hosts` vvft's.
 - Installing vift installs vvft and vcft (`aoex install vift`).
