@@ -26,9 +26,9 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 
 | member | role | why it belongs | commands |
 |---|---|---|---|
-| vvft | product | a product of the suite (vm) | 107 |
+| vvft | product | a product of the suite (vm) | 109 |
 | vcft | product | a product of the suite (container) | 122 |
-| vift | own | the suite's own commands | 18 |
+| vift | own | the suite's own commands | 28 |
 | invt | substrate | the estate inventory vift's search and capacity answer from, and vvft and vcft write their VMs and containers into | 12 |
 
 ## Commands by task
@@ -37,11 +37,13 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 
 | task | member | commands |
 |---|---|---|
-| Hosts and capacity | vvft | add node · evacuate host · list hosts · list nodes · recover host · release host · remove node · show host · update host · watch hosts |
-| Hosts and capacity | vift | add host · capacity · check host · list hosts · remove host · show host · update host |
+| Hosts and capacity | vvft | add node · evacuate host · list devices · list hosts · list nodes · recover host · release host · remove node · show host · update host · watch hosts |
+| Hosts and capacity | vift | add host · advise placement · capacity · check host · drain host · list hosts · remove host · retire host · show host · undrain host · update host |
 | Hosts and capacity | invt | collect node · list capacity |
-| Virtual machines | vvft | add app · clone vm · close app · close console · create vm · delete vm · detect apps · eject iso · export vm · import vm · insert iso · list apps · list events · list vms · migrate vm · open app · open console · pause vm · remove app · reset vm · restart vm · resume vm · show vm · start vm · stats · status vm · stop vm · update vm |
+| Virtual machines | vvft | add app · clone vm · close app · close console · create vm · delete vm · detect apps · eject iso · export vm · import vm · insert iso · list apps · list events · list vms · migrate vm · open app · open console · pause vm · remove app · reset vm · restart vm · resume vm · show vm · start vm · start vms · stats · status vm · stop vm · update vm |
+| Virtual machines | vift | create vm |
 | Containers | vcft | apply stack · attach container · backup container · backup pod · commit container · create container · create pod · delete container · delete pod · delete stack · down stack · exec container · kill container · list containers · list events · list files · list pods · list stacks · list workloads · logs container · pause container · restart container · restart pod · restart workload · restore container · restore pod · rollback container · rollback pod · rollback stack · rollback workload · run container · scale workload · show container · show file · show pod · show stack · start container · start pod · stats container · status container · stop container · stop pod · top container · unpause container · update container · update pod · update stack · update workload |
+| Containers | vift | create container |
 | Images and templates | vvft | convert image · create image · create template · delete image · delete template · export image · import image · list catalog · list images · list templates · resize image · show image · show template · update template |
 | Images and templates | vcft | add image-rule · add registry · build image · convert image · copy image · create image · delete image · list base-images · list image-rules · list images · list registries · list repositories · list scans · list tags · load image · prune images · pull image · push image · remove image-rule · remove registry · save image · scan image · scan images · show image · show registry · show sbom · show scan · sign image · tag image · update registry · verify image |
 | Storage and networks | vvft | attach nic · attach volume · create network · create volume · delete network · delete volume · detach nic · detach volume · list networks · list volumes · migrate volume · resize volume · show network · show volume · update network |
@@ -54,7 +56,7 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 | Platforms and engines | invt | list platforms |
 | Find and report | vvft | docs · info |
 | Find and report | vcft | docs · info |
-| Find and report | vift | docs · events · info · inventory · members · search |
+| Find and report | vift | define estate · docs · drop estate · events · info · inventory · list estates · members · report estates · search estates |
 | Find and report | invt | check classes · import findings · import registry · list containers · list security · list vms · list workloads |
 | Configure | vvft | check · config · get policy · set policy |
 | Configure | vcft | check · config · get policy · set policy |
