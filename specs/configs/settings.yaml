@@ -66,7 +66,7 @@ settings:
       - { value: "no", gives: "every step of vift takes a slot and leaves a job record" }
     applies: [next-command, "restart:ao-wfen.service"]
   - key: vift.hosts.check-port
-    group: hosts
+    group: connections
     scope: estate
     store: env-file
     file: config/vift/hosts.env
@@ -86,7 +86,7 @@ settings:
       - { value: 5986, gives: "WinRM over HTTPS, for an estate of Windows hosts" }
     applies: [next-command]
   - key: vift.hosts.check-timeout
-    group: hosts
+    group: connections
     scope: estate
     store: env-file
     file: config/vift/hosts.env
