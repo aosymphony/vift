@@ -8,10 +8,10 @@ const NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help:
 const ADDRESS: Flag = Flag { long: "address", value: "ADDRESS", takes: Takes::One, help: "where the host is reached (a name, an ssh destination, an address)" };
 const CONNECTION: Flag = Flag { long: "connection", value: "CONNECTION", takes: Takes::Many, help: "a connection of the host (a provider connection by name; secrets by reference only); repeatable" };
 const LABEL: Flag = Flag { long: "label", value: "LABEL", takes: Takes::Many, help: "a label k=v (env=prod, site=fra1); repeatable" };
-const FORCE: Flag = Flag { long: "force", value: "FORCE", takes: Takes::Switch, help: "also when the host still runs managed workloads (needs an approval)" };
+const FORCE: Flag = Flag { long: "force", value: "FORCE", takes: Takes::Switch, help: "also when the inventory still lists workloads on the host, or does not answer: the workloads stay where they run" };
 const HOST: Flag = Flag { long: "host", value: "HOST", takes: Takes::One, help: "only this host (host:<name>); empty = every host" };
 const TARGET: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the platform or engine acted on — its endpoint URI (libvirt+ssh://kvm1/system, podman://kvm1)" };
-const KIND: Flag = Flag { long: "kind", value: "KIND", takes: Takes::One, help: "only workloads of this kind: vm · oci · system · sandbox · hpc · wasm; empty = every kind" };
+const KIND: Flag = Flag { long: "kind", value: "KIND", takes: Takes::One, help: "only workloads of this kind: vm · container · a container engine's type (oci · system · sandbox · hpc · wasm); empty = every kind" };
 const STATE: Flag = Flag { long: "state", value: "STATE", takes: Takes::One, help: "only workloads in this state (running, stopped, paused …); empty = every state" };
 const OWNER: Flag = Flag { long: "owner", value: "OWNER", takes: Takes::One, help: "only the customer's workloads (customer) or AO's own (ao); empty = both" };
 const FOLLOW: Flag = Flag { long: "follow", value: "FOLLOW", takes: Takes::Switch, help: "keep the stream open and print each event as it comes" };
@@ -48,22 +48,22 @@ const HOST_WRITE: &[Flag] = &[NAME, ADDRESS, CONNECTION, LABEL, OUTPUT];
 /// What a host is (the long help of the host commands).
 const HOST_LONG: &str = "A host is a machine under management — bare metal or itself a VM — with its connections and labels. One host commonly runs a hypervisor and an OCI engine at once; both members name it host:<name>. The host is an asset in uasm; vift holds its management binding.";
 
-const ADD_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Register a host under management: its address, its connections, its labels", long: HOST_LONG, phase: 1, flags: HOST_WRITE, subs: &[] }];
+const ADD_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Register a host under management: its address, its connections, its labels", long: HOST_LONG, phase: 0, flags: HOST_WRITE, subs: &[] }];
 
 const LIST_SUBS: &[Cmd] = &[
-    Cmd { name: "hosts", about: "List the hosts under management", long: HOST_LONG, phase: 1, flags: &[LABEL, OUTPUT], subs: &[] },
-    Cmd { name: "platforms", about: "List every platform and engine on every host, of both members", long: "", phase: 1, flags: &[HOST, OUTPUT], subs: &[] },
+    Cmd { name: "hosts", about: "List the hosts under management", long: HOST_LONG, phase: 0, flags: &[LABEL, OUTPUT], subs: &[] },
+    Cmd { name: "platforms", about: "List every platform and engine on every host, of both members", long: "", phase: 0, flags: &[HOST, OUTPUT], subs: &[] },
     Cmd { name: "estates", about: "List the estates search and report reach, and the hosts drained or retired here", long: ENTERPRISE_LONG, phase: 0, flags: &[OUTPUT], subs: &[] },
 ];
 
 const SHOW_SUBS: &[Cmd] = &[
-    Cmd { name: "host", about: "One host: its connections, the platforms and engines on it, its labels", long: HOST_LONG, phase: 1, flags: &[NAME, OUTPUT], subs: &[] },
-    Cmd { name: "platform", about: "One platform or engine: its provider, its connection, its state", long: "", phase: 1, flags: &[TARGET, OUTPUT], subs: &[] },
+    Cmd { name: "host", about: "One host: its connections, the platforms and engines on it, its labels", long: HOST_LONG, phase: 0, flags: &[NAME, OUTPUT], subs: &[] },
+    Cmd { name: "platform", about: "One platform or engine: its provider, its connection, its state", long: "", phase: 0, flags: &[TARGET, OUTPUT], subs: &[] },
 ];
 
-const UPDATE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Change a host's address, connections or labels", long: "", phase: 1, flags: HOST_WRITE, subs: &[] }];
+const UPDATE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Change a host's address, connections or labels", long: "", phase: 0, flags: HOST_WRITE, subs: &[] }];
 
-const REMOVE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Take a host out of management (its workloads stay where they run)", long: "", phase: 1, flags: &[NAME, FORCE, OUTPUT], subs: &[] }];
+const REMOVE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Take a host out of management (its workloads stay where they run)", long: "", phase: 0, flags: &[NAME, FORCE, OUTPUT], subs: &[] }];
 
 const DRAIN_SUBS: &[Cmd] = &[Cmd {
     name: "host",
@@ -102,7 +102,7 @@ const DEFINE_SUBS: &[Cmd] = &[Cmd { name: "estate", about: "Name another estate 
 
 const DROP_SUBS: &[Cmd] = &[Cmd { name: "estate", about: "Drop an estate from search and report across estates", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_NAME, DRY, OUTPUT], subs: &[] }];
 
-const CHECK_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Check that a host answers on each of its connections", long: "", phase: 1, flags: &[NAME, OUTPUT], subs: &[] }];
+const CHECK_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Check that a host answers on each of its connections", long: "", phase: 0, flags: &[NAME, OUTPUT], subs: &[] }];
 
 const MEMBERS: &[Member] = &[
     Member { code: "vvft", title: "FT VM virtualisation", discipline: "vm" },
@@ -118,9 +118,9 @@ const COMMANDS: &[Cmd] = &[
     Cmd { name: "remove", about: "Take a host out of management — `remove host`", long: "", phase: 0, flags: &[], subs: REMOVE_SUBS },
     Cmd {
         name: "inventory",
-        about: "Every VM and container on the registered platforms, live",
-        long: "The VMs, OCI containers, system containers, sandboxed containers, HPC instances and Wasm modules of every registered platform in one listing: name, kind, host, platform, state, resources, owner and the asset id in uasm. `--kind` filters the listing.",
-        phase: 1,
+        about: "Every VM and container of the estate, in one list, filtered by host, label, kind, state and owner",
+        long: "The VMs and containers of every platform and engine the estate inventory holds (aoex invt list workloads) in one listing: kind, name, state, host, platform, class and owner. `--host` keeps the workloads of one host, `--label` those that carry the label, `--kind` vm, container or a container engine's type (oci · system · sandbox · hpc · wasm), `--state` one state, `--owner` the customer's workloads (customer) or AO's own (ao: the classes infra and service).",
+        phase: 0,
         flags: &[HOST, LABEL, KIND, STATE, OWNER, OUTPUT],
         subs: &[],
     },
@@ -182,6 +182,19 @@ mod tests {
         leaf(path).flags.iter().map(|f| (f.long, f.takes)).collect()
     }
 
+    /// A built command: on the surface with these flags, parsed by the tree
+    /// with the call a user types, and never found as not built.
+    fn built(path: &str, want: &[(&'static str, Takes)], call: &[&str]) {
+        assert_eq!(leaf(path).phase, 0, "{path}: its phase");
+        assert_eq!(flags(path), want, "{path}: its flags");
+        let words: Vec<&str> = path.split(' ').collect();
+        let argv: Vec<&str> = std::iter::once("aoex-vift").chain(words.iter().copied()).chain(call.iter().copied()).collect();
+        command(&FAMILY).try_get_matches_from(&argv).unwrap_or_else(|e| panic!("{path}: {e}"));
+        assert!(unbuilt(&FAMILY, &argv[1..]).is_none(), "{path}: found as not built");
+        let bad: Vec<&str> = std::iter::once("aoex-vift").chain(words.iter().copied()).chain(["--no-such-flag", "x"]).collect();
+        assert!(command(&FAMILY).try_get_matches_from(&bad).is_err(), "{path}: --no-such-flag accepted");
+    }
+
     /// A command of phase P1: on the surface with these flags, parsed by the
     /// tree with the call a user types, and found as not built — in both
     /// syntax orders — before any of its musts could answer.
@@ -206,27 +219,27 @@ mod tests {
 
     #[test]
     fn add_host_takes_the_name_address_connections_and_labels() {
-        planned("add host", HOST_WRITE, &["--name", "kvm1", "--address", "kvm1.example", "--connection", "a", "--connection", "b", "--label", "env=prod", "--label", "site=fra1"]);
+        built("add host", HOST_WRITE, &["--name", "kvm1", "--address", "kvm1.example", "--connection", "a", "--connection", "b", "--label", "env=prod", "--label", "site=fra1"]);
     }
 
     #[test]
     fn update_host_takes_what_add_host_takes() {
-        planned("update host", HOST_WRITE, &["--name", "kvm1", "--address", "kvm1b.example"]);
+        built("update host", HOST_WRITE, &["--name", "kvm1", "--address", "kvm1b.example"]);
     }
 
     #[test]
     fn remove_host_takes_the_name_and_force() {
-        planned("remove host", &[("name", Takes::Must), ("force", Takes::Switch), ("output", Takes::One)], &["--name", "kvm1", "--force"]);
+        built("remove host", &[("name", Takes::Must), ("force", Takes::Switch), ("output", Takes::One)], &["--name", "kvm1", "--force"]);
     }
 
     #[test]
     fn show_host_takes_the_name() {
-        planned("show host", &[("name", Takes::Must), ("output", Takes::One)], &["--name", "kvm1", "--output", "json"]);
+        built("show host", &[("name", Takes::Must), ("output", Takes::One)], &["--name", "kvm1", "--output", "json"]);
     }
 
     #[test]
     fn check_host_takes_the_name_and_is_not_the_self_test() {
-        planned("check host", &[("name", Takes::Must), ("output", Takes::One)], &["--name", "kvm1"]);
+        built("check host", &[("name", Takes::Must), ("output", Takes::One)], &["--name", "kvm1"]);
         // `check` alone is the built self-test
         assert_eq!(leaf("check").phase, 0);
         assert!(unbuilt(&FAMILY, &["check"]).is_none() && unbuilt(&FAMILY, &["check", "--output", "json"]).is_none());
@@ -234,22 +247,22 @@ mod tests {
 
     #[test]
     fn list_hosts_filters_by_label() {
-        planned("list hosts", &[("label", Takes::Many), ("output", Takes::One)], &["--label", "env=prod"]);
+        built("list hosts", &[("label", Takes::Many), ("output", Takes::One)], &["--label", "env=prod"]);
     }
 
     #[test]
     fn list_platforms_filters_by_host() {
-        planned("list platforms", &[("host", Takes::One), ("output", Takes::One)], &["--host", "host:kvm1"]);
+        built("list platforms", &[("host", Takes::One), ("output", Takes::One)], &["--host", "host:kvm1"]);
     }
 
     #[test]
     fn show_platform_takes_the_target_endpoint() {
-        planned("show platform", &[("target", Takes::Must), ("output", Takes::One)], &["--target", "libvirt+ssh://kvm1/system"]);
+        built("show platform", &[("target", Takes::Must), ("output", Takes::One)], &["--target", "libvirt+ssh://kvm1/system"]);
     }
 
     #[test]
     fn inventory_filters_by_host_label_kind_state_and_owner() {
-        planned(
+        built(
             "inventory",
             &[("host", Takes::One), ("label", Takes::Many), ("kind", Takes::One), ("state", Takes::One), ("owner", Takes::One), ("output", Takes::One)],
             &["--host", "host:kvm1", "--kind", "vm", "--state", "running", "--owner", "customer", "--label", "env=prod"],
@@ -271,7 +284,15 @@ mod tests {
     #[test]
     fn the_built_commands() {
         let built: Vec<String> = leaves(&FAMILY).into_iter().filter(|(_, c)| c.phase == 0).map(|(p, _)| p).collect();
-        assert_eq!(built, ["list estates", "create vm", "create container", "capacity", "search", "search estates", "drain host", "undrain host", "retire host", "advise placement", "report estates", "define estate", "drop estate", "members", "info", "docs", "config", "check"]);
+        assert_eq!(
+            built,
+            [
+                "add host", "list hosts", "list platforms", "list estates", "create vm", "create container", "show host", "show platform", "update host", "remove host", "inventory", "capacity", "search", "search estates", "drain host", "undrain host", "retire host",
+                "advise placement", "report estates", "define estate", "drop estate", "members", "info", "docs", "config", "check", "check host"
+            ]
+        );
+        // the one command still to build: the merged event stream
+        assert_eq!(leaves(&FAMILY).into_iter().filter(|(_, c)| c.phase > 0).map(|(p, _)| p).collect::<Vec<_>>(), ["events"]);
         for b in &built {
             assert!(unbuilt(&FAMILY, &[b.as_str()]).is_none(), "{b}");
         }

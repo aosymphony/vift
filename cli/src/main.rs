@@ -4,8 +4,10 @@
 //! `vift-lib-core` (`surface.rs`): every command with its help, flags and
 //! the phase that builds it.
 //!
-//! - built: `capacity`, `search` (the estate inventory's, family invt),
-//!   `members`, `info`, `docs`, `config`, `check`; `set | get policy`
+//! - built: the hosts under management (`add | update | remove | list | show
+//!   | check host`), `list platforms`, `show platform`, `inventory`
+//!   (module [`hosts`]); `capacity`, `search` (the estate inventory's, family
+//!   invt), `members`, `info`, `docs`, `config`, `check`; `set | get policy`
 //!   (the fleet's parameter policies, ao-clap) and `serve` (the family's REST
 //!   API, ao-clap `command_spec::rest`);
 //! - every other command answers "not built yet (phase Pn)" (message
@@ -13,6 +15,8 @@
 
 use std::path::Path;
 use std::process::ExitCode;
+
+pub mod hosts;
 
 use clap::{Arg, ArgMatches, Command};
 use serde_json::json;
@@ -235,6 +239,19 @@ fn run(m: &ArgMatches) -> bool {
     let (path, sm) = chosen(m);
     if ENTERPRISE.contains(&path.as_str()) {
         return enterprise(&path, sm);
+    }
+    // the hosts under management, the platforms on them, the combined inventory
+    if let Some(r) = hosts::run(&path, sm) {
+        return match r {
+            Ok(done) => {
+                core::report(&output(sm), &done.json, &done.text);
+                done.ok
+            }
+            Err(e) => {
+                eprintln!("aoex vift {path}: {e}");
+                false
+            }
+        };
     }
     match path.as_str() {
         "members" => members(&output(sm)),

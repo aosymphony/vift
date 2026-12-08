@@ -1,0 +1,637 @@
+//! THE HOSTS UNDER MANAGEMENT, THE PLATFORMS ON THEM AND THE COMBINED
+//! INVENTORY — the suite's own lists.
+//!
+//! - **The host register** (`add | update | remove | list | show | check
+//!   host`): a host is a machine under management with its address, its
+//!   connections (the names of the platforms and engines registered for it
+//!   with the members) and its labels. The register is
+//!   `$AO_DATA/vift/hosts.json` (0600), changed under its lock; both members
+//!   name a host `host:<name>`.
+//! - **The platforms** (`list platforms`, `show platform`) and **the
+//!   inventory** (`inventory`) are the estate inventory's (`aoex invt list
+//!   platforms | workloads`): the one list of both members, filtered here by
+//!   host, label, kind, state and owner.
+//!
+//! vift never acts on a host itself: `check host` opens one TCP connection
+//! to the host's address and reads the connections' state from the
+//! inventory. `AO_VIFT_AOEX` names a stand-in for `aoex` in tests.
+
+use std::collections::BTreeMap;
+use std::io::Write;
+use std::net::ToSocketAddrs;
+use std::os::unix::fs::OpenOptionsExt;
+use std::path::PathBuf;
+use std::time::Duration;
+
+use clap::ArgMatches;
+use serde_json::{json, Value};
+
+/// The setting `vift.hosts.check-port`: the port `check host` connects to
+/// when the host's address names none.
+pub const CHECK_PORT_ENV: &str = "AO_VIFT_HOSTS_CHECK_PORT";
+pub const CHECK_PORT_DEFAULT: u16 = 22;
+/// The setting `vift.hosts.check-timeout`: seconds `check host` waits for
+/// the connection.
+pub const CHECK_TIMEOUT_ENV: &str = "AO_VIFT_HOSTS_CHECK_TIMEOUT";
+pub const CHECK_TIMEOUT_DEFAULT: u64 = 5;
+
+/// A host under management.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Host {
+    pub name: String,
+    pub address: String,
+    pub connections: Vec<String>,
+    pub labels: BTreeMap<String, String>,
+    /// seconds since the epoch
+    pub added: u64,
+    pub updated: u64,
+}
+
+impl Host {
+    pub fn to_json(&self) -> Value {
+        json!({
+            "host": format!("host:{}", self.name),
+            "name": self.name,
+            "address": self.address,
+            "connections": self.connections,
+            "labels": self.labels,
+            "added": self.added,
+            "updated": self.updated,
+        })
+    }
+
+    fn of_json(v: &Value) -> Option<Host> {
+        Some(Host {
+            name: v["name"].as_str()?.to_string(),
+            address: v["address"].as_str().unwrap_or_default().to_string(),
+            connections: v["connections"].as_array().map(|a| a.iter().filter_map(|c| c.as_str().map(str::to_string)).collect()).unwrap_or_default(),
+            labels: v["labels"].as_object().map(|o| o.iter().filter_map(|(k, v)| v.as_str().map(|v| (k.clone(), v.to_string()))).collect()).unwrap_or_default(),
+            added: v["added"].as_u64().unwrap_or(0),
+            updated: v["updated"].as_u64().unwrap_or(0),
+        })
+    }
+
+    fn labels_text(&self) -> String {
+        if self.labels.is_empty() {
+            "—".into()
+        } else {
+            self.labels.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(",")
+        }
+    }
+}
+
+/// `host:kvm1` and `kvm1` name the same host; a name is letters, digits,
+/// `.`, `_` and `-`.
+pub fn host_name(given: &str) -> Result<String, String> {
+    let n = given.trim().trim_start_matches("host:");
+    if n.is_empty() {
+        return Err("--name: the host's name".into());
+    }
+    if !n.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-')) {
+        return Err(format!("--name {given}: a host's name is letters, digits, `.`, `_` and `-`"));
+    }
+    Ok(n.to_string())
+}
+
+/// `k=v` labels as given; `k=` is a label to take away (update).
+pub fn labels(given: &[String]) -> Result<Vec<(String, String)>, String> {
+    given
+        .iter()
+        .map(|l| match l.split_once('=') {
+            Some((k, v)) if !k.trim().is_empty() => Ok((k.trim().to_string(), v.trim().to_string())),
+            _ => Err(format!("--label {l}: a label is k=v (env=prod)")),
+        })
+        .collect()
+}
+
+fn dir() -> Result<PathBuf, String> {
+    let f = fndn_prim::place::Family::new("vift").map_err(|e| e.to_string())?;
+    Ok(fndn_prim::place::Roots::now().data_of(&f))
+}
+
+/// The register as it is stored: the hosts by name.
+pub fn read() -> Result<Vec<Host>, String> {
+    let p = dir()?.join("hosts.json");
+    match std::fs::read_to_string(&p) {
+        Ok(t) => {
+            let v: Value = serde_json::from_str(&t).map_err(|e| format!("{}: {e}", p.display()))?;
+            let mut hosts: Vec<Host> = v["hosts"].as_array().map(|a| a.iter().filter_map(Host::of_json).collect()).unwrap_or_default();
+            hosts.sort_by(|a, b| a.name.cmp(&b.name));
+            Ok(hosts)
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
+        Err(e) => Err(format!("{}: {e}", p.display())),
+    }
+}
+
+/// Change the register under its lock.
+fn change<T>(f: impl FnOnce(&mut Vec<Host>) -> Result<T, String>) -> Result<T, String> {
+    let d = dir()?;
+    std::fs::create_dir_all(&d).map_err(|e| format!("{}: {e}", d.display()))?;
+    let lock = std::fs::OpenOptions::new().create(true).truncate(false).write(true).mode(0o600).open(d.join("hosts.lock")).map_err(|e| format!("the lock: {e}"))?;
+    lock.lock().map_err(|e| format!("the lock: {e}"))?;
+    let mut hosts = read()?;
+    let out = f(&mut hosts)?;
+    hosts.sort_by(|a, b| a.name.cmp(&b.name));
+    let p = d.join("hosts.json");
+    let tmp = d.join(format!("hosts.json.tmp{}", std::process::id()));
+    let text = serde_json::to_string_pretty(&json!({ "hosts": hosts.iter().map(Host::to_json).collect::<Vec<_>>() })).unwrap_or_default();
+    std::fs::OpenOptions::new().create(true).truncate(true).write(true).mode(0o600).open(&tmp).and_then(|mut f| f.write_all(text.as_bytes())).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    std::fs::rename(&tmp, &p).map_err(|e| format!("{}: {e}", p.display()))?;
+    drop(lock);
+    Ok(out)
+}
+
+fn now() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+/// The program that runs `aoex` here.
+pub fn aoex() -> Vec<String> {
+    match std::env::var("AO_VIFT_AOEX") {
+        Ok(v) if !v.trim().is_empty() => v.split_whitespace().map(str::to_string).collect(),
+        _ => vec![fndn_prim::call::program_of("ao").display().to_string()],
+    }
+}
+
+/// Ask the estate inventory: `aoex invt list <what> --json`.
+fn inventory(what: &str) -> Result<Value, String> {
+    let via = aoex();
+    let (prog, pre) = via.split_first().ok_or("no program")?;
+    let done = fndn_prim::call::Call::program(prog).args(pre).args(["invt", "list", what, "--json"]).timeout(Duration::from_secs(600)).run();
+    let e = done.exit().ok_or_else(|| format!("{prog}: {done:?}"))?;
+    if !e.success() {
+        let why = e.stderr_text();
+        return Err(why.trim().lines().last().unwrap_or("no reason given").to_string());
+    }
+    serde_json::from_str(e.stdout_text().trim()).map_err(|err| format!("`aoex invt list {what}`: not JSON ({err})"))
+}
+
+fn rows(v: &Value, key: &str) -> Vec<Value> {
+    v[key].as_array().cloned().unwrap_or_default()
+}
+
+fn s(v: &Value, k: &str) -> String {
+    v[k].as_str().map(str::to_string).unwrap_or_else(|| if v[k].is_null() { String::new() } else { v[k].to_string() })
+}
+
+fn one(m: &ArgMatches, k: &str) -> String {
+    m.try_get_one::<String>(k).ok().flatten().map(|v| v.trim().to_string()).unwrap_or_default()
+}
+
+fn many(m: &ArgMatches, k: &str) -> Vec<String> {
+    m.try_get_many::<String>(k).ok().flatten().into_iter().flatten().map(|v| v.trim().to_string()).filter(|v| !v.is_empty()).collect()
+}
+
+fn switch(m: &ArgMatches, k: &str) -> bool {
+    m.try_get_one::<bool>(k).ok().flatten().copied().unwrap_or(false)
+}
+
+/// The host part of an address or of a platform URI: `root@kvm1.example:22`
+/// → `kvm1.example`, `libvirt+ssh://admin@kvm1/system` → `kvm1`.
+pub fn host_part(address: &str) -> String {
+    let a = address.trim();
+    let a = a.split_once("://").map_or(a, |(_, rest)| rest);
+    let a = a.split(['/', '?']).next().unwrap_or("");
+    let a = a.rsplit_once('@').map_or(a, |(_, h)| h);
+    if let Some(v6) = a.strip_prefix('[') {
+        return v6.split(']').next().unwrap_or("").to_string();
+    }
+    match a.rsplit_once(':') {
+        Some((h, p)) if !h.contains(':') && p.chars().all(|c| c.is_ascii_digit()) => h.to_string(),
+        _ => a.to_string(),
+    }
+}
+
+/// The port an address names, if any.
+pub fn port_part(address: &str) -> Option<u16> {
+    let a = address.trim();
+    let a = a.rsplit_once('@').map_or(a, |(_, h)| h);
+    if let Some(v6) = a.strip_prefix('[') {
+        return v6.split_once("]:").and_then(|(_, p)| p.parse().ok());
+    }
+    match a.rsplit_once(':') {
+        Some((h, p)) if !h.contains(':') => p.parse().ok(),
+        _ => None,
+    }
+}
+
+/// Is a platform row of the inventory on this host: its node is the host,
+/// its URI names the host or the host's address, or it is one of the
+/// host's connections by name.
+pub fn on_host(platform: &Value, host: &Host) -> bool {
+    let node = s(platform, "node");
+    let at = host_part(&s(platform, "uri"));
+    let address = host_part(&host.address);
+    node == host.name || (!at.is_empty() && (at == host.name || (!address.is_empty() && at == address))) || host.connections.iter().any(|c| *c == s(platform, "name"))
+}
+
+/// The host a `--host` filter names: the registered one, else a host of
+/// that name alone (a node of the estate that was never registered).
+fn filter_host(given: &str, hosts: &[Host]) -> Result<Option<Host>, String> {
+    if given.trim().is_empty() {
+        return Ok(None);
+    }
+    let name = host_name(given).map_err(|e| e.replace("--name", "--host"))?;
+    Ok(Some(hosts.iter().find(|h| h.name == name).cloned().unwrap_or(Host { name, ..Host::default() })))
+}
+
+fn table(head: &[&str], body: &[Vec<String>]) -> String {
+    let mut w: Vec<usize> = head.iter().map(|h| h.chars().count()).collect();
+    for r in body {
+        for (i, c) in r.iter().enumerate() {
+            w[i] = w[i].max(c.chars().count());
+        }
+    }
+    let line = |cells: Vec<String>| cells.iter().enumerate().map(|(i, c)| format!("{c:<width$}", width = w[i])).collect::<Vec<_>>().join("  ").trim_end().to_string();
+    let mut out = vec![line(head.iter().map(|h| h.to_string()).collect())];
+    out.extend(body.iter().map(|r| line(r.clone())));
+    out.join("\n")
+}
+
+fn dash(v: String) -> String {
+    if v.is_empty() {
+        "—".into()
+    } else {
+        v
+    }
+}
+
+/// What a host command answers: its JSON, its text, and whether it is good.
+pub struct Done {
+    pub json: Value,
+    pub text: String,
+    pub ok: bool,
+}
+
+fn good(json: Value, text: String) -> Result<Done, String> {
+    Ok(Done { json, text, ok: true })
+}
+
+/// The suite's own commands of the hosts, the platforms and the inventory;
+/// `None` = the path is none of them.
+pub fn run(path: &str, m: &ArgMatches) -> Option<Result<Done, String>> {
+    Some(match path {
+        "add host" => add(m),
+        "update host" => update(m),
+        "remove host" => remove(m),
+        "list hosts" => list(m),
+        "show host" => show(m),
+        "check host" => check(m),
+        "list platforms" => platforms(m),
+        "show platform" => platform(m),
+        "inventory" => workloads(m),
+        _ => return None,
+    })
+}
+
+fn add(m: &ArgMatches) -> Result<Done, String> {
+    let name = host_name(&one(m, "name"))?;
+    let labels: BTreeMap<String, String> = labels(&many(m, "label"))?.into_iter().filter(|(_, v)| !v.is_empty()).collect();
+    let t = now();
+    let h = Host { name: name.clone(), address: one(m, "address"), connections: many(m, "connection"), labels, added: t, updated: t };
+    change(|hosts| {
+        if hosts.iter().any(|x| x.name == name) {
+            return Err(format!("host:{name} is under management already — `aoex vift update host --name {name}` changes it"));
+        }
+        hosts.push(h.clone());
+        Ok(())
+    })?;
+    good(h.to_json(), format!("host:{name} registered — address {}, {} connection(s), labels {}", dash(h.address.clone()), h.connections.len(), h.labels_text()))
+}
+
+fn update(m: &ArgMatches) -> Result<Done, String> {
+    let name = host_name(&one(m, "name"))?;
+    let (address, connections, set) = (one(m, "address"), many(m, "connection"), labels(&many(m, "label"))?);
+    if address.is_empty() && connections.is_empty() && set.is_empty() {
+        return Err("nothing to change: --address, --connection or --label".into());
+    }
+    let h = change(|hosts| {
+        let h = hosts.iter_mut().find(|x| x.name == name).ok_or_else(|| unknown(&name))?;
+        if !address.is_empty() {
+            h.address = address.clone();
+        }
+        if !connections.is_empty() {
+            h.connections = connections.clone();
+        }
+        for (k, v) in &set {
+            if v.is_empty() {
+                h.labels.remove(k);
+            } else {
+                h.labels.insert(k.clone(), v.clone());
+            }
+        }
+        h.updated = now();
+        Ok(h.clone())
+    })?;
+    good(h.to_json(), format!("host:{name} changed — address {}, {} connection(s), labels {}", dash(h.address.clone()), h.connections.len(), h.labels_text()))
+}
+
+fn unknown(name: &str) -> String {
+    format!("host:{name} is not under management — `aoex vift list hosts` names the hosts")
+}
+
+fn remove(m: &ArgMatches) -> Result<Done, String> {
+    let name = host_name(&one(m, "name"))?;
+    let force = switch(m, "force");
+    if !read()?.iter().any(|h| h.name == name) {
+        return Err(unknown(&name));
+    }
+    // what still runs there, as the inventory lists it
+    let running: Vec<String> = match inventory("workloads") {
+        Ok(v) => rows(&v, "workloads").iter().filter(|r| s(r, "node") == name).map(|r| format!("{} {}", s(r, "kind"), s(r, "name"))).collect(),
+        Err(why) if force => {
+            eprintln!("aoex vift remove host: the inventory does not answer ({why}) — removed with --force");
+            Vec::new()
+        }
+        Err(why) => return Err(format!("the inventory does not answer ({why}): what runs on host:{name} is not known — `--force` removes it all the same")),
+    };
+    if !running.is_empty() && !force {
+        return Err(format!("host:{name} still runs {} workload(s) ({}) — drain it first (`aoex vift drain host --name {name}`), or `--force`: the workloads stay where they run", running.len(), running.join(", ")));
+    }
+    change(|hosts| {
+        hosts.retain(|h| h.name != name);
+        Ok(())
+    })?;
+    let tail = if running.is_empty() { String::new() } else { format!("; {} workload(s) stay where they run", running.len()) };
+    good(json!({ "host": format!("host:{name}"), "removed": true, "workloads_left": running }), format!("host:{name} is out of management{tail}"))
+}
+
+fn list(m: &ArgMatches) -> Result<Done, String> {
+    let want = labels(&many(m, "label"))?;
+    let hosts: Vec<Host> = read()?.into_iter().filter(|h| want.iter().all(|(k, v)| h.labels.get(k).is_some_and(|x| x == v))).collect();
+    let body: Vec<Vec<String>> = hosts.iter().map(|h| vec![format!("host:{}", h.name), dash(h.address.clone()), dash(h.connections.join(",")), h.labels_text()]).collect();
+    let text = if hosts.is_empty() { "no host under management — `aoex vift add host` registers one".to_string() } else { table(&["HOST", "ADDRESS", "CONNECTIONS", "LABELS"], &body) };
+    good(json!({ "hosts": hosts.iter().map(Host::to_json).collect::<Vec<_>>() }), text)
+}
+
+fn platform_cells(p: &Value) -> Vec<String> {
+    vec![dash(s(p, "name")), s(p, "kind"), s(p, "type"), dash(s(p, "node")), if p["connected"].as_bool().unwrap_or(false) { "yes".into() } else { "no".into() }, dash(s(p, "vms")), dash(s(p, "containers")), s(p, "uri")]
+}
+
+const PLATFORM_HEAD: &[&str] = &["PLATFORM", "KIND", "TYPE", "NODE", "CONNECTED", "VMS", "CONTAINERS", "URI"];
+
+fn show(m: &ArgMatches) -> Result<Done, String> {
+    let name = host_name(&one(m, "name"))?;
+    let h = read()?.into_iter().find(|h| h.name == name).ok_or_else(|| unknown(&name))?;
+    let mut v = h.to_json();
+    let mut text = format!("host:{name}\n  address      {}\n  connections  {}\n  labels       {}", dash(h.address.clone()), dash(h.connections.join(", ")), h.labels_text());
+    match inventory("platforms") {
+        Ok(inv) => {
+            let on: Vec<Value> = rows(&inv, "platforms").into_iter().filter(|p| on_host(p, &h)).collect();
+            if on.is_empty() {
+                text.push_str("\n  platforms    none in the inventory");
+            } else {
+                text.push('\n');
+                text.push_str(&table(PLATFORM_HEAD, &on.iter().map(platform_cells).collect::<Vec<_>>()));
+            }
+            v["platforms"] = json!(on);
+        }
+        Err(why) => {
+            text.push_str(&format!("\n  platforms    not known: the inventory does not answer ({why})"));
+            v["platforms"] = Value::Null;
+            v["inventory"] = json!(format!("does not answer: {why}"));
+        }
+    }
+    good(v, text)
+}
+
+/// The port and the seconds of `check host`: the settings, else their defaults.
+pub fn check_settings(port: Option<&str>, timeout: Option<&str>) -> Result<(u16, u64), String> {
+    let p = match port.map(str::trim).filter(|v| !v.is_empty()) {
+        Some(v) => v.parse::<u16>().ok().filter(|p| *p > 0).ok_or_else(|| format!("the setting vift.hosts.check-port ({CHECK_PORT_ENV}={v}): a port, 1 to 65535"))?,
+        None => CHECK_PORT_DEFAULT,
+    };
+    let t = match timeout.map(str::trim).filter(|v| !v.is_empty()) {
+        Some(v) => v.parse::<u64>().ok().filter(|t| (1..=300).contains(t)).ok_or_else(|| format!("the setting vift.hosts.check-timeout ({CHECK_TIMEOUT_ENV}={v}): 1 to 300 seconds"))?,
+        None => CHECK_TIMEOUT_DEFAULT,
+    };
+    Ok((p, t))
+}
+
+/// A setting of the group hosts: the environment, then
+/// `$AO_HOME/config/vift/hosts.env` (`NAME=value` lines).
+fn setting(env: &str) -> Option<String> {
+    if let Ok(v) = std::env::var(env) {
+        if !v.trim().is_empty() {
+            return Some(v);
+        }
+    }
+    let file = fndn_prim::place::Roots::now().home().join("config/vift/hosts.env");
+    of_env_file(&std::fs::read_to_string(file).ok()?, env)
+}
+
+/// The value of `name` in the text of an env file; the last line wins.
+pub fn of_env_file(text: &str, name: &str) -> Option<String> {
+    text.lines().filter_map(|l| l.trim().trim_start_matches("export ").split_once('=')).filter(|(k, _)| k.trim() == name).map(|(_, v)| v.trim().trim_matches(['"', '\'']).to_string()).filter(|v| !v.is_empty()).next_back()
+}
+
+/// One TCP connection to the address: (answered, what was seen).
+fn answers(address: &str, port: u16, secs: u64) -> (bool, String) {
+    let host = host_part(address);
+    let port = port_part(address).unwrap_or(port);
+    let addrs = match (host.as_str(), port).to_socket_addrs() {
+        Ok(a) => a.collect::<Vec<_>>(),
+        Err(e) => return (false, format!("{host}: no address ({e})")),
+    };
+    let mut last = format!("{host}: no address");
+    for a in addrs {
+        match std::net::TcpStream::connect_timeout(&a, Duration::from_secs(secs)) {
+            Ok(_) => return (true, format!("{a} takes a connection")),
+            Err(e) => last = format!("{a}: {e}"),
+        }
+    }
+    (false, last)
+}
+
+fn check(m: &ArgMatches) -> Result<Done, String> {
+    let name = host_name(&one(m, "name"))?;
+    let h = read()?.into_iter().find(|h| h.name == name).ok_or_else(|| unknown(&name))?;
+    let (port, secs) = check_settings(setting(CHECK_PORT_ENV).as_deref(), setting(CHECK_TIMEOUT_ENV).as_deref())?;
+    let mut checks: Vec<Value> = Vec::new();
+    if h.address.is_empty() {
+        checks.push(json!({ "what": "address", "ok": false, "detail": format!("host:{name} has no address — `aoex vift update host --name {name} --address …`") }));
+    } else {
+        let (ok, detail) = answers(&h.address, port, secs);
+        checks.push(json!({ "what": format!("address {}", h.address), "ok": ok, "detail": detail }));
+    }
+    if !h.connections.is_empty() {
+        match inventory("platforms") {
+            Ok(inv) => {
+                let known = rows(&inv, "platforms");
+                for c in &h.connections {
+                    let (ok, detail) = match known.iter().find(|p| s(p, "name") == *c || s(p, "uri") == *c) {
+                        Some(p) if p["connected"].as_bool().unwrap_or(false) => (true, format!("{} — {}", s(p, "uri"), dash(s(p, "connection")))),
+                        Some(p) => (false, format!("{} — not connected: {}", s(p, "uri"), dash(s(p, "connection")))),
+                        None => (false, "the inventory knows no platform of this name — `aoex vift list platforms`".to_string()),
+                    };
+                    checks.push(json!({ "what": format!("connection {c}"), "ok": ok, "detail": detail }));
+                }
+            }
+            Err(why) => {
+                for c in &h.connections {
+                    checks.push(json!({ "what": format!("connection {c}"), "ok": false, "detail": format!("the inventory does not answer ({why})") }));
+                }
+            }
+        }
+    }
+    let ok = checks.iter().all(|c| c["ok"].as_bool().unwrap_or(false));
+    let body: Vec<Vec<String>> = checks.iter().map(|c| vec![s(c, "what"), if c["ok"].as_bool().unwrap_or(false) { "ok".into() } else { "FAILED".into() }, s(c, "detail")]).collect();
+    let text = format!("host:{name} — {}\n{}", if ok { "answers on its address and every connection" } else { "does not answer everywhere" }, table(&["CHECK", "RESULT", "DETAIL"], &body));
+    Ok(Done { json: json!({ "host": format!("host:{name}"), "ok": ok, "checks": checks }), text, ok })
+}
+
+fn platforms(m: &ArgMatches) -> Result<Done, String> {
+    let host = filter_host(&one(m, "host"), &read()?)?;
+    let inv = inventory("platforms").map_err(|why| format!("the inventory does not answer ({why})"))?;
+    let found: Vec<Value> = rows(&inv, "platforms").into_iter().filter(|p| host.as_ref().is_none_or(|h| on_host(p, h))).collect();
+    let text = if found.is_empty() { "no platform or engine in the inventory — the members register them (`aoex vift vvft add platform`, `aoex vift vcft add platform`)".to_string() } else { table(PLATFORM_HEAD, &found.iter().map(platform_cells).collect::<Vec<_>>()) };
+    good(json!({ "platforms": found }), text)
+}
+
+fn platform(m: &ArgMatches) -> Result<Done, String> {
+    let target = one(m, "target");
+    let inv = inventory("platforms").map_err(|why| format!("the inventory does not answer ({why})"))?;
+    let p = rows(&inv, "platforms").into_iter().find(|p| s(p, "uri") == target || s(p, "name") == target).ok_or_else(|| format!("--target {target}: no platform or engine of this URI or name in the inventory — `aoex vift list platforms` names them"))?;
+    let hosts = read()?;
+    let host = hosts.iter().find(|h| on_host(&p, h)).map(|h| format!("host:{}", h.name)).unwrap_or_default();
+    let member = if s(&p, "kind") == "vm" { "vvft" } else { "vcft" };
+    let text = format!(
+        "{}\n  uri         {}\n  kind        {} ({})\n  member      {member}\n  node        {}\n  host        {}\n  connected   {} — {}\n  holds       {} VM(s), {} container(s)",
+        dash(s(&p, "name")),
+        s(&p, "uri"),
+        s(&p, "kind"),
+        dash(s(&p, "type")),
+        dash(s(&p, "node")),
+        dash(host.clone()),
+        if p["connected"].as_bool().unwrap_or(false) { "yes" } else { "no" },
+        dash(s(&p, "connection")),
+        dash(s(&p, "vms")),
+        dash(s(&p, "containers"))
+    );
+    let mut v = p.clone();
+    v["member"] = json!(member);
+    v["host"] = json!(host);
+    good(v, text)
+}
+
+/// Does a workload row pass the inventory's filters.
+pub fn passes(r: &Value, host: Option<&str>, labels: &[(String, String)], kind: &str, state: &str, owner: &str) -> Result<bool, String> {
+    let ao = matches!(r["class"].as_str().unwrap_or(""), "infra" | "service");
+    let by_owner = match owner {
+        "" => true,
+        "ao" => ao,
+        "customer" => !ao,
+        other => return Err(format!("--owner {other}: customer or ao")),
+    };
+    let by_kind = kind.is_empty() || s(r, "kind") == kind || s(r, "engine") == kind || s(r, "type") == kind || (kind == "container" && s(r, "kind") != "vm");
+    Ok(by_owner && by_kind && host.is_none_or(|h| s(r, "node") == h) && (state.is_empty() || s(r, "state") == state) && labels.iter().all(|(k, v)| r["labels"][k].as_str() == Some(v.as_str())))
+}
+
+fn workloads(m: &ArgMatches) -> Result<Done, String> {
+    let host = filter_host(&one(m, "host"), &read()?)?.map(|h| h.name);
+    let (want, kind, state, owner) = (labels(&many(m, "label"))?, one(m, "kind"), one(m, "state"), one(m, "owner"));
+    let inv = inventory("workloads").map_err(|why| format!("the inventory does not answer ({why})"))?;
+    let mut found = Vec::new();
+    for r in rows(&inv, "workloads") {
+        if passes(&r, host.as_deref(), &want, &kind, &state, &owner)? {
+            found.push(r);
+        }
+    }
+    let body: Vec<Vec<String>> = found.iter().map(|r| vec![s(r, "kind"), s(r, "name"), dash(s(r, "state")), dash(s(r, "node")), dash(s(r, "platform_name")), dash(s(r, "class")), dash(s(r, "owner"))]).collect();
+    let text = if found.is_empty() { "no VM or container passes the filters".to_string() } else { table(&["KIND", "NAME", "STATE", "HOST", "PLATFORM", "CLASS", "OWNER"], &body) };
+    good(json!({ "workloads": found, "not_collected": inv["not_collected"] }), text)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // tests: add host, update host, list hosts
+    #[test]
+    fn a_name_is_the_same_with_and_without_its_prefix_and_labels_are_k_v() {
+        assert_eq!(host_name("host:kvm1").as_deref(), Ok("kvm1"));
+        assert_eq!(host_name(" kvm1.example ").as_deref(), Ok("kvm1.example"));
+        assert!(host_name("").is_err() && host_name("host:").is_err() && host_name("kvm 1").is_err() && host_name("a/b").is_err());
+        assert_eq!(labels(&["env=prod".into(), "site=".into()]), Ok(vec![("env".into(), "prod".into()), ("site".into(), String::new())]));
+        assert!(labels(&["prod".into()]).is_err() && labels(&["=x".into()]).is_err());
+    }
+
+    // tests: check host, show platform
+    #[test]
+    fn the_host_and_the_port_of_an_address_and_of_a_uri() {
+        assert_eq!(host_part("root@kvm1.example:2222"), "kvm1.example");
+        assert_eq!(port_part("root@kvm1.example:2222"), Some(2222));
+        assert_eq!((host_part("kvm1").as_str(), port_part("kvm1")), ("kvm1", None));
+        assert_eq!(host_part("libvirt+ssh://admin@kvm1/system"), "kvm1");
+        assert_eq!(host_part("podman:///user"), "");
+        assert_eq!((host_part("[2001:db8::1]:22").as_str(), port_part("[2001:db8::1]:22")), ("2001:db8::1", Some(22)));
+        assert_eq!((host_part("2001:db8::1").as_str(), port_part("2001:db8::1")), ("2001:db8::1", None));
+    }
+
+    // tests: list platforms, show host
+    #[test]
+    fn a_platform_is_on_a_host_by_its_node_its_uri_or_a_connection() {
+        let h = Host { name: "kvm1".into(), address: "root@kvm1.example".into(), connections: vec!["kvm1-podman".into()], ..Host::default() };
+        assert!(on_host(&json!({ "node": "kvm1", "uri": "qemu:///system" }), &h));
+        assert!(on_host(&json!({ "node": "", "uri": "libvirt+ssh://kvm1/system" }), &h));
+        assert!(on_host(&json!({ "node": "", "uri": "proxmox://kvm1.example:8006" }), &h));
+        assert!(on_host(&json!({ "node": "", "uri": "podman:///user", "name": "kvm1-podman" }), &h));
+        assert!(!on_host(&json!({ "node": "kvm2", "uri": "libvirt+ssh://kvm2/system", "name": "kvm2-libvirt" }), &h));
+        assert!(!on_host(&json!({ "node": "", "uri": "podman:///user", "name": "other" }), &h));
+    }
+
+    // tests: inventory
+    #[test]
+    fn the_inventory_filters_by_host_label_kind_state_and_owner() {
+        let vm = json!({ "kind": "vm", "name": "web1", "state": "running", "node": "kvm1", "class": "lab", "labels": { "env": "prod" } });
+        let ct = json!({ "kind": "container", "name": "ceph-mon", "state": "running", "node": "kvm1", "class": "infra", "engine": "oci", "labels": {} });
+        let all = |r: &Value| passes(r, None, &[], "", "", "").unwrap();
+        assert!(all(&vm) && all(&ct));
+        assert!(passes(&vm, Some("kvm1"), &[("env".into(), "prod".into())], "vm", "running", "customer").unwrap());
+        assert!(!passes(&vm, Some("kvm2"), &[], "", "", "").unwrap());
+        assert!(!passes(&vm, None, &[("env".into(), "test".into())], "", "", "").unwrap());
+        assert!(!passes(&vm, None, &[], "oci", "", "").unwrap() && passes(&ct, None, &[], "oci", "", "").unwrap() && passes(&ct, None, &[], "container", "", "").unwrap());
+        assert!(!passes(&vm, None, &[], "", "stopped", "").unwrap());
+        assert!(passes(&ct, None, &[], "", "", "ao").unwrap() && !passes(&ct, None, &[], "", "", "customer").unwrap() && !passes(&vm, None, &[], "", "", "ao").unwrap());
+        assert!(passes(&vm, None, &[], "", "", "nobody").is_err());
+    }
+
+    // tests: check host
+    #[test]
+    fn check_host_reads_its_port_and_its_seconds_from_the_settings() {
+        assert_eq!(check_settings(None, None), Ok((CHECK_PORT_DEFAULT, CHECK_TIMEOUT_DEFAULT)));
+        assert_eq!(check_settings(Some(" 2222 "), Some("9")), Ok((2222, 9)));
+        assert!(check_settings(Some("0"), None).is_err() && check_settings(Some("ssh"), None).is_err());
+        assert!(check_settings(None, Some("0")).is_err() && check_settings(None, Some("301")).is_err());
+    }
+
+    // tests: check host
+    #[test]
+    fn a_setting_is_read_from_the_lines_of_its_env_file() {
+        let t = "# hosts\nAO_VIFT_HOSTS_CHECK_PORT=2222\nexport AO_VIFT_HOSTS_CHECK_TIMEOUT=\"9\"\nAO_VIFT_HOSTS_CHECK_PORT=5986\n";
+        assert_eq!(of_env_file(t, CHECK_PORT_ENV).as_deref(), Some("5986"));
+        assert_eq!(of_env_file(t, CHECK_TIMEOUT_ENV).as_deref(), Some("9"));
+        assert_eq!(of_env_file(t, "AO_OTHER"), None);
+    }
+
+    // tests: check host
+    #[test]
+    fn a_listener_answers_and_a_closed_port_does_not() {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let (ok, seen) = answers(&format!("127.0.0.1:{port}"), 1, 2);
+        assert!(ok, "{seen}");
+        drop(l);
+        let (ok, _) = answers(&format!("127.0.0.1:{port}"), 1, 2);
+        assert!(!ok);
+    }
+
+    #[test]
+    fn a_host_is_read_back_as_it_was_written() {
+        let h = Host { name: "kvm1".into(), address: "kvm1.example".into(), connections: vec!["a".into(), "b".into()], labels: [("env".to_string(), "prod".to_string())].into(), added: 5, updated: 7 };
+        assert_eq!(Host::of_json(&h.to_json()), Some(h.clone()));
+        assert_eq!(h.to_json()["host"], "host:kvm1");
+        assert_eq!(table(&["A", "BB"], &[vec!["xxx".into(), "y".into()]]), "A    BB\nxxx  y");
+    }
+}

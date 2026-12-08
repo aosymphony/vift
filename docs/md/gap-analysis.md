@@ -31,15 +31,15 @@ kind: analysis
 
 | Row | Capability | vift | VMware vCenter / Aria | Nutanix Prism | Proxmox VE | Cockpit | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| V1 | One pane over several VM platforms and container engines | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V1 | One pane over several VM platforms and container engines | **partial** — `list platforms`, `show platform`, `inventory`: one list of both members from the estate inventory; no shared platform client in the suite | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V2 | VMs and containers in one inventory, with kind, host, state, owner | **full** — `aoex invt list workloads` | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V3 | Hosts under management as objects (connections, labels, which platforms run there) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V3 | Hosts under management as objects (connections, labels, which platforms run there) | **partial** — `add | update | remove | list | show | check host`: the register, its labels, the platforms on a host; the host is not bound to its uasm asset | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V4 | Capacity per host, VMs and containers together | **partial** — `capacity`: the estate's nodes; hypervisors reached only over their API are not in it | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V5 | Merged live event stream across platforms and engines | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V6 | Search across VMs and containers by name, label, image, address | **partial** — `search`: name, label, image, port, node; a VM's address is not collected | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V7 | Host onboarding as one workflow (register, check, discover, ingest, probe, monitor) | **missing** — P4 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V8 | Host drain and retire with an approval gate | **partial** — `drain host`, `undrain host`, `retire host` (vift.enterprise): the VMs move through vvft, the containers are named as not moved, the host takes nothing new; no approval gate of its own | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V9 | AO's own workloads marked, not hidden (owner column) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V9 | AO's own workloads marked, not hidden (owner column) | **partial** — `inventory`: the class and owner columns, `--owner ao | customer` by the class (infra, service = AO's) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V10 | Rights per operation and scope, the same on CLI, REST and GUI | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V11 | Desired-state apply with a dry-run diff | **missing** — P5 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V12 | Placement advice with its reasons | **full** — `advise placement` (vift.enterprise): every host ranked from the inventory's capacity, each with its reasons | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -106,7 +106,7 @@ kind: analysis
 | | **Learning and fulfilment** (values, not grades) | |  |  |  |  |  |  |  |  |  |
 | LF1 | Concepts before a first run | **2** (the activity, its parameters) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF2.1 | GUI: list every VM and container of one host | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| LF3.1 | CLI: list every VM and container of one host | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF3.1 | CLI: list every VM and container of one host | `aoex vift inventory --host host:<name>` | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF4 | Time to learn: official training to operator (administrator) level | no course yet (acds) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF5 | Errors prevented before the run (E1–E8), checked after it (V) | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF6 | Same activity on every surface (CLI · GUI · workflow step · REST) | **4 of 4** for the built verbs — one table, one card | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
