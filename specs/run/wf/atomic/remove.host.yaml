@@ -14,7 +14,7 @@ variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   NAME: ''  # the host's name — how the hosts under management call it (host:<name>)
-  FORCE: 'false'  # also when the host still runs managed workloads (needs an approval) — true | false
+  FORCE: 'false'  # also when the inventory still lists workloads on the host, or does not answer: the workloads stay where they run — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none

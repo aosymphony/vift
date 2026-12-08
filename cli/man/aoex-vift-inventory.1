@@ -2,13 +2,13 @@
 .el .ds Aq '
 .TH aoex-vift-inventory 1  "aoex-vift-inventory " 
 .SH NAME
-aoex\-vift\-inventory \- Every VM and container on the registered platforms, live
+aoex\-vift\-inventory \- Every VM and container of the estate, in one list, filtered by host, label, kind, state and owner
 .SH SYNOPSIS
 \fBaoex\-vift\-inventory\fR [\fB\-\-host\fR] [\fB\-\-label\fR] [\fB\-\-kind\fR] [\fB\-\-state\fR] [\fB\-\-owner\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Every VM and container on the registered platforms, live.
+Every VM and container of the estate, in one list, filtered by host, label, kind, state and owner.
 .PP
-The VMs, OCI containers, system containers, sandboxed containers, HPC instances and Wasm modules of every registered platform in one listing: name, kind, host, platform, state, resources, owner and the asset id in uasm. `\-\-kind` filters the listing.
+The VMs and containers of every platform and engine the estate inventory holds (aoex invt list workloads) in one listing: kind, name, state, host, platform, class and owner. `\-\-host` keeps the workloads of one host, `\-\-label` those that carry the label, `\-\-kind` vm, container or a container engine\*(Aqs type (oci · system · sandbox · hpc · wasm), `\-\-state` one state, `\-\-owner` the customer\*(Aqs workloads (customer) or AO\*(Aqs own (ao: the classes infra and service).
 .SH OPTIONS
 .TP
 \fB\-\-host\fR \fI<HOST>\fR
@@ -18,7 +18,7 @@ only this host (host:<name>); empty = every host
 a label k=v (env=prod, site=fra1); repeatable
 .TP
 \fB\-\-kind\fR \fI<KIND>\fR
-only workloads of this kind: vm · oci · system · sandbox · hpc · wasm; empty = every kind
+only workloads of this kind: vm · container · a container engine\*(Aqs type (oci · system · sandbox · hpc · wasm); empty = every kind
 .TP
 \fB\-\-state\fR \fI<STATE>\fR
 only workloads in this state (running, stopped, paused …); empty = every state

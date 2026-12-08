@@ -478,15 +478,21 @@ commands:
         - text
         - json
   inventory:
-    about: Every VM and container on the registered platforms, live
+    about: |-
+      Every VM and container of the estate, in one list, filtered by
+      host, label, kind, state and owner
     about_long: |-
-      Every VM and container on the registered platforms, live.
+      Every VM and container of the estate, in one list, filtered by
+      host, label, kind, state and owner.
 
-      The VMs, OCI containers, system containers, sandboxed
-      containers, HPC instances and Wasm modules of every registered
-      platform in one listing: name, kind, host, platform, state,
-      resources, owner and the asset id in uasm. `--kind` filters the
-      listing.
+      The VMs and containers of every platform and engine the estate
+      inventory holds (aoex invt list workloads) in one listing: kind,
+      name, state, host, platform, class and owner. `--host` keeps the
+      workloads of one host, `--label` those that carry the label,
+      `--kind` vm, container or a container engine's type (oci ·
+      system · sandbox · hpc · wasm), `--state` one state,
+      `--owner` the customer's workloads (customer) or AO's own (ao:
+      the classes infra and service).
     parameters:
       host:
         help: |-
@@ -501,8 +507,9 @@ commands:
         repeatable: true
       kind:
         help: |-
-          only workloads of this kind: vm · oci · system ·
-          sandbox · hpc · wasm; empty = every kind
+          only workloads of this kind: vm · container · a
+          container engine's type (oci · system · sandbox · hpc
+          · wasm); empty = every kind
         type: string
         value: KIND
       state:
@@ -627,8 +634,9 @@ commands:
             required: true
           force:
             help: |-
-              also when the host still runs managed workloads (needs
-              an approval)
+              also when the inventory still lists workloads on the
+              host, or does not answer: the workloads stay where they
+              run
           output:
             help: |-
               text for a person, json for a program
@@ -931,7 +939,9 @@ commands:
             parameters:
             - output
           inventory:
-            about: Every VM and container on the registered platforms, live
+            about: |-
+              Every VM and container of the estate, in one list, filtered by
+              host, label, kind, state and owner
             parameters:
             - host
             - label
