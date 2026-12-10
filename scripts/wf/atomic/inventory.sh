@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # inventory.sh — standalone shell form of ../../../specs/run/wf/atomic/inventory.yaml.
-# Every VM and container on the registered platforms, live
+# Every VM and container of the estate, in one list, filtered by host,
+# label, kind, state and owner
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --host, --label, --kind, --state, --owner, --output, --time-limit,
