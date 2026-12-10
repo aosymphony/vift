@@ -18,6 +18,7 @@ description: |-
 runner: shell
 variables:
   OUTPUT: 'text'   # --output: text for a person, json for a program
+  WORK: '${AO_DATA}/scratch/vift/suite-members-and-self-test/${AO_RUN_ID}'   # the run's scratch: the members' answers
 tasks:
 - name: members
   command: >-
@@ -38,7 +39,8 @@ tasks:
     aoex vift docs --output "${OUTPUT}"
 - name: the-members-info
   command: >-
-    for m in vvft vcft; do aoex "$m" info --output "${OUTPUT}" | head -6; echo; done
+    aoex util create directory --directory "${WORK}" &&
+    for m in vvft vcft; do aoex "$m" info --output "${OUTPUT}" > "${WORK}/$m-info.txt" && aoex util show file --file "${WORK}/$m-info.txt" --lines 6 || exit 1; done
 edges:
 - from: members
   to: info
