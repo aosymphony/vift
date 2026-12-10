@@ -423,7 +423,7 @@ fn setting(env: &str) -> Option<String> {
 
 /// The value of `name` in the text of an env file; the last line wins.
 pub fn of_env_file(text: &str, name: &str) -> Option<String> {
-    text.lines().filter_map(|l| l.trim().trim_start_matches("export ").split_once('=')).filter(|(k, _)| k.trim() == name).map(|(_, v)| v.trim().trim_matches(['"', '\'']).to_string()).filter(|v| !v.is_empty()).next_back()
+    fndn_prim::read::EnvMap::parse(text).given(name).map(str::to_string)
 }
 
 /// One TCP connection to the address: (answered, what was seen).
@@ -623,8 +623,9 @@ mod tests {
         let (ok, seen) = answers(&format!("127.0.0.1:{port}"), 1, 2);
         assert!(ok, "{seen}");
         drop(l);
-        let (ok, _) = answers(&format!("127.0.0.1:{port}"), 1, 2);
-        assert!(!ok);
+        // a port just closed may be taken by another process of the host at once: one of a few fresh closed ports must refuse
+        let refused = std::iter::once(port).chain((0..4).map(|_| std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port())).any(|p| !answers(&format!("127.0.0.1:{p}"), 1, 2).0);
+        assert!(refused);
     }
 
     #[test]
