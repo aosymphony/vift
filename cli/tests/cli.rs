@@ -5,6 +5,9 @@
 //! * a command not built yet is refused with its catalogued message
 //!   (VIFT1001E, its phase) and exit 2 — nothing is done;
 //! * the built verbs answer: info, docs, config, check, members;
+//! * the hosts under management, the platforms on them and the combined
+//!   inventory, against a stand-in of `aoex` (the inventory's answers from
+//!   files): the register kept, the filters, the checks, the refusals;
 //! * the shared verbs work: `policy` (ao-clap) and `serve` (the REST API).
 
 use std::io::{Read, Write};
@@ -59,8 +62,8 @@ fn help_lists_every_command_and_serve() {
 #[test]
 fn a_command_not_built_yet_is_refused_with_its_message() {
     let e = Estate::new();
-    // the command, and the other order of its words (`host add`)
-    for argv in [["add", "host"], ["host", "add"]] {
+    // the one command of phase P1 left: the merged event stream
+    for argv in [vec!["events"], vec!["events", "--host", "host:kvm1", "--follow"]] {
         let o = e.run(&argv);
         assert_eq!(o.status.code(), Some(2), "{}", text(&o));
         let t = text(&o);
@@ -68,7 +71,7 @@ fn a_command_not_built_yet_is_refused_with_its_message() {
         assert!(o.stdout.is_empty(), "nothing on stdout: {t}");
     }
     // its help still shows the command
-    let h = e.run(&["add", "host", "--help"]);
+    let h = e.run(&["events", "--help"]);
     assert!(h.status.success(), "{}", text(&h));
 }
 
@@ -197,4 +200,146 @@ fn search_and_capacity_ask_the_inventory() {
     assert!(asked(&["search", "--text", "web ao02"]).contains("invt list workloads --text web ao02"));
     let gone = e.cmd(&["capacity"]).env("AOEX_AO_BIN", "/nowhere/aoex").output().unwrap();
     assert!(gone.status.code() == Some(1) && text(&gone).contains("VIFT1011E"), "{}", text(&gone));
+}
+
+/// The stand-in of `aoex` (specs/test/cli/fixtures/stand-in-aoex.sh): the
+/// inventory's answers from the files of `dir`.
+fn stand_in(e: &Estate, args: &[&str], dir: &std::path::Path) -> Output {
+    e.cmd(args).env("AO_VIFT_AOEX", concat!(env!("CARGO_MANIFEST_DIR"), "/../specs/test/cli/fixtures/stand-in-aoex.sh")).env("STAND_IN", dir).output().unwrap()
+}
+
+fn json(o: &Output) -> serde_json::Value {
+    serde_json::from_slice(&o.stdout).unwrap_or_else(|e| panic!("not JSON ({e}): {}", text(o)))
+}
+
+// tests: add host, update host, list hosts, show host, remove host
+#[test]
+fn the_host_register_is_kept_changed_and_emptied() {
+    let e = Estate::new();
+    let d = e.0.path().join("stand-in");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("platforms.json"), r#"{"platforms":[{"uri":"libvirt+ssh://kvm1/system","name":"kvm1-libvirt","kind":"vm","type":"libvirt","node":"","connected":true,"connection":"vvft","vms":2,"containers":0},{"uri":"podman:///user","name":"kvm1-podman","kind":"container","type":"podman","node":"","connected":false,"connection":"NOT CONNECTED: needs vcft","vms":0,"containers":1},{"uri":"libvirt+ssh://kvm2/system","name":"kvm2-libvirt","kind":"vm","type":"libvirt","node":"kvm2","connected":true,"connection":"vvft","vms":1,"containers":0}]}"#).unwrap();
+    std::fs::write(d.join("workloads.json"), r#"{"workloads":[{"kind":"vm","name":"web1","state":"running","node":"kvm1","platform_name":"kvm1-libvirt","class":"lab","owner":"ada","labels":{"env":"prod"}},{"kind":"container","name":"cache","state":"exited","node":"kvm1","platform_name":"kvm1-podman","class":"service","owner":"","labels":{}},{"kind":"vm","name":"db1","state":"running","node":"kvm2","platform_name":"kvm2-libvirt","class":"","owner":"","labels":{}}],"not_collected":[]}"#).unwrap();
+    // nothing registered: the list says so, a host that is none is refused by name
+    let o = stand_in(&e, &["list", "hosts"], &d);
+    assert!(o.status.success() && text(&o).contains("no host under management"), "{}", text(&o));
+    let o = stand_in(&e, &["show", "host", "--name", "kvm1"], &d);
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(text(&o).contains("host:kvm1 is not under management"), "{}", text(&o));
+    // registered: with or without the prefix it is one host; twice is refused
+    let o = stand_in(&e, &["add", "host", "--name", "host:kvm1", "--address", "root@kvm1.example", "--connection", "kvm1-podman", "--label", "env=prod", "--label", "site=fra1", "--output", "json"], &d);
+    assert!(o.status.success(), "{}", text(&o));
+    let v = json(&o);
+    assert_eq!((v["host"].as_str(), v["address"].as_str(), v["labels"]["site"].as_str()), (Some("host:kvm1"), Some("root@kvm1.example"), Some("fra1")), "{v}");
+    let o = stand_in(&e, &["add", "host", "--name", "kvm1"], &d);
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(text(&o).contains("under management already"), "{}", text(&o));
+    assert!(stand_in(&e, &["add", "host", "--name", "kvm2", "--label", "env=test"], &d).status.success());
+    let o = stand_in(&e, &["add", "host", "--name", "kvm 3"], &d);
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    // the register is the family's file, for its owner alone
+    let reg = e.0.path().join("data/vift/hosts.json");
+    assert!(reg.is_file(), "{}", reg.display());
+    assert_eq!(std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&reg).unwrap().permissions()) & 0o777, 0o600);
+    // the list, and its label filter
+    let v = json(&stand_in(&e, &["list", "hosts", "--output", "json"], &d));
+    assert_eq!(v["hosts"].as_array().unwrap().iter().map(|h| h["name"].as_str().unwrap()).collect::<Vec<_>>(), ["kvm1", "kvm2"]);
+    let v = json(&stand_in(&e, &["list", "hosts", "--label", "env=prod", "--output", "json"], &d));
+    assert_eq!(v["hosts"].as_array().unwrap().len(), 1, "{v}");
+    assert!(text(&stand_in(&e, &["list", "hosts"], &d)).contains("host:kvm2"));
+    // changed: a label set, one taken away, the address; nothing given is refused
+    let v = json(&stand_in(&e, &["update", "host", "--name", "kvm1", "--address", "kvm1.example:2222", "--label", "site=", "--label", "rack=r7", "--output", "json"], &d));
+    assert_eq!((v["address"].as_str(), v["labels"]["rack"].as_str(), v["labels"].get("site")), (Some("kvm1.example:2222"), Some("r7"), None), "{v}");
+    assert_eq!(v["connections"][0], "kvm1-podman", "the connections stay: {v}");
+    assert_eq!(stand_in(&e, &["update", "host", "--name", "kvm1"], &d).status.code(), Some(1));
+    assert_eq!(stand_in(&e, &["update", "host", "--name", "nowhere", "--address", "x"], &d).status.code(), Some(1));
+    // one host: its record and the platforms on it — by the URI's host and by its connection
+    let v = json(&stand_in(&e, &["show", "host", "--name", "host:kvm1", "--output", "json"], &d));
+    assert_eq!(v["platforms"].as_array().unwrap().iter().map(|p| p["name"].as_str().unwrap()).collect::<Vec<_>>(), ["kvm1-libvirt", "kvm1-podman"], "{v}");
+    assert!(text(&stand_in(&e, &["show", "host", "--name", "kvm1"], &d)).contains("kvm1-podman"));
+    // removed: refused while the inventory lists workloads there, then with --force; a host with none goes
+    let o = stand_in(&e, &["remove", "host", "--name", "kvm1"], &d);
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(text(&o).contains("still runs 2 workload(s)") && text(&o).contains("vm web1"), "{}", text(&o));
+    let v = json(&stand_in(&e, &["remove", "host", "--name", "kvm1", "--force", "--output", "json"], &d));
+    assert_eq!((v["removed"].as_bool(), v["workloads_left"].as_array().map(Vec::len)), (Some(true), Some(2)), "{v}");
+    std::fs::write(d.join("workloads.json"), r#"{"workloads":[]}"#).unwrap();
+    assert!(text(&stand_in(&e, &["remove", "host", "--name", "kvm2"], &d)).contains("host:kvm2 is out of management"));
+    let v = json(&stand_in(&e, &["list", "hosts", "--output", "json"], &d));
+    assert!(v["hosts"].as_array().unwrap().is_empty(), "{v}");
+    // the inventory silent: what runs there is not known — refused, unless forced
+    assert!(stand_in(&e, &["add", "host", "--name", "kvm9"], &d).status.success());
+    std::fs::remove_file(d.join("workloads.json")).unwrap();
+    let o = stand_in(&e, &["remove", "host", "--name", "kvm9"], &d);
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(text(&o).contains("the inventory does not answer"), "{}", text(&o));
+    assert!(stand_in(&e, &["remove", "host", "--name", "kvm9", "--force"], &d).status.success());
+}
+
+// tests: list platforms, show platform, inventory, check host
+#[test]
+fn the_platforms_the_inventory_and_the_check_of_a_host() {
+    let e = Estate::new();
+    let d = e.0.path().join("stand-in");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("platforms.json"), r#"{"platforms":[{"uri":"libvirt+ssh://kvm1/system","name":"kvm1-libvirt","kind":"vm","type":"libvirt","node":"","connected":true,"connection":"vvft","vms":2,"containers":0},{"uri":"podman:///user","name":"kvm1-podman","kind":"container","type":"podman","node":"","connected":false,"connection":"NOT CONNECTED: needs vcft","vms":0,"containers":1},{"uri":"libvirt+ssh://kvm2/system","name":"kvm2-libvirt","kind":"vm","type":"libvirt","node":"kvm2","connected":true,"connection":"vvft","vms":1,"containers":0}]}"#).unwrap();
+    std::fs::write(d.join("workloads.json"), r#"{"workloads":[{"kind":"vm","name":"web1","state":"running","node":"kvm1","platform_name":"kvm1-libvirt","class":"lab","owner":"ada","labels":{"env":"prod"}},{"kind":"container","name":"cache","state":"exited","node":"kvm1","platform_name":"kvm1-podman","class":"service","owner":"","labels":{}},{"kind":"vm","name":"db1","state":"running","node":"kvm2","platform_name":"kvm2-libvirt","class":"","owner":"","labels":{}}],"not_collected":[]}"#).unwrap();
+    // a listener stands in for the host's address
+    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("127.0.0.1:{}", l.local_addr().unwrap().port());
+    assert!(stand_in(&e, &["add", "host", "--name", "kvm1", "--address", &address, "--connection", "kvm1-libvirt", "--connection", "kvm1-podman"], &d).status.success());
+    // every platform of both members; one host's; a host never registered is a node's name
+    let v = json(&stand_in(&e, &["list", "platforms", "--output", "json"], &d));
+    assert_eq!(v["platforms"].as_array().unwrap().len(), 3, "{v}");
+    let v = json(&stand_in(&e, &["list", "platforms", "--host", "host:kvm1", "--output", "json"], &d));
+    assert_eq!(v["platforms"].as_array().unwrap().iter().map(|p| p["name"].as_str().unwrap()).collect::<Vec<_>>(), ["kvm1-libvirt", "kvm1-podman"], "{v}");
+    let v = json(&stand_in(&e, &["list", "platforms", "--host", "kvm2", "--output", "json"], &d));
+    assert_eq!(v["platforms"][0]["name"], "kvm2-libvirt", "{v}");
+    assert!(text(&stand_in(&e, &["list", "platforms"], &d)).lines().next().unwrap().starts_with("PLATFORM"));
+    // one platform: by its URI or its name, with its member and its host
+    let v = json(&stand_in(&e, &["show", "platform", "--target", "podman:///user", "--output", "json"], &d));
+    assert_eq!((v["member"].as_str(), v["host"].as_str(), v["connected"].as_bool()), (Some("vcft"), Some("host:kvm1"), Some(false)), "{v}");
+    assert!(text(&stand_in(&e, &["show", "platform", "--target", "kvm1-libvirt"], &d)).contains("member      vvft"));
+    let o = stand_in(&e, &["show", "platform", "--target", "hyperv://nowhere"], &d);
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(text(&o).contains("aoex vift list platforms"), "{}", text(&o));
+    // the combined inventory and its filters
+    let names = |args: &[&str]| -> Vec<String> {
+        let mut a = vec!["inventory"];
+        a.extend(args);
+        a.extend(["--output", "json"]);
+        json(&stand_in(&e, &a, &d))["workloads"].as_array().unwrap().iter().map(|w| w["name"].as_str().unwrap().to_string()).collect()
+    };
+    assert_eq!(names(&[]), ["web1", "cache", "db1"]);
+    assert_eq!(names(&["--host", "host:kvm1"]), ["web1", "cache"]);
+    assert_eq!(names(&["--kind", "vm", "--state", "running"]), ["web1", "db1"]);
+    assert_eq!(names(&["--kind", "container"]), ["cache"]);
+    assert_eq!(names(&["--owner", "ao"]), ["cache"]);
+    assert_eq!(names(&["--owner", "customer", "--label", "env=prod"]), ["web1"]);
+    assert_eq!(stand_in(&e, &["inventory", "--owner", "nobody"], &d).status.code(), Some(1));
+    assert!(text(&stand_in(&e, &["inventory", "--host", "kvm2"], &d)).contains("db1"));
+    // the check: the address answers, one connection is connected, one is not → exit 1 with each named
+    let o = stand_in(&e, &["check", "host", "--name", "kvm1", "--output", "json"], &d);
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    let v = json(&o);
+    let by: std::collections::BTreeMap<String, bool> = v["checks"].as_array().unwrap().iter().map(|c| (c["what"].as_str().unwrap().to_string(), c["ok"].as_bool().unwrap())).collect();
+    assert_eq!(by.get(&format!("address {address}")), Some(&true), "{v}");
+    assert_eq!((by.get("connection kvm1-libvirt"), by.get("connection kvm1-podman")), (Some(&true), Some(&false)), "{v}");
+    // all good: exit 0
+    assert!(stand_in(&e, &["update", "host", "--name", "kvm1", "--connection", "kvm1-libvirt"], &d).status.success());
+    let o = stand_in(&e, &["check", "host", "--name", "kvm1"], &d);
+    assert!(o.status.success() && text(&o).contains("answers on its address and every connection"), "{}", text(&o));
+    // the address gone: exit 1; a setting that is no port is refused by name
+    drop(l);
+    assert_eq!(stand_in(&e, &["check", "host", "--name", "kvm1"], &d).status.code(), Some(1));
+    let o = e.cmd(&["check", "host", "--name", "kvm1"]).env("AO_VIFT_HOSTS_CHECK_PORT", "ssh").output().unwrap();
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(text(&o).contains("vift.hosts.check-port"), "{}", text(&o));
+    // the inventory silent: the lists say so
+    std::fs::remove_file(d.join("platforms.json")).unwrap();
+    let o = stand_in(&e, &["list", "platforms"], &d);
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(text(&o).contains("the inventory does not answer"), "{}", text(&o));
+    let v = json(&stand_in(&e, &["show", "host", "--name", "kvm1", "--output", "json"], &d));
+    assert!(v["platforms"].is_null() && v["inventory"].as_str().unwrap().starts_with("does not answer"), "{v}");
 }

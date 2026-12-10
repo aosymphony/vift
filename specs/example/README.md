@@ -20,4 +20,5 @@ Run one with `scripts/aoex.sh vift example <name>`, all of them with `scripts/ao
 
 ## Notes
 
-- The host and estate commands (add host, inventory, capacity, events, search) are phase P1 — they answer "not built yet" and get their examples when built.
+- The host, platform and inventory commands have no example card here; scenario `hosts-and-platforms` shows them against a stand-in of the inventory.
+- `events` is phase P1 — it answers "not built yet" and gets its example when built.

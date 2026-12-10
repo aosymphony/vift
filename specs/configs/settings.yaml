@@ -65,3 +65,43 @@ settings:
       - { value: default, gives: "automatic: fast unless a step needs the scheduler" }
       - { value: "no", gives: "every step of vift takes a slot and leaves a job record" }
     applies: [next-command, "restart:ao-wfen.service"]
+  - key: vift.hosts.check-port
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/vift/hosts.env
+    env: AO_VIFT_HOSTS_CHECK_PORT
+    label: check port
+    type: int
+    min: 1
+    max: 65535
+    default: 22
+    help: >-
+      The TCP port `aoex vift check host` connects to when the host's address
+      names none (`kvm1.example`); an address with a port (`kvm1.example:2222`)
+      is checked on its own. Read from the environment
+      (AO_VIFT_HOSTS_CHECK_PORT), then from $AO_HOME/config/vift/hosts.env.
+    examples:
+      - { value: 22, gives: "the SSH port: a host that takes SSH answers" }
+      - { value: 5986, gives: "WinRM over HTTPS, for an estate of Windows hosts" }
+    applies: [next-command]
+  - key: vift.hosts.check-timeout
+    group: connections
+    scope: estate
+    store: env-file
+    file: config/vift/hosts.env
+    env: AO_VIFT_HOSTS_CHECK_TIMEOUT
+    label: check timeout (seconds)
+    type: int
+    min: 1
+    max: 300
+    default: 5
+    help: >-
+      How many seconds `aoex vift check host` waits for the host's address to
+      take a connection before the check counts as failed. Read from the
+      environment (AO_VIFT_HOSTS_CHECK_TIMEOUT), then from
+      $AO_HOME/config/vift/hosts.env.
+    examples:
+      - { value: 5, gives: "a host in the same network answers well within it" }
+      - { value: 30, gives: "hosts behind a slow link" }
+    applies: [next-command]

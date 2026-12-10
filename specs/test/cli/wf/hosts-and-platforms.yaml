@@ -1,0 +1,84 @@
+# AO workflow — scenario: hosts-and-platforms
+#
+# THE SUITE'S OWN LISTS against a stand-in `aoex` (fixtures/stand-in-aoex.sh:
+# the inventory's answers from files, every call recorded) — never a host.
+# Two hosts are registered with their address, connections and labels, one
+# is changed; the list is filtered by a label; a host shows the platforms
+# and engines on it — found by the URI's host and by a connection's name;
+# the platforms of both members stand in one list, one platform is shown
+# with its member and its host; the combined inventory is filtered by host,
+# kind, state, label and owner; the check of a host names what does not
+# answer; a dry run registers nothing; a host with workloads is not removed
+# without --force.
+name: hosts-and-platforms
+description: |-
+  Scenario: the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the refusals and a dry run
+runner: shell
+variables:
+  WORK: ''      # the stand-in's files and the answers. Required.
+  FIXTURES: ''  # the committed fixtures dir. Required.
+sandbox:
+  env:
+    AO_HOME: $CASE_TMP/ao-home
+    AO_DATA: $CASE_TMP/ao-data
+    STAND_IN: $CASE_TMP/work
+  dirs: ['$WORK', '$CASE_TMP/ao-home', '$CASE_TMP/ao-data']
+tier: single
+tasks:
+- name: the-stand-in
+  command: >-
+    aoex util write file --file "${WORK}/platforms.json" --text '{"platforms":[{"uri":"libvirt+ssh://kvm1/system","name":"kvm1-libvirt","kind":"vm","type":"libvirt","node":"","connected":true,"connection":"vvft","vms":2,"containers":0},{"uri":"podman:///user","name":"kvm1-podman","kind":"container","type":"podman","node":"","connected":false,"connection":"NOT CONNECTED: needs vcft","vms":0,"containers":1},{"uri":"libvirt+ssh://kvm2/system","name":"kvm2-libvirt","kind":"vm","type":"libvirt","node":"kvm2","connected":true,"connection":"vvft","vms":1,"containers":0}]}' > /dev/null
+    && aoex util write file --file "${WORK}/workloads.json" --text '{"workloads":[{"kind":"vm","name":"web1","state":"running","node":"kvm1","platform_name":"kvm1-libvirt","class":"lab","owner":"ada","labels":{"env":"prod"}},{"kind":"container","name":"cache","state":"exited","node":"kvm1","platform_name":"kvm1-podman","class":"service","owner":"","labels":{}},{"kind":"vm","name":"db1","state":"running","node":"kvm2","platform_name":"kvm2-libvirt","class":"","owner":"","labels":{}}],"not_collected":[]}' > /dev/null
+- name: register-and-change
+  depends_on: [the-stand-in]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex vift list hosts > "${WORK}/none.txt"; aoex util check text --file "${WORK}/none.txt" --contains 'no host under management';
+    aoex vift add host --name kvm1 --dry-run > "${WORK}/dry.txt" 2>&1; aoex vift list hosts --output json > "${WORK}/dry.json"; aoex util assert --file "${WORK}/dry.json" --path hosts --len 0;
+    aoex vift add host --name host:kvm1 --address root@kvm1.example --connection kvm1-podman --label env=prod --label site=fra1 --output json > "${WORK}/add.json";
+    aoex util assert --file "${WORK}/add.json" --path host --eq host:kvm1; aoex util assert --file "${WORK}/add.json" --path labels.site --eq fra1;
+    aoex util check command --exit 1 --contains 'under management already' -- aoex vift add host --name kvm1;
+    aoex vift add host --name kvm2 --label env=test > /dev/null;
+    aoex vift update host --name kvm1 --address kvm1.example:2222 --label site= --label rack=r7 --output json > "${WORK}/update.json";
+    aoex util assert --file "${WORK}/update.json" --path address --eq kvm1.example:2222; aoex util assert --file "${WORK}/update.json" --path labels.rack --eq r7; aoex util assert --file "${WORK}/update.json" --path connections.0 --eq kvm1-podman;
+    aoex util check command --exit 1 --contains 'not under management' -- aoex vift update host --name nowhere --address x;
+    aoex vift list hosts --output json > "${WORK}/hosts.json"; aoex util assert --file "${WORK}/hosts.json" --path hosts --len 2;
+    aoex vift list hosts --label env=prod --output json > "${WORK}/prod.json"; aoex util assert --file "${WORK}/prod.json" --path hosts --len 1; aoex util assert --file "${WORK}/prod.json" --path hosts.0.name --eq kvm1
+- name: the-platforms-on-a-host
+  depends_on: [register-and-change]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex vift show host --name kvm1 --output json > "${WORK}/show.json";
+    aoex util assert --file "${WORK}/show.json" --path platforms --len 2; aoex util assert --file "${WORK}/show.json" --path platforms.0.name --eq kvm1-libvirt; aoex util assert --file "${WORK}/show.json" --path platforms.1.name --eq kvm1-podman;
+    aoex vift list platforms --output json > "${WORK}/platforms-all.json"; aoex util assert --file "${WORK}/platforms-all.json" --path platforms --len 3;
+    aoex vift list platforms --host host:kvm2 --output json > "${WORK}/platforms-kvm2.json"; aoex util assert --file "${WORK}/platforms-kvm2.json" --path platforms --len 1; aoex util assert --file "${WORK}/platforms-kvm2.json" --path platforms.0.name --eq kvm2-libvirt;
+    aoex vift list platforms > "${WORK}/platforms.txt"; aoex util check text --file "${WORK}/platforms.txt" --matches '^PLATFORM +KIND +TYPE'; aoex util check text --file "${WORK}/platforms.txt" --contains 'kvm1-podman';
+    aoex vift show platform --target podman:///user --output json > "${WORK}/platform.json";
+    aoex util assert --file "${WORK}/platform.json" --path member --eq vcft; aoex util assert --file "${WORK}/platform.json" --path host --eq host:kvm1; aoex util assert --file "${WORK}/platform.json" --path connected --eq false;
+    aoex util check command --exit 1 --contains 'aoex vift list platforms' -- aoex vift show platform --target hyperv://nowhere;
+    aoex util check text --file "${WORK}/calls" --contains 'invt list platforms --json'
+- name: the-combined-inventory
+  depends_on: [register-and-change]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex vift inventory --output json > "${WORK}/inv.json"; aoex util assert --file "${WORK}/inv.json" --path workloads --len 3;
+    aoex vift inventory --host host:kvm1 --output json > "${WORK}/inv-kvm1.json"; aoex util assert --file "${WORK}/inv-kvm1.json" --path workloads --len 2;
+    aoex vift inventory --kind vm --state running --output json > "${WORK}/inv-vm.json"; aoex util assert --file "${WORK}/inv-vm.json" --path workloads --len 2; aoex util assert --file "${WORK}/inv-vm.json" --path workloads.1.name --eq db1;
+    aoex vift inventory --owner ao --output json > "${WORK}/inv-ao.json"; aoex util assert --file "${WORK}/inv-ao.json" --path workloads --len 1; aoex util assert --file "${WORK}/inv-ao.json" --path workloads.0.name --eq cache;
+    aoex vift inventory --owner customer --label env=prod --output json > "${WORK}/inv-prod.json"; aoex util assert --file "${WORK}/inv-prod.json" --path workloads.0.name --eq web1; aoex util assert --file "${WORK}/inv-prod.json" --path workloads --len 1;
+    aoex vift inventory --host kvm2 > "${WORK}/inv.txt"; aoex util check text --file "${WORK}/inv.txt" --matches '^vm +db1 +running +kvm2';
+    aoex util check command --exit 1 --contains 'customer or ao' -- aoex vift inventory --owner nobody
+- name: check-and-remove
+  depends_on: [the-platforms-on-a-host, the-combined-inventory]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex vift update host --name kvm1 --address 127.0.0.1:1 --connection kvm1-libvirt --connection kvm1-podman > /dev/null;
+    rc=0; aoex vift check host --name kvm1 --output json > "${WORK}/check.json" || rc=$?; test "$rc" -eq 1;
+    aoex util assert --file "${WORK}/check.json" --path ok --eq false; aoex util assert --file "${WORK}/check.json" --path checks --len 3;
+    aoex util assert --file "${WORK}/check.json" --path checks.0.ok --eq false; aoex util assert --file "${WORK}/check.json" --path checks.1.ok --eq true; aoex util assert --file "${WORK}/check.json" --path checks.2.ok --eq false;
+    aoex util assert --file "${WORK}/check.json" --path checks.2.detail --contains 'not connected';
+    aoex util check command --exit 1 --contains 'still runs 2 workload(s)' -- aoex vift remove host --name kvm1;
+    aoex vift remove host --name kvm1 --force --output json > "${WORK}/removed.json"; aoex util assert --file "${WORK}/removed.json" --path removed --eq true; aoex util assert --file "${WORK}/removed.json" --path workloads_left --len 2;
+    aoex util write file --file "${WORK}/workloads.json" --text '{"workloads":[]}' > /dev/null;
+    aoex vift remove host --name kvm2 > "${WORK}/gone.txt"; aoex util check text --file "${WORK}/gone.txt" --contains 'host:kvm2 is out of management';
+    aoex vift list hosts --output json > "${WORK}/empty.json"; aoex util assert --file "${WORK}/empty.json" --path hosts --len 0

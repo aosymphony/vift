@@ -13,18 +13,18 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | suite | where | tests |
 |---|---|---|
-| CLI scenarios | `specs/test/cli/scenarios.tab` | 5 cases in 5 scenario files |
+| CLI scenarios | `specs/test/cli/scenarios.tab` | 6 cases in 6 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 2 |
-| CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 3 |
-| unit tests | `#[test]` in the crates' `src/` | 31 |
-| integration tests | `#[test]` in the crates' `tests/` | 10 |
+| CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 4 |
+| unit tests | `#[test]` in the crates' `src/` | 39 |
+| integration tests | `#[test]` in the crates' `tests/` | 12 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 0 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vift` | 7 | 10 | 0 |
+| `aoex-vift` | 15 | 12 | 0 |
 | `vift-enterprise` | 4 | 0 | 0 |
 | `vift-lib-core` | 20 | 0 | 0 |
 
@@ -38,10 +38,12 @@ A scenario with cases names them; `exit` in the check column means only the exit
 
 | command | kind | test | check | what it proves |
 |---|---|---|---|---|
-| `add host` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `add host` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
+| `add host` | unit | `aoex-vift` `a_name_is_the_same_with_and_without_its_prefix_and_labels_are_k_v` | test | a name is the same with and without its prefix and labels are k v |
 | `add host` | unit | `vift-lib-core` `add_host_takes_the_name_address_connections_and_labels` | test | add host takes the name address connections and labels |
 | `add host` | unit | `vift-lib-core` `update_host_takes_what_add_host_takes` | test | update host takes what add host takes |
-| `add host` | integration | `aoex-vift` `a_command_not_built_yet_is_refused_with_its_message` | test | a command not built yet is refused with its message |
+| `add host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
+| `add host` | integration | `aoex-vift` `the_host_register_is_kept_changed_and_emptied` | test | the host register is kept changed and emptied |
 | `advise placement` | cli | `hosts-and-estates` | asserted | drain, undrain and retire a host through vvft (stand-in), placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
 | `advise placement` | unit | `aoex-vift` `without_the_add_on_its_commands_are_refused_by_name` | test | without the add on its commands are refused by name |
 | `advise placement` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
@@ -53,11 +55,16 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `capacity` | integration | `aoex-vift` `search_and_capacity_ask_the_inventory` | test | search and capacity ask the inventory |
 | `check` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
 | `check` | cli | `suite-skeleton` | asserted | the vift suite and its members in phase P0 — the built verbs answer, a command not built yet is refused with its message and exit 2. |
-| `check` | cli | `unbuilt-commands` | exit | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `check` | unit | `vift-lib-core` `check_host_takes_the_name_and_is_not_the_self_test` | test | check host takes the name and is not the self test |
 | `check` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
-| `check host` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `check host` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
+| `check host` | unit | `aoex-vift` `the_host_and_the_port_of_an_address_and_of_a_uri` | test | the host and the port of an address and of a uri |
+| `check host` | unit | `aoex-vift` `check_host_reads_its_port_and_its_seconds_from_the_settings` | test | check host reads its port and its seconds from the settings |
+| `check host` | unit | `aoex-vift` `a_setting_is_read_from_the_lines_of_its_env_file` | test | a setting is read from the lines of its env file |
+| `check host` | unit | `aoex-vift` `a_listener_answers_and_a_closed_port_does_not` | test | a listener answers and a closed port does not |
 | `check host` | unit | `vift-lib-core` `check_host_takes_the_name_and_is_not_the_self_test` | test | check host takes the name and is not the self test |
+| `check host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
+| `check host` | integration | `aoex-vift` `the_platforms_the_inventory_and_the_check_of_a_host` | test | the platforms the inventory and the check of a host |
 | `config` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
 | `config` | unit | `vift-lib-core` `config_reads_every_setting_of_the_catalogue` | test | config reads every setting of the catalogue |
 | `config` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
@@ -86,32 +93,44 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `drop estate` | unit | `aoex-vift` `without_the_add_on_its_commands_are_refused_by_name` | test | without the add on its commands are refused by name |
 | `drop estate` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `drop estate` | unit | `vift-enterprise` `several_estates_are_searched_and_reported_and_one_unreached_is_named` | test | several estates are searched and reported and one unreached is named |
-| `events` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `events` | cli | `unbuilt-commands` | asserted | the vift command of phase P1 still to build (events), called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `events` | unit | `vift-lib-core` `events_follow_is_a_switch_and_the_stream_has_no_output_format` | test | events follow is a switch and the stream has no output format |
+| `events` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
+| `events` | integration | `aoex-vift` `a_command_not_built_yet_is_refused_with_its_message` | test | a command not built yet is refused with its message |
 | `get policy` | — | — | — | excluded by the test plan |
 | `info` | cli | `suite-skeleton` | asserted | the vift suite and its members in phase P0 — the built verbs answer, a command not built yet is refused with its message and exit 2. |
 | `info` | unit | `vift-lib-core` `an_unbuilt_command_is_found_by_its_words` | test | an unbuilt command is found by its words |
 | `info` | integration | `aoex-vift` `info_lists_every_command_with_its_phase` | test | info lists every command with its phase |
-| `inventory` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `inventory` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
+| `inventory` | unit | `aoex-vift` `the_inventory_filters_by_host_label_kind_state_and_owner` | test | the inventory filters by host label kind state and owner |
 | `inventory` | unit | `vift-lib-core` `inventory_filters_by_host_label_kind_state_and_owner` | test | inventory filters by host label kind state and owner |
+| `inventory` | integration | `aoex-vift` `the_platforms_the_inventory_and_the_check_of_a_host` | test | the platforms the inventory and the check of a host |
 | `list estates` | cli | `hosts-and-estates` | asserted | drain, undrain and retire a host through vvft (stand-in), placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
 | `list estates` | unit | `aoex-vift` `without_the_add_on_its_commands_are_refused_by_name` | test | without the add on its commands are refused by name |
 | `list estates` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `list estates` | unit | `vift-enterprise` `several_estates_are_searched_and_reported_and_one_unreached_is_named` | test | several estates are searched and reported and one unreached is named |
-| `list hosts` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `list hosts` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
 | `list hosts` | cli | `aoex:suites` (suites) | asserted | A SUITE IS THE UNION OF ITS MEMBERS (user 2026-12-04): `aoex mobs` and `aoex vift` show their members — installed or not, with the command that installs one — and their commands by task (the groups of suites.yaml) |
+| `list hosts` | unit | `aoex-vift` `a_name_is_the_same_with_and_without_its_prefix_and_labels_are_k_v` | test | a name is the same with and without its prefix and labels are k v |
 | `list hosts` | unit | `vift-lib-core` `list_hosts_filters_by_label` | test | list hosts filters by label |
 | `list hosts` | unit | `vift-lib-core` `list_platforms_filters_by_host` | test | list platforms filters by host |
+| `list hosts` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `list hosts` | integration | `aoex:suites` (suites) | asserted | A SUITE IS THE UNION OF ITS MEMBERS (user 2026-12-04): `aoex mobs` and `aoex vift` show their members — installed or not, with the command that installs one — and their commands by task (the groups of suites.yaml) |
-| `list platforms` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `list hosts` | integration | `aoex-vift` `the_host_register_is_kept_changed_and_emptied` | test | the host register is kept changed and emptied |
+| `list platforms` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
+| `list platforms` | unit | `aoex-vift` `a_platform_is_on_a_host_by_its_node_its_uri_or_a_connection` | test | a platform is on a host by its node its uri or a connection |
 | `list platforms` | unit | `vift-lib-core` `list_platforms_filters_by_host` | test | list platforms filters by host |
+| `list platforms` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
+| `list platforms` | integration | `aoex-vift` `the_platforms_the_inventory_and_the_check_of_a_host` | test | the platforms the inventory and the check of a host |
 | `members` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
 | `members` | cli | `suite-skeleton` | asserted | the vift suite and its members in phase P0 — the built verbs answer, a command not built yet is refused with its message and exit 2. |
 | `members` | unit | `aoex-vift` `members_are_vvft_and_vcft_and_a_member_nowhere_is_not_installed` | test | members are vvft and vcft and a member nowhere is not installed |
 | `members` | integration | `aoex-vift` `members_lists_vvft_and_vcft` | test | members lists vvft and vcft |
 | `members` | integration | `aoex-vift` `a_new_vm_and_a_new_container_are_handed_to_their_member_as_given` | test | a new vm and a new container are handed to their member as given |
-| `remove host` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `remove host` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
 | `remove host` | unit | `vift-lib-core` `remove_host_takes_the_name_and_force` | test | remove host takes the name and force |
+| `remove host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
+| `remove host` | integration | `aoex-vift` `the_host_register_is_kept_changed_and_emptied` | test | the host register is kept changed and emptied |
 | `report estates` | cli | `hosts-and-estates` | asserted | drain, undrain and retire a host through vvft (stand-in), placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
 | `report estates` | unit | `aoex-vift` `without_the_add_on_its_commands_are_refused_by_name` | test | without the add on its commands are refused by name |
 | `report estates` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
@@ -128,16 +147,25 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `search estates` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `search estates` | unit | `vift-enterprise` `several_estates_are_searched_and_reported_and_one_unreached_is_named` | test | several estates are searched and reported and one unreached is named |
 | `set policy` | — | — | — | excluded by the test plan |
-| `show host` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `show host` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
+| `show host` | unit | `aoex-vift` `a_platform_is_on_a_host_by_its_node_its_uri_or_a_connection` | test | a platform is on a host by its node its uri or a connection |
 | `show host` | unit | `vift-lib-core` `show_host_takes_the_name` | test | show host takes the name |
-| `show platform` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `show host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
+| `show host` | integration | `aoex-vift` `the_host_register_is_kept_changed_and_emptied` | test | the host register is kept changed and emptied |
+| `show platform` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
+| `show platform` | unit | `aoex-vift` `the_host_and_the_port_of_an_address_and_of_a_uri` | test | the host and the port of an address and of a uri |
 | `show platform` | unit | `vift-lib-core` `show_platform_takes_the_target_endpoint` | test | show platform takes the target endpoint |
+| `show platform` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
+| `show platform` | integration | `aoex-vift` `the_platforms_the_inventory_and_the_check_of_a_host` | test | the platforms the inventory and the check of a host |
 | `undrain host` | cli | `hosts-and-estates` | asserted | drain, undrain and retire a host through vvft (stand-in), placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
 | `undrain host` | unit | `aoex-vift` `without_the_add_on_its_commands_are_refused_by_name` | test | without the add on its commands are refused by name |
 | `undrain host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `undrain host` | unit | `vift-enterprise` `a_host_is_drained_through_the_members_and_retired_once_empty` | test | a host is drained through the members and retired once empty |
-| `update host` | cli | `unbuilt-commands` | asserted | the ten vift commands of phase P1 (hosts, platforms, inventory, events), each called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
+| `update host` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
+| `update host` | unit | `aoex-vift` `a_name_is_the_same_with_and_without_its_prefix_and_labels_are_k_v` | test | a name is the same with and without its prefix and labels are k v |
 | `update host` | unit | `vift-lib-core` `update_host_takes_what_add_host_takes` | test | update host takes what add host takes |
+| `update host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
+| `update host` | integration | `aoex-vift` `the_host_register_is_kept_changed_and_emptied` | test | the host register is kept changed and emptied |
 
 ## 3. The test plan and its policies
 

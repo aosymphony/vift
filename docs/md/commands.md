@@ -16,15 +16,15 @@ topic: commands
 
 | Command | Sub-command | Group | Purpose | Phase |
 |---|---|---|---|---|
-| `add` | `host` | execute | Register a host under management: its address, its connections, its labels | P1 |
-| `list` | `hosts` | execute | List the hosts under management | P1 |
-| `show` | `host` | execute | One host: its connections, the platforms and engines on it, its labels | P1 |
-| `update` | `host` | execute | Change a host's address, connections or labels | P1 |
-| `remove` | `host` | execute | Take a host out of management (its workloads stay where they run) | P1 |
-| `check` | `host` | execute | Check that a host answers on each of its connections | P1 |
-| `list` | `platforms` | execute | List every platform and engine on every host, of both members | P1 |
-| `show` | `platform` | execute | One platform or engine: its provider, its connection, its state | P1 |
-| `inventory` |  | execute | Every VM and container on the registered platforms, live | P1 |
+| `add` | `host` | execute | Register a host under management: its address, its connections, its labels | P0 |
+| `list` | `hosts` | execute | List the hosts under management | P0 |
+| `show` | `host` | execute | One host: its connections, the platforms and engines on it, its labels | P0 |
+| `update` | `host` | execute | Change a host's address, connections or labels | P0 |
+| `remove` | `host` | execute | Take a host out of management (its workloads stay where they run) | P0 |
+| `check` | `host` | execute | Check that a host answers on each of its connections | P0 |
+| `list` | `platforms` | execute | List every platform and engine on every host, of both members | P0 |
+| `show` | `platform` | execute | One platform or engine: its provider, its connection, its state | P0 |
+| `inventory` |  | execute | Every VM and container of the estate, in one list, filtered by host, label, kind, state and owner (the inventory's `aoex invt list workloads`) | P0 |
 | `create` | `vm` | execute | Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters | P0 |
 | `create` | `container` | execute | Create a container on an engine — handed to `aoex vcft create container` with the same parameters | P0 |
 | `capacity` |  | execute | CPU, memory and storage per node: what it has, what its VMs are given, what is free (the inventory's `aoex invt list capacity`) | P0 |
@@ -53,7 +53,13 @@ aoex vift create container --target podman:///user/web --image docker.io/library
 - `aoex vift members`, `capacity` and `search` answer today.
 - `aoex vift create vm` and `create container` ask for the platform (`--target <platform-uri>/<name>`) and hand the call to vvft or vcft as it was given: the same parameters, checks, refusals and dry run; a container engine for a VM, or a VM platform for a container, is refused by name.
 - The suite's window has the same entry: ✚ New VM and ✚ New container open the member's own form.
-- `aoex vift inventory --host host:kvm1` answers "not built yet" with its phase and exits 2.
+- `aoex vift add host --name kvm1 --address root@kvm1.example --connection kvm1-libvirt --label env=prod` registers a host; `update host` changes it (`--label site=` takes a label away), `remove host` is refused while the inventory lists workloads on it (`--force`: they stay where they run).
+- The host register is `$AO_DATA/vift/hosts.json`; a host is named `host:<name>` or `<name>`.
+- `aoex vift show host --name kvm1` lists the platforms and engines on the host: those whose node is the host, whose URI names the host or its address, or that are one of its connections.
+- `aoex vift check host --name kvm1` opens one TCP connection to the host's address (settings `vift.hosts.check-port`, `vift.hosts.check-timeout`) and reads each connection's state from the inventory; it exits 1 and names what does not answer.
+- `aoex vift list platforms` and `show platform --target <uri|name>` read the inventory's platforms of both members (`aoex invt list platforms`).
+- `aoex vift inventory --host host:kvm1 --kind vm --state running --owner customer` filters the inventory's workloads; `--owner ao` keeps the classes infra and service.
+- `aoex vift events` answers "not built yet" with its phase and exits 2.
 
 ## The suite's compound cards (target)
 
