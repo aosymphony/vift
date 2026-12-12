@@ -271,8 +271,8 @@ mod tests {
         assert_eq!(
             built,
             [
-                "add host", "list hosts", "list platforms", "list estates", "create vm", "create container", "show host", "show platform", "update host", "remove host", "inventory", "capacity", "search", "search estates", "drain host", "undrain host", "retire host",
-                "events", "advise placement", "report estates", "define estate", "delete estate", "members", "info", "docs", "config", "check", "check host"
+                "add host", "list hosts", "list platforms", "list estates", "create vm", "create container", "show host", "show platform", "update host", "remove host", "inventory", "capacity", "events", "search", "search estates", "drain host", "undrain host", "retire host",
+                "advise placement", "report estates", "define estate", "delete estate", "members", "info", "docs", "config", "check", "check host"
             ]
         );
         // no command is left to build
