@@ -40,7 +40,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | Object | Commands |
 |---|---|
 | container (1) | `create container` |
-| estate (2) | `drop estate` · `define estate` |
+| estate (2) | `delete estate` · `define estate` |
 | vm (1) | `create vm` |
 
 ### Add & remove (2) — an existing thing in or out of a list
@@ -135,4 +135,4 @@ aoex vift create container --target podman:///user/web --image docker.io/library
 
 - `drain host`, `undrain host`, `retire host`: [`hosts-and-estates.md`](hosts-and-estates.md).
 - `advise placement`: the same document.
-- `search estates`, `report estates`, `define estate`, `drop estate`, `list estates`: the same document.
+- `search estates`, `report estates`, `define estate`, `delete estate`, `list estates`: the same document.

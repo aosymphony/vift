@@ -13,10 +13,10 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | suite | where | tests |
 |---|---|---|
-| CLI scenarios | `specs/test/cli/scenarios.tab` | 6 cases in 6 scenario files |
+| CLI scenarios | `specs/test/cli/scenarios.tab` | 7 cases in 7 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 2 |
-| CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 4 |
-| unit tests | `#[test]` in the crates' `src/` | 39 |
+| CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 5 |
+| unit tests | `#[test]` in the crates' `src/` | 40 |
 | integration tests | `#[test]` in the crates' `tests/` | 12 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 0 test policies |
 
@@ -24,7 +24,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vift` | 15 | 12 | 0 |
+| `aoex-vift` | 16 | 12 | 0 |
 | `vift-enterprise` | 4 | 0 | 0 |
 | `vift-lib-core` | 20 | 0 | 0 |
 
@@ -40,6 +40,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 |---|---|---|---|---|
 | `add host` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
 | `add host` | unit | `aoex-vift` `a_name_is_the_same_with_and_without_its_prefix_and_labels_are_k_v` | test | a name is the same with and without its prefix and labels are k v |
+| `add host` | unit | `aoex-vift` `a_renamed_commands_old_name_runs_as_the_new_one` | test | a renamed commands old name runs as the new one |
 | `add host` | unit | `vift-lib-core` `add_host_takes_the_name_address_connections_and_labels` | test | add host takes the name address connections and labels |
 | `add host` | unit | `vift-lib-core` `update_host_takes_what_add_host_takes` | test | update host takes what add host takes |
 | `add host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
@@ -69,10 +70,12 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `config` | unit | `vift-lib-core` `config_reads_every_setting_of_the_catalogue` | test | config reads every setting of the catalogue |
 | `config` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
 | `create container` | cli | `create-handover` | asserted | vift create vm and create container hand over to vvft and vcft with the same parameters |
+| `create container` | unit | `aoex-vift` `a_renamed_commands_old_name_runs_as_the_new_one` | test | a renamed commands old name runs as the new one |
 | `create container` | unit | `aoex-vift` `a_new_object_goes_to_the_member_of_its_kind` | test | a new object goes to the member of its kind |
 | `create container` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `create container` | integration | `aoex-vift` `a_new_vm_and_a_new_container_are_handed_to_their_member_as_given` | test | a new vm and a new container are handed to their member as given |
 | `create vm` | cli | `create-handover` | asserted | vift create vm and create container hand over to vvft and vcft with the same parameters |
+| `create vm` | unit | `aoex-vift` `a_renamed_commands_old_name_runs_as_the_new_one` | test | a renamed commands old name runs as the new one |
 | `create vm` | unit | `aoex-vift` `a_new_object_goes_to_the_member_of_its_kind` | test | a new object goes to the member of its kind |
 | `create vm` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `create vm` | integration | `aoex-vift` `a_new_vm_and_a_new_container_are_handed_to_their_member_as_given` | test | a new vm and a new container are handed to their member as given |
@@ -80,6 +83,11 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `define estate` | unit | `aoex-vift` `without_the_add_on_its_commands_are_refused_by_name` | test | without the add on its commands are refused by name |
 | `define estate` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `define estate` | unit | `vift-enterprise` `several_estates_are_searched_and_reported_and_one_unreached_is_named` | test | several estates are searched and reported and one unreached is named |
+| `delete estate` | cli | `hosts-and-estates` | asserted | drain, undrain and retire a host through vvft (stand-in), placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
+| `delete estate` | cli | `the-old-names-are-aliases` | asserted | every renamed command of vift still answers its old name — the call runs as the new command after one line on stderr that names it |
+| `delete estate` | unit | `aoex-vift` `without_the_add_on_its_commands_are_refused_by_name` | test | without the add on its commands are refused by name |
+| `delete estate` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
+| `delete estate` | unit | `vift-enterprise` `several_estates_are_searched_and_reported_and_one_unreached_is_named` | test | several estates are searched and reported and one unreached is named |
 | `docs` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
 | `docs` | unit | `vift-lib-core` `docs_lists_the_documents_and_refuses_one_that_is_not_there` | test | docs lists the documents and refuses one that is not there |
 | `docs` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
@@ -89,15 +97,11 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `drain host` | unit | `vift-enterprise` `a_host_is_drained_through_the_members_and_retired_once_empty` | test | a host is drained through the members and retired once empty |
 | `drain host` | unit | `vift-enterprise` `stress_many_drains_at_once_lose_no_host` | test | stress many drains at once lose no host |
 | `drain host` | stress | `vift-enterprise` `stress_many_drains_at_once_lose_no_host` | test | stress many drains at once lose no host |
-| `drop estate` | cli | `hosts-and-estates` | asserted | drain, undrain and retire a host through vvft (stand-in), placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
-| `drop estate` | unit | `aoex-vift` `without_the_add_on_its_commands_are_refused_by_name` | test | without the add on its commands are refused by name |
-| `drop estate` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
-| `drop estate` | unit | `vift-enterprise` `several_estates_are_searched_and_reported_and_one_unreached_is_named` | test | several estates are searched and reported and one unreached is named |
 | `events` | cli | `unbuilt-commands` | asserted | the vift command of phase P1 still to build (events), called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
 | `events` | unit | `vift-lib-core` `events_follow_is_a_switch_and_the_stream_has_no_output_format` | test | events follow is a switch and the stream has no output format |
 | `events` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `events` | integration | `aoex-vift` `a_command_not_built_yet_is_refused_with_its_message` | test | a command not built yet is refused with its message |
-| `get policy` | — | — | — | excluded by the test plan |
+| `get policy` | unit | `aoex-vift` `a_renamed_commands_old_name_runs_as_the_new_one` | test | a renamed commands old name runs as the new one |
 | `info` | cli | `suite-skeleton` | asserted | the vift suite and its members in phase P0 — the built verbs answer, a command not built yet is refused with its message and exit 2. |
 | `info` | unit | `vift-lib-core` `an_unbuilt_command_is_found_by_its_words` | test | an unbuilt command is found by its words |
 | `info` | integration | `aoex-vift` `info_lists_every_command_with_its_phase` | test | info lists every command with its phase |
@@ -119,6 +123,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list hosts` | integration | `aoex-vift` `the_host_register_is_kept_changed_and_emptied` | test | the host register is kept changed and emptied |
 | `list platforms` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
 | `list platforms` | unit | `aoex-vift` `a_platform_is_on_a_host_by_its_node_its_uri_or_a_connection` | test | a platform is on a host by its node its uri or a connection |
+| `list platforms` | unit | `aoex-vift` `a_renamed_commands_old_name_runs_as_the_new_one` | test | a renamed commands old name runs as the new one |
 | `list platforms` | unit | `vift-lib-core` `list_platforms_filters_by_host` | test | list platforms filters by host |
 | `list platforms` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `list platforms` | integration | `aoex-vift` `the_platforms_the_inventory_and_the_check_of_a_host` | test | the platforms the inventory and the check of a host |

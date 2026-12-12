@@ -322,6 +322,40 @@ commands:
             possible_values:
             - text
             - json
+  delete:
+    about: Delete an estate — `delete estate`
+    compiled: true
+    commands:
+      estate:
+        about: |-
+          Delete an estate: it is taken out of search and report across
+          estates
+        about_long: |-
+          Delete an estate: it is taken out of search and report across
+          estates.
+
+          Comes with the add-on vift.enterprise (edition Enterprise);
+          without it the command answers E501 not_in_edition.
+        parameters:
+          name:
+            help: |-
+              the estate's name
+            type: string
+            value: NAME
+            required: true
+          dry-run:
+            help: |-
+              change nothing: say what would be done, the calls to the
+              members and the state now
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   docs:
     about: The documents of vift, or one of them
     parameters:
@@ -374,37 +408,6 @@ commands:
               the host of its cluster with the most room
             type: string
             value: HOST
-          dry-run:
-            help: |-
-              change nothing: say what would be done, the calls to the
-              members and the state now
-          output:
-            help: |-
-              text for a person, json for a program
-            type: enum
-            value: OUTPUT
-            default: text
-            possible_values:
-            - text
-            - json
-  drop:
-    about: Drop an estate — `drop estate`
-    compiled: true
-    commands:
-      estate:
-        about: Drop an estate from search and report across estates
-        about_long: |-
-          Drop an estate from search and report across estates.
-
-          Comes with the add-on vift.enterprise (edition Enterprise);
-          without it the command answers E501 not_in_edition.
-        parameters:
-          name:
-            help: |-
-              the estate's name
-            type: string
-            value: NAME
-            required: true
           dry-run:
             help: |-
               change nothing: say what would be done, the calls to the
@@ -818,7 +821,7 @@ commands:
             - advise placement
             - report estates
             - define estate
-            - drop estate
+            - delete estate
             - members
             - info
             - docs
@@ -914,6 +917,12 @@ commands:
             parameters:
             - via
             - output
+          delete estate:
+            about: |-
+              Delete an estate: it is taken out of search and report across
+              estates
+            parameters:
+            - output
           docs:
             about: The documents of vift, or one of them
             parameters:
@@ -924,10 +933,6 @@ commands:
               cannot move is listed with the reason, and it takes nothing new
             parameters:
             - to
-            - output
-          drop estate:
-            about: Drop an estate from search and report across estates
-            parameters:
             - output
           events:
             about: The merged live event stream of both members

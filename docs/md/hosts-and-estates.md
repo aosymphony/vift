@@ -62,7 +62,7 @@ aoex vift define estate --name fra --via "ssh aoops@fra-ao01 aoex"
 aoex vift list estates
 aoex vift search estates --text web
 aoex vift report estates --estate here --estate fra
-aoex vift drop estate --name fra
+aoex vift delete estate --name fra
 ```
 
 - An estate is a name and the words that run its `aoex`; `here` is this estate.
