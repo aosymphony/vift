@@ -44,9 +44,20 @@ kind: architecture
 
 ## Rights
 
-- Every operation is gated by one permission, the same on CLI, REST and GUI: read, change, operate, configure, provider-admin, provider-operator, approve, and console for interactive access (operate until the console permission exists).
-- The scope of a grant is `ao:vift:<object-kind>:<uri>`, so a grant can be narrowed to a host, a platform or a label.
-- Destructive operations on workloads labelled env=prod need an approval by a second person.
+- Every operation is gated by one permission, the same on CLI, REST and GUI (`cli/src/rights.rs`, the access check's card): the REST API and the GUI run the same command, so the same check answers.
+
+| operations | permission |
+|---|---|
+| list, show, check, inventory, capacity, events, search, report, advise, members, info, docs, config | read |
+| drain host, undrain host, retire host | operate |
+| add host, update host, remove host, define estate, drop estate | configure |
+| create vm, create container | the member's own check (change): the call is handed to vvft or vcft |
+
+- A call the caller's account may not make is refused with exit 3 before anything is done: no host is registered or changed, no member and no inventory asked.
+- Proven with accounts of a test estate (the scenario `rights`: a viewer reads and is refused every change, an operator is refused the register, the administrator changes it); the REST API and the GUI are not run in it.
+- The check is made where the estate enforces it (`AO_ACCESS_CLI=enforce`, the estate's `config/ao/access.env`); the accounts and roles are usrm's.
+- The scope of a check is the family: a grant narrowed to one host, one platform or one label (`ao:vift:<object-kind>:<uri>`) is not read from the call yet.
+- A drain's moves are vvft's operations: an approval by a second person for a workload labelled env=prod is asked there, not by the suite.
 - Append-only records (events, the audit of power operations, runs) have no update and no delete.
 
 ## The boundaries

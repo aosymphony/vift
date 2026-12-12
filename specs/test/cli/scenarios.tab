@@ -13,3 +13,4 @@ events               single   wf/events.yaml
 hosts-and-estates    single   wf/hosts-and-estates.yaml
 hosts-and-platforms  single   wf/hosts-and-platforms.yaml
 suite-skeleton       journey  wf/suite-skeleton.yaml
+rights               journey  rights.sh
