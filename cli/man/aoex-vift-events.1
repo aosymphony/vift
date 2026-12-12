@@ -2,11 +2,13 @@
 .el .ds Aq '
 .TH aoex-vift-events 1  "aoex-vift-events " 
 .SH NAME
-aoex\-vift\-events \- The merged live event stream of both members
+aoex\-vift\-events \- The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time
 .SH SYNOPSIS
-\fBaoex\-vift\-events\fR [\fB\-\-host\fR] [\fB\-\-follow\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vift\-events\fR [\fB\-\-host\fR] [\fB\-\-follow\fR] [\fB\-\-limit\fR] [\fB\-\-duration\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-The merged live event stream of both members
+The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time.
+.PP
+Each member keeps its own append\-only record of events — every change it made or refused, who asked, how it ended, and what it heard of a platform it follows (`aoex vvft watch events`). The suite keeps none: it asks both (`aoex vvft list events`, `aoex vcft list events`), puts their events in one order of time and says of each which member it is. Without \-\-follow: the newest \-\-limit events, the newest first. With \-\-follow: those events, the oldest first, then every new event as it comes — both members are asked again every two seconds — until the command is stopped or \-\-duration is over. \-\-host: only the events whose target is a platform or engine on that host (as `list platforms \-\-host` finds them) or whose URI names the host or its address. A member that does not answer is named on stderr and in the JSON (members); the other\*(Aqs events are shown all the same; no member answering is a failure. \-\-output json: one document (events, members), with \-\-follow one event per line.
 .SH OPTIONS
 .TP
 \fB\-\-host\fR \fI<HOST>\fR
@@ -15,5 +17,24 @@ only this host (host:<name>); empty = every host
 \fB\-\-follow\fR
 keep the stream open and print each event as it comes
 .TP
+\fB\-\-limit\fR \fI<LIMIT>\fR
+at most this many events, the newest; empty = 100
+.TP
+\fB\-\-duration\fR \fI<DURATION>\fR
+with \-\-follow: how long the stream stays open (30s, 5m, 2h); empty = until it is stopped
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
 \fB\-h\fR, \fB\-\-help\fR
-Print help
+Print help (see a summary with \*(Aq\-h\*(Aq)

@@ -17,16 +17,14 @@ plans:
     kinds: [cli]
 # a command the plan leaves out is reported as EXCLUDED with its reason
 exclude: []
-# `events` is on the surface and NOT BUILT: it is refused with VIFT1001E and
-# does nothing (scenario unbuilt-commands, the unit tests of the surface
-# table). `inventory`, `list platforms` and `show platform` read the estate
+# `events` asks the members: tested against a stand-in of them (scenario
+# events, cli/tests/cli.rs) and against the real members' own records
+# (scenario events-members). `inventory`, `list platforms` and `show platform` read the estate
 # inventory: they are tested against a stand-in of it (scenario
 # hosts-and-platforms, cli/tests/cli.rs); an integration test needs a
 # platform to reach and is required again — by taking the line out — in the
 # slice that brings one into the test estate.
 commands:
-  events:
-    not_required: [integration]
   inventory:
     not_required: [integration]
   list platforms:

@@ -93,7 +93,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `create` | `vm` | execute | Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters | P0 |
 | `create` | `container` | execute | Create a container on an engine — handed to `aoex vcft create container` with the same parameters | P0 |
 | `capacity` |  | execute | CPU, memory and storage per node: what it has, what its VMs are given, what is free (the inventory's `aoex invt list capacity`) | P0 |
-| `events` |  | execute | The merged live event stream of both members | P1 |
+| `events` |  | execute | The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time | P0 |
 | `search` |  | execute | Find VMs and containers by name, label, image, port or node, in one list (the inventory's `aoex invt list workloads`) | P0 |
 | `members` |  | execute | The members of the suite, their editions, and whether each is installed here | P0 |
 | `info` |  | execute | What vift is, and which of its commands are built | P0 |
@@ -124,7 +124,10 @@ aoex vift create container --target podman:///user/web --image docker.io/library
 - `aoex vift check host --name kvm1` opens one TCP connection to the host's address (settings `vift.hosts.check-port`, `vift.hosts.check-timeout`) and reads each connection's state from the inventory; it exits 1 and names what does not answer.
 - `aoex vift list platforms` and `show platform --target <uri|name>` read the inventory's platforms of both members (`aoex invt list platforms`).
 - `aoex vift inventory --host host:kvm1 --kind vm --state running --owner customer` filters the inventory's workloads; `--owner ao` keeps the classes infra and service.
-- `aoex vift events` answers "not built yet" with its phase and exits 2.
+- `aoex vift events` shows the events of both members in one order of time, the newest first, each with its member: `--limit` (100), `--host host:kvm1` (the events of the platforms and engines on that host, and the URIs that name it or its address).
+- The suite keeps no record of events: it asks `aoex vvft list events` and `aoex vcft list events`; what a member recorded is what is shown — its own operations with who asked and how they ended, and a libvirt platform's own events where `aoex vvft watch events` follows it.
+- `aoex vift events --follow` prints those events, the oldest first, then every new one as it comes; both members are asked again every two seconds, until the command is stopped or `--duration` (30s, 5m, 2h) is over; `--output json` is one event per line.
+- A member that does not answer is named on stderr and in the JSON (`members`); the other's events are shown; no member answering exits 1.
 
 ## The suite's compound cards (target)
 

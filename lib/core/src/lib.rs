@@ -510,11 +510,18 @@ mod tests {
 
     #[test]
     fn an_unbuilt_command_is_found_by_its_words() {
-        let (path, c) = leaves(&FAMILY).into_iter().find(|(_, c)| c.phase > 0).expect("a planned command");
-        let mut argv: Vec<String> = path.split(' ').map(String::from).collect();
-        argv.push("--output".into());
-        let (p, found) = unbuilt(&FAMILY, &argv).expect("found");
-        assert_eq!((p.as_str(), found.phase), (path.as_str(), c.phase));
+        // a table with one planned command: found by its words, in either order
+        static PLANNED: [Cmd; 2] = [
+            Cmd { name: "list", about: "List", long: "", phase: 0, flags: &[], subs: &[Cmd { name: "moons", about: "The moons", long: "", phase: 2, flags: &[OUTPUT], subs: &[] }] },
+            Cmd { name: "info", about: "What it is", long: "", phase: 0, flags: &[], subs: &[] },
+        ];
+        let f = Family { commands: &PLANNED, ..FAMILY };
+        let (p, found) = unbuilt(&f, &["list", "moons", "--output"]).expect("found");
+        assert_eq!((p.as_str(), found.phase), ("list moons", 2));
+        assert_eq!(unbuilt(&f, &["moons", "list"]).map(|(p, _)| p).as_deref(), Some("list moons"));
+        assert!(unbuilt(&f, &["info"]).is_none(), "info is built");
+        // the suite's own table has none left
+        assert!(leaves(&FAMILY).into_iter().all(|(_, c)| c.phase == 0));
         assert!(unbuilt(&FAMILY, &["info"]).is_none(), "info is built");
         assert!(unbuilt(&FAMILY, &["--help"]).is_none());
     }

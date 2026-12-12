@@ -6,17 +6,20 @@ name: events
 kind: atomic
 group: execute
 description: |-
-  The merged live event stream of both members
+  The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   HOST: ''  # only this host (host:<name>); empty = every host
   FOLLOW: 'false'  # keep the stream open and print each event as it comes — true | false
+  LIMIT: ''  # at most this many events, the newest; empty = 100
+  DURATION: ''  # with --follow: how long the stream stays open (30s, 5m, 2h); empty = until it is stopped
+  OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: events
   command: >-
-    aoex vift events --host "${HOST}" --follow "${FOLLOW}"
+    aoex vift events --host "${HOST}" --follow "${FOLLOW}" --limit "${LIMIT}" --duration "${DURATION}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

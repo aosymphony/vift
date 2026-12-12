@@ -422,7 +422,29 @@ commands:
             - text
             - json
   events:
-    about: The merged live event stream of both members
+    about: |-
+      The events of both members in one stream: what vvft and vcft
+      did, refused and heard, in order of time
+    about_long: |-
+      The events of both members in one stream: what vvft and vcft
+      did, refused and heard, in order of time.
+
+      Each member keeps its own append-only record of events — every
+      change it made or refused, who asked, how it ended, and what it
+      heard of a platform it follows (`aoex vvft watch events`). The
+      suite keeps none: it asks both (`aoex vvft list events`, `aoex
+      vcft list events`), puts their events in one order of time and
+      says of each which member it is. Without --follow: the newest
+      --limit events, the newest first. With --follow: those events,
+      the oldest first, then every new event as it comes — both
+      members are asked again every two seconds — until the command
+      is stopped or --duration is over. --host: only the events whose
+      target is a platform or engine on that host (as `list platforms
+      --host` finds them) or whose URI names the host or its address.
+      A member that does not answer is named on stderr and in the JSON
+      (members); the other's events are shown all the same; no member
+      answering is a failure. --output json: one document (events,
+      members), with --follow one event per line.
     parameters:
       host:
         help: |-
@@ -432,6 +454,26 @@ commands:
       follow:
         help: |-
           keep the stream open and print each event as it comes
+      limit:
+        help: |-
+          at most this many events, the newest; empty = 100
+        type: string
+        value: LIMIT
+      duration:
+        help: |-
+          with --follow: how long the stream stays open (30s, 5m,
+          2h); empty = until it is stopped
+        type: string
+        value: DURATION
+      output:
+        help: |-
+          text for a person, json for a program
+        type: enum
+        value: OUTPUT
+        default: text
+        possible_values:
+        - text
+        - json
   get:
     about: Show the stored parameter policies (`get policy`)
     compiled: true
@@ -935,10 +977,15 @@ commands:
             - to
             - output
           events:
-            about: The merged live event stream of both members
+            about: |-
+              The events of both members in one stream: what vvft and vcft
+              did, refused and heard, in order of time
             parameters:
             - host
             - follow
+            - limit
+            - duration
+            - output
           info:
             about: What vift is, and which of its commands are built
             parameters:

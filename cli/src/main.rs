@@ -7,16 +7,19 @@
 //! - built: the hosts under management (`add | update | remove | list | show
 //!   | check host`), `list platforms`, `show platform`, `inventory`
 //!   (module [`hosts`]); `capacity`, `search` (the estate inventory's, family
-//!   invt), `members`, `info`, `docs`, `config`, `check`; `set | get policy`
-//!   (the fleet's parameter policies, ao-clap) and `serve` (the family's REST
-//!   API, ao-clap `command_spec::rest`);
-//! - every other command answers "not built yet (phase Pn)" (message
-//!   VIFT1001E) and exits 2 — nothing is done.
+//!   invt), `events` (both members' events in one stream, module
+//!   [`events`]), `members`, `info`, `docs`, `config`, `check`; `set | get
+//!   policy` (the fleet's parameter policies, ao-clap) and `serve` (the
+//!   family's REST API, ao-clap `command_spec::rest`);
+//! - a command of a later phase answers "not built yet (phase Pn)" (message
+//!   VIFT1001E) and exits 2 — nothing is done; the table has none now.
 
 use std::path::Path;
 use std::process::ExitCode;
 
+pub mod events;
 pub mod hosts;
+pub mod rights;
 
 use clap::{Arg, ArgMatches, Command};
 use serde_json::json;
@@ -236,7 +239,16 @@ pub fn main() -> ExitCode {
             core::refuse_unbuilt(&FAMILY, &path, c);
         }
     }
-    let cli = command_spec::clap_bridge::parse_nested_help::<Cli>();
+    // THE COMMAND LINE IS CHECKED with what each operation needs (its
+    // permission: read, operate, configure — rights.rs) before the shared
+    // parser, whose own check then has nothing left to do
+    let mut argv = argv;
+    let shape_tree = tree();
+    if command_spec::access::gate_shaped("vift", &rights::card, &command_spec::command_path::ClapShape(&shape_tree)) {
+        let keep = command_spec::access::strip_mask(&argv);
+        argv = argv.into_iter().zip(keep).filter(|(_, k)| *k).map(|(a, _)| a).collect();
+    }
+    let cli = command_spec::clap_bridge::parse_nested_help_from::<Cli, _, _>(argv);
     if run(&cli.0) {
         ExitCode::SUCCESS
     } else {
@@ -330,6 +342,13 @@ fn run(m: &ArgMatches) -> bool {
     }
     match path.as_str() {
         "members" => members(&output(sm)),
+        "events" => match events::run(sm, &output(sm)) {
+            Ok(ok) => ok,
+            Err(e) => {
+                eprintln!("aoex vift events: {e}");
+                false
+            }
+        },
         "capacity" => {
             let host = sm.get_one::<String>("host").map(|h| h.trim().trim_start_matches("host:").to_string()).unwrap_or_default();
             inventory("capacity", "--node", &host, &output(sm))

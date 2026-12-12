@@ -15,6 +15,10 @@ const KIND: Flag = Flag { long: "kind", value: "KIND", takes: Takes::One, help: 
 const STATE: Flag = Flag { long: "state", value: "STATE", takes: Takes::One, help: "only workloads in this state (running, stopped, paused …); empty = every state" };
 const OWNER: Flag = Flag { long: "owner", value: "OWNER", takes: Takes::One, help: "only the customer's workloads (customer) or AO's own (ao); empty = both" };
 const FOLLOW: Flag = Flag { long: "follow", value: "FOLLOW", takes: Takes::Switch, help: "keep the stream open and print each event as it comes" };
+const EVENTS_LIMIT: Flag = Flag { long: "limit", value: "LIMIT", takes: Takes::One, help: "at most this many events, the newest; empty = 100" };
+const EVENTS_DURATION: Flag = Flag { long: "duration", value: "DURATION", takes: Takes::One, help: "with --follow: how long the stream stays open (30s, 5m, 2h); empty = until it is stopped" };
+/// What `events` is (its long help).
+const EVENTS_LONG: &str = "Each member keeps its own append-only record of events — every change it made or refused, who asked, how it ended, and what it heard of a platform it follows (`aoex vvft watch events`). The suite keeps none: it asks both (`aoex vvft list events`, `aoex vcft list events`), puts their events in one order of time and says of each which member it is. Without --follow: the newest --limit events, the newest first. With --follow: those events, the oldest first, then every new event as it comes — both members are asked again every two seconds — until the command is stopped or --duration is over. --host: only the events whose target is a platform or engine on that host (as `list platforms --host` finds them) or whose URI names the host or its address. A member that does not answer is named on stderr and in the JSON (members); the other's events are shown all the same; no member answering is a failure. --output json: one document (events, members), with --follow one event per line.";
 const TEXT: Flag = Flag { long: "text", value: "TEXT", takes: Takes::Must, help: "words of a name, a label (name=value), an image, a port, a node or a state; each must be found" };
 const TO: Flag = Flag { long: "to", value: "HOST", takes: Takes::One, help: "the host the VMs move to (host:<name>); empty = each to the host of its cluster with the most room" };
 const DRY: Flag = Flag { long: "dry-run", value: "DRY_RUN", takes: Takes::Switch, help: "change nothing: say what would be done, the calls to the members and the state now" };
@@ -125,7 +129,7 @@ const COMMANDS: &[Cmd] = &[
         subs: &[],
     },
     Cmd { name: "capacity", about: "CPU, memory and storage per node: what it has, what its VMs are given, what is free — VMs and containers together", long: "The estate inventory's view (aoex invt list capacity).", phase: 0, flags: &[HOST, OUTPUT], subs: &[] },
-    Cmd { name: "events", about: "The merged live event stream of both members", long: "", phase: 1, flags: &[HOST, FOLLOW], subs: &[] },
+    Cmd { name: "events", about: "The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time", long: EVENTS_LONG, phase: 0, flags: &[HOST, FOLLOW, EVENTS_LIMIT, EVENTS_DURATION, OUTPUT], subs: &[] },
     Cmd { name: "search", about: "Find VMs and containers by name, label, image, port or node, in one list", long: "The estate inventory's search (aoex invt list workloads).", phase: 0, flags: &[TEXT, OUTPUT], subs: SEARCH_SUBS },
     Cmd { name: "drain", about: "Empty a host before its maintenance or its end — `drain host`", long: "", phase: 0, flags: &[], subs: DRAIN_SUBS },
     Cmd { name: "undrain", about: "Take a drained host back — `undrain host`", long: "", phase: 0, flags: &[], subs: UNDRAIN_SUBS },
@@ -195,26 +199,6 @@ mod tests {
         assert!(command(&FAMILY).try_get_matches_from(&bad).is_err(), "{path}: --no-such-flag accepted");
     }
 
-    /// A command of phase P1: on the surface with these flags, parsed by the
-    /// tree with the call a user types, and found as not built — in both
-    /// syntax orders — before any of its musts could answer.
-    fn planned(path: &str, want: &[(&'static str, Takes)], call: &[&str]) {
-        assert_eq!(leaf(path).phase, 1, "{path}: its phase");
-        assert_eq!(flags(path), want, "{path}: its flags");
-        let words: Vec<&str> = path.split(' ').collect();
-        let argv: Vec<&str> = std::iter::once("aoex-vift").chain(words.iter().copied()).chain(call.iter().copied()).collect();
-        command(&FAMILY).try_get_matches_from(&argv).unwrap_or_else(|e| panic!("{path}: {e}"));
-        let (found, c) = unbuilt(&FAMILY, &argv[1..]).unwrap_or_else(|| panic!("{path}: not found as unbuilt"));
-        assert_eq!((found.as_str(), c.phase), (path, 1));
-        // the other order, and without its musts: still the refusal's
-        let mut rev = words.clone();
-        rev.reverse();
-        assert_eq!(unbuilt(&FAMILY, &rev).map(|(p, _)| p).as_deref(), Some(path), "{path}: the other order");
-        // a flag the command does not take is a usage error of the parser
-        let bad: Vec<&str> = std::iter::once("aoex-vift").chain(words.iter().copied()).chain(["--no-such-flag", "x"]).collect();
-        assert!(command(&FAMILY).try_get_matches_from(&bad).is_err(), "{path}: --no-such-flag accepted");
-    }
-
     const HOST_WRITE: &[(&str, Takes)] = &[("name", Takes::Must), ("address", Takes::One), ("connection", Takes::Many), ("label", Takes::Many), ("output", Takes::One)];
 
     #[test]
@@ -270,8 +254,8 @@ mod tests {
     }
 
     #[test]
-    fn events_follow_is_a_switch_and_the_stream_has_no_output_format() {
-        planned("events", &[("host", Takes::One), ("follow", Takes::Switch)], &["--host", "host:kvm1", "--follow"]);
+    fn events_follow_is_a_switch_and_the_stream_takes_a_limit_and_a_duration() {
+        built("events", &[("host", Takes::One), ("follow", Takes::Switch), ("limit", Takes::One), ("duration", Takes::One), ("output", Takes::One)], &["--host", "host:kvm1", "--follow", "--duration", "30s"]);
     }
 
     // tests: search, capacity
@@ -288,11 +272,11 @@ mod tests {
             built,
             [
                 "add host", "list hosts", "list platforms", "list estates", "create vm", "create container", "show host", "show platform", "update host", "remove host", "inventory", "capacity", "search", "search estates", "drain host", "undrain host", "retire host",
-                "advise placement", "report estates", "define estate", "delete estate", "members", "info", "docs", "config", "check", "check host"
+                "events", "advise placement", "report estates", "define estate", "delete estate", "members", "info", "docs", "config", "check", "check host"
             ]
         );
-        // the one command still to build: the merged event stream
-        assert_eq!(leaves(&FAMILY).into_iter().filter(|(_, c)| c.phase > 0).map(|(p, _)| p).collect::<Vec<_>>(), ["events"]);
+        // no command is left to build
+        assert_eq!(leaves(&FAMILY).into_iter().filter(|(_, c)| c.phase > 0).map(|(p, _)| p).collect::<Vec<_>>(), Vec::<String>::new());
         for b in &built {
             assert!(unbuilt(&FAMILY, &[b.as_str()]).is_none(), "{b}");
         }
