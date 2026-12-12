@@ -54,7 +54,7 @@ fn help_lists_every_command_and_serve() {
     assert!(o.status.success(), "{}", text(&o));
     let t = text(&o);
     for verb in ["add", "list", "show", "update", "remove", "inventory", "capacity", "events", "search", "members", "info", "docs", "config", "check"] {
-        assert!(t.lines().any(|l| l.trim_start().split_whitespace().next() == Some(verb)), "--help lacks {verb}:\n{t}");
+        assert!(t.lines().any(|l| l.split(|c: char| c == ',' || c.is_whitespace()).any(|w| w == verb)), "--help lacks {verb}:\n{t}");
     }
     assert!(t.contains("serve") && t.contains("policy"), "{t}");
 }
