@@ -13,10 +13,10 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | suite | where | tests |
 |---|---|---|
-| CLI scenarios | `specs/test/cli/scenarios.tab` | 7 cases in 7 scenario files |
-| CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 2 |
+| CLI scenarios | `specs/test/cli/scenarios.tab` | 8 cases in 8 scenario files |
+| CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 3 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 5 |
-| unit tests | `#[test]` in the crates' `src/` | 40 |
+| unit tests | `#[test]` in the crates' `src/` | 44 |
 | integration tests | `#[test]` in the crates' `tests/` | 12 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 0 test policies |
 
@@ -24,7 +24,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vift` | 16 | 12 | 0 |
+| `aoex-vift` | 20 | 12 | 0 |
 | `vift-enterprise` | 4 | 0 | 0 |
 | `vift-lib-core` | 20 | 0 | 0 |
 
@@ -38,6 +38,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 
 | command | kind | test | check | what it proves |
 |---|---|---|---|---|
+| `add host` | cli | `events` | exit | vift events merges the events of vvft and vcft in order of time, filters them by host and limit, names a member that does not answer, and follows the stream for a duration — against a stand-in of the members. |
 | `add host` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
 | `add host` | unit | `aoex-vift` `a_name_is_the_same_with_and_without_its_prefix_and_labels_are_k_v` | test | a name is the same with and without its prefix and labels are k v |
 | `add host` | unit | `aoex-vift` `a_renamed_commands_old_name_runs_as_the_new_one` | test | a renamed commands old name runs as the new one |
@@ -75,6 +76,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `create container` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `create container` | integration | `aoex-vift` `a_new_vm_and_a_new_container_are_handed_to_their_member_as_given` | test | a new vm and a new container are handed to their member as given |
 | `create vm` | cli | `create-handover` | asserted | vift create vm and create container hand over to vvft and vcft with the same parameters |
+| `create vm` | unit | `aoex-vift` `a_follow_round_shows_only_what_came_since_also_within_the_same_second` | test | a follow round shows only what came since also within the same second |
 | `create vm` | unit | `aoex-vift` `a_renamed_commands_old_name_runs_as_the_new_one` | test | a renamed commands old name runs as the new one |
 | `create vm` | unit | `aoex-vift` `a_new_object_goes_to_the_member_of_its_kind` | test | a new object goes to the member of its kind |
 | `create vm` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
@@ -97,10 +99,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `drain host` | unit | `vift-enterprise` `a_host_is_drained_through_the_members_and_retired_once_empty` | test | a host is drained through the members and retired once empty |
 | `drain host` | unit | `vift-enterprise` `stress_many_drains_at_once_lose_no_host` | test | stress many drains at once lose no host |
 | `drain host` | stress | `vift-enterprise` `stress_many_drains_at_once_lose_no_host` | test | stress many drains at once lose no host |
-| `events` | cli | `unbuilt-commands` | asserted | the vift command of phase P1 still to build (events), called with its flags — refused with VIFT1001E, its phase and exit 2, nothing written |
-| `events` | unit | `vift-lib-core` `events_follow_is_a_switch_and_the_stream_has_no_output_format` | test | events follow is a switch and the stream has no output format |
-| `events` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
-| `events` | integration | `aoex-vift` `a_command_not_built_yet_is_refused_with_its_message` | test | a command not built yet is refused with its message |
+| `events` | cli | `events-members` | asserted | vift events against the real members vvft and vcft — their own event records of the case's estate merged in order of time, and an event that comes while the stream is followed. |
+| `events` | cli | `events` | asserted | vift events merges the events of vvft and vcft in order of time, filters them by host and limit, names a member that does not answer, and follows the stream for a duration — against a stand-in of the members. |
+| `events` | unit | `aoex-vift` `both_members_events_stand_in_one_order_of_time_each_with_its_member` | test | both members events stand in one order of time each with its member |
+| `events` | unit | `aoex-vift` `a_host_lets_through_its_platforms_events_and_the_uris_that_name_it` | test | a host lets through its platforms events and the uris that name it |
+| `events` | unit | `aoex-vift` `a_follow_round_shows_only_what_came_since_also_within_the_same_second` | test | a follow round shows only what came since also within the same second |
+| `events` | unit | `aoex-vift` `the_limit_and_the_duration_are_read_or_refused` | test | the limit and the duration are read or refused |
+| `events` | unit | `vift-lib-core` `events_follow_is_a_switch_and_the_stream_takes_a_limit_and_a_duration` | test | events follow is a switch and the stream takes a limit and a duration |
+| `events` | integration | `aoex-vift` `the_events_of_both_members_stand_in_one_stream` | test | the events of both members stand in one stream |
 | `get policy` | unit | `aoex-vift` `a_renamed_commands_old_name_runs_as_the_new_one` | test | a renamed commands old name runs as the new one |
 | `info` | cli | `suite-skeleton` | asserted | the vift suite and its members in phase P0 — the built verbs answer, a command not built yet is refused with its message and exit 2. |
 | `info` | unit | `vift-lib-core` `an_unbuilt_command_is_found_by_its_words` | test | an unbuilt command is found by its words |
