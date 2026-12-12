@@ -19,7 +19,6 @@ use std::process::ExitCode;
 
 pub mod events;
 pub mod hosts;
-pub mod rights;
 
 use clap::{Arg, ArgMatches, Command};
 use serde_json::json;
@@ -239,16 +238,7 @@ pub fn main() -> ExitCode {
             core::refuse_unbuilt(&FAMILY, &path, c);
         }
     }
-    // THE COMMAND LINE IS CHECKED with what each operation needs (its
-    // permission: read, operate, configure — rights.rs) before the shared
-    // parser, whose own check then has nothing left to do
-    let mut argv = argv;
-    let shape_tree = tree();
-    if command_spec::access::gate_shaped("vift", &rights::card, &command_spec::command_path::ClapShape(&shape_tree)) {
-        let keep = command_spec::access::strip_mask(&argv);
-        argv = argv.into_iter().zip(keep).filter(|(_, k)| *k).map(|(a, _)| a).collect();
-    }
-    let cli = command_spec::clap_bridge::parse_nested_help_from::<Cli, _, _>(argv);
+    let cli = command_spec::clap_bridge::parse_nested_help::<Cli>();
     if run(&cli.0) {
         ExitCode::SUCCESS
     } else {

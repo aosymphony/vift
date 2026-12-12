@@ -14,4 +14,3 @@ hosts-and-estates          single   wf/hosts-and-estates.yaml
 hosts-and-platforms        single   wf/hosts-and-platforms.yaml
 suite-skeleton             journey  wf/suite-skeleton.yaml
 the-old-names-are-aliases  single   wf/the-old-names-are-aliases.yaml
-rights                     journey  rights.sh

@@ -40,7 +40,7 @@ kind: analysis
 | V7 | Host onboarding as one workflow (register, check, discover, ingest, probe, monitor) | **missing** — P4 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V8 | Host drain and retire with an approval gate | **partial** — `drain host`, `undrain host`, `retire host` (vift.enterprise): the VMs move through vvft, the containers are named as not moved, the host takes nothing new; no approval gate of its own | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V9 | AO's own workloads marked, not hidden (owner column) | **partial** — `inventory`: the class and owner columns, `--owner ao | customer` by the class (infra, service = AO's) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V10 | Rights per operation and scope, the same on CLI, REST and GUI | **partial** — one permission per operation (read, operate, configure; `rights.rs`), asked before anything is done, the same on CLI, REST and GUI; a grant narrowed to a host, a platform or a label is not read from the call | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V10 | Rights per operation and scope, the same on CLI, REST and GUI | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V11 | Desired-state apply with a dry-run diff | **missing** — P5 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V12 | Placement advice with its reasons | **full** — `advise placement` (vift.enterprise): every host ranked from the inventory's capacity, each with its reasons | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V13 | Search and report over several estates | **full** — `search estates`, `report estates` (vift.enterprise): each row with its estate, an estate that does not answer named | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -114,8 +114,8 @@ kind: analysis
 
 ## 3. Gaps — where vift is behind
 
-- vift's own rows: 13 — 3 full (V2, V12, V13), 8 partial (V1, V3–V6, V8–V10), 2 missing (V7 P4, V11 P5).
-- Behind: the stream of events is the members' records asked again, not the platforms' own streams (V5); a grant is not narrowed to one host or label (V10); host onboarding as one workflow (V7) and desired-state apply (V11) are not built.
+- vift's own rows: 13 — 3 full (V2, V12, V13), 7 partial (V1, V3–V6, V8, V9), 3 missing (V7 P4, V10 P1, V11 P5).
+- Behind: the stream of events is the members' records asked again, not the platforms' own streams (V5); rights per operation and scope are the fleet's access gate alone (V10); host onboarding as one workflow (V7) and desired-state apply (V11) are not built.
 - The order the gaps close in is the phase plan: P1 the first live slice, P2 the open breadth, P3 the commercial breadth, P4 the integration, P5 the GUI depth.
 
 ## 4. Outstanding features (target)
