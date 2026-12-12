@@ -1,0 +1,60 @@
+# AO workflow — scenario: events-members
+#
+# THE REAL MEMBERS' RECORDS IN ONE STREAM: vvft and vcft each write an event
+# of their own into the case's estate — vvft registers a platform that is
+# never asked and takes it off again, vcft refuses to remove a registry it
+# does not know — and `aoex vift events` shows them together, in order of
+# time, each with its member; --follow shows an event a member writes while
+# the stream is open. No platform, no engine and no registry is touched.
+# kinds: integration
+# tests: events
+name: events-members
+description: |-
+  Scenario: vift events against the real members vvft and vcft — their own event records of the case's estate merged in order of time, and an event that comes while the stream is followed.
+runner: shell
+variables:
+  WORK: ''        # the answers. Required.
+sandbox:
+  env:
+    AO_HOME: $CASE_TMP/ao-home
+    AO_DATA: $CASE_TMP/ao-data
+  dirs: ['$WORK', '$CASE_TMP/ao-home', '$CASE_TMP/ao-data']
+tier: journey
+tasks:
+- name: each-member-writes-its-events
+  command: >-
+    set -e;
+    aoex vvft add platform --target esxi://127.0.0.1:1 --name dead > /dev/null 2>&1;
+    aoex vvft remove platform --target esxi://127.0.0.1:1 > /dev/null 2>&1;
+    sleep 1;
+    aoex util check command --exit 1 --contains 'no such registry' -- aoex vcft remove registry --target oci://127.0.0.1:9
+- name: one-stream
+  depends_on: [each-member-writes-its-events]
+  command: >-
+    set -e;
+    aoex vift events --output json > "${WORK}/all.json";
+    aoex util assert --file "${WORK}/all.json" --path events --len 3;
+    aoex util assert --file "${WORK}/all.json" --path events.0.member --eq vcft; aoex util assert --file "${WORK}/all.json" --path events.0.command --eq 'remove registry'; aoex util assert --file "${WORK}/all.json" --path events.0.outcome --eq refused;
+    aoex util assert --file "${WORK}/all.json" --path events.1.member --eq vvft; aoex util assert --file "${WORK}/all.json" --path events.1.command --eq 'remove platform';
+    aoex util assert --file "${WORK}/all.json" --path events.2.member --eq vvft; aoex util assert --file "${WORK}/all.json" --path events.2.command --eq 'add platform'; aoex util assert --file "${WORK}/all.json" --path events.2.target --eq 'esxi://127.0.0.1:1';
+    aoex util assert --file "${WORK}/all.json" --path members.0.answered --eq true; aoex util assert --file "${WORK}/all.json" --path members.1.answered --eq true;
+    aoex vift events --host 127.0.0.1 --limit 1 > "${WORK}/host.txt";
+    aoex util check text --file "${WORK}/host.txt" --matches 'Z  vcft  refused     remove registry  oci://127.0.0.1:9  — '
+- name: an-event-comes-while-followed
+  depends_on: [one-stream]
+  command: >-
+    set -e;
+    aoex vift events --follow --duration 8s --output json > "${WORK}/follow.jsonl" 2> "${WORK}/follow.err" & follow=$!;
+    sleep 3;
+    aoex vvft add platform --target esxi://127.0.0.1:2 --name late > /dev/null 2>&1;
+    wait "$follow";
+    test "$(wc -l < "${WORK}/follow.jsonl")" -eq 4 || { cat "${WORK}/follow.jsonl" "${WORK}/follow.err"; exit 1; };
+    test "$(grep -c '"target":"esxi://127.0.0.1:2"' "${WORK}/follow.jsonl")" -eq 1;
+    tail -n 1 "${WORK}/follow.jsonl" > "${WORK}/last.json";
+    aoex util assert --file "${WORK}/last.json" --path member --eq vvft; aoex util assert --file "${WORK}/last.json" --path target --eq 'esxi://127.0.0.1:2';
+    aoex vvft remove platform --target esxi://127.0.0.1:2 > /dev/null 2>&1
+edges:
+- from: each-member-writes-its-events
+  to: one-stream
+- from: one-stream
+  to: an-event-comes-while-followed

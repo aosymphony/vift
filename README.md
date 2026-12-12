@@ -20,7 +20,7 @@
 ## Where it stands
 
 - Phase P0, the skeleton: the command, its catalogues, its REST API and its GUI windows; the hosts under management, the platforms and the combined inventory over the estate's inventory; it reaches no platform itself.
-- 27 of 28 commands are built; `events` answers `VIFT1001E` "not built yet (phase P1 …)" and exits 2.
+- All 28 commands are built; `events` shows the event records of both members in one stream.
 - `aoex vift info` lists every command with its phase; [`docs/md/commands.md`](docs/md/commands.md) is the same table.
 
 ## The command

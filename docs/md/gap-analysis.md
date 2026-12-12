@@ -35,7 +35,7 @@ kind: analysis
 | V2 | VMs and containers in one inventory, with kind, host, state, owner | **full** — `aoex invt list workloads` | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V3 | Hosts under management as objects (connections, labels, which platforms run there) | **partial** — `add | update | remove | list | show | check host`: the register, its labels, the platforms on a host; the host is not bound to its uasm asset | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V4 | Capacity per host, VMs and containers together | **partial** — `capacity`: the estate's nodes; hypervisors reached only over their API are not in it | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V5 | Merged live event stream across platforms and engines | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V5 | Merged live event stream across platforms and engines | **partial** — `events`: the event records of both members (what each did, refused, and heard of a libvirt platform vvft follows) in one order of time, each with its member, by host; `--follow` asks both again every two seconds; a platform's or an engine's own events are in it only where a member follows them (vvft A2, vcft C18) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V6 | Search across VMs and containers by name, label, image, address | **partial** — `search`: name, label, image, port, node; a VM's address is not collected | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V7 | Host onboarding as one workflow (register, check, discover, ingest, probe, monitor) | **missing** — P4 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V8 | Host drain and retire with an approval gate | **partial** — `drain host`, `undrain host`, `retire host` (vift.enterprise): the VMs move through vvft, the containers are named as not moved, the host takes nothing new; no approval gate of its own | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -114,7 +114,8 @@ kind: analysis
 
 ## 3. Gaps — where vift is behind
 
-- Every own row is a gap in phase P0: vift manages nothing yet.
+- vift's own rows: 13 — 3 full (V2, V12, V13), 7 partial (V1, V3–V6, V8, V9), 3 missing (V7 P4, V10 P1, V11 P5).
+- Behind: the stream of events is the members' records asked again, not the platforms' own streams (V5); rights per operation and scope are the fleet's access gate alone (V10); host onboarding as one workflow (V7) and desired-state apply (V11) are not built.
 - The order the gaps close in is the phase plan: P1 the first live slice, P2 the open breadth, P3 the commercial breadth, P4 the integration, P5 the GUI depth.
 
 ## 4. Outstanding features (target)

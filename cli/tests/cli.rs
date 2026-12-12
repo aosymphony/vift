@@ -60,19 +60,46 @@ fn help_lists_every_command_and_serve() {
 }
 
 #[test]
-fn a_command_not_built_yet_is_refused_with_its_message() {
+fn the_events_of_both_members_stand_in_one_stream() {
+    // tests: events
     let e = Estate::new();
-    // the one command of phase P1 left: the merged event stream
-    for argv in [vec!["events"], vec!["events", "--host", "host:kvm1", "--follow"]] {
-        let o = e.run(&argv);
-        assert_eq!(o.status.code(), Some(2), "{}", text(&o));
-        let t = text(&o);
-        assert!(t.contains("VIFT1001E") && t.contains("not built yet (phase P1"), "{t}");
-        assert!(o.stdout.is_empty(), "nothing on stdout: {t}");
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("platforms.json"), r#"{"platforms":[{"uri":"podman:///user","name":"kvm1-podman","kind":"container","node":""}]}"#).unwrap();
+    std::fs::write(
+        dir.path().join("vvft-events.json"),
+        r#"{"events":[{"at":"2026-12-12T10:00:05Z","command":"stop vm","target":"libvirt+ssh://kvm1/system/web01","outcome":"ok","detail":"","user":"ada"},{"at":"2026-12-12T10:00:01Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"}]}"#,
+    )
+    .unwrap();
+    std::fs::write(dir.path().join("vcft-events.json"), r#"{"events":[{"at":"2026-12-12T10:00:03Z","command":"start container","target":"podman:///user/web","outcome":"ok","detail":"","user":"bob"}]}"#).unwrap();
+    let all = json(&stand_in(&e, &["events", "--output", "json"], dir.path()));
+    let rows = all["events"].as_array().unwrap();
+    assert_eq!(rows.iter().map(|r| (r["member"].as_str().unwrap(), r["command"].as_str().unwrap())).collect::<Vec<_>>(), [("vvft", "stop vm"), ("vcft", "start container"), ("vvft", "start vm")]);
+    assert_eq!(all["members"].as_array().unwrap().iter().filter(|m| m["answered"] == true).count(), 2);
+    // the newest two; the events on one host: its engine's (a connection of the host) and the URIs that name it
+    assert_eq!(json(&stand_in(&e, &["events", "--limit", "2", "--output", "json"], dir.path()))["events"].as_array().unwrap().len(), 2);
+    assert!(stand_in(&e, &["add", "host", "--name", "kvm1", "--connection", "kvm1-podman"], dir.path()).status.success());
+    let kvm1 = json(&stand_in(&e, &["events", "--host", "host:kvm1", "--output", "json"], dir.path()));
+    assert_eq!(kvm1["events"].as_array().unwrap().iter().map(|r| r["command"].as_str().unwrap()).collect::<Vec<_>>(), ["stop vm", "start container"]);
+    // for a person: one line per event, its member named
+    let t = text(&stand_in(&e, &["events"], dir.path()));
+    assert!(t.contains("2026-12-12T10:00:01Z  vvft  refused     start vm  libvirt+ssh://kvm2/system/db01  — no such VM"), "{t}");
+    // one member does not answer: named, the other's events shown; none answers: a failure
+    std::fs::remove_file(dir.path().join("vcft-events.json")).unwrap();
+    let o = stand_in(&e, &["events", "--output", "json"], dir.path());
+    assert!(o.status.success() && String::from_utf8_lossy(&o.stderr).contains("vcft does not answer"), "{}", text(&o));
+    let one = json(&o);
+    assert_eq!(one["events"].as_array().unwrap().len(), 2);
+    assert_eq!(one["members"][1]["answered"], false);
+    std::fs::remove_file(dir.path().join("vvft-events.json")).unwrap();
+    let o = stand_in(&e, &["events"], dir.path());
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(text(&o).contains("no member answers"), "{}", text(&o));
+    // refused before anything is asked
+    for (argv, why) in [(vec!["events", "--limit", "0"], "a count from 1"), (vec!["events", "--duration", "5s"], "give --follow with it"), (vec!["events", "--follow", "--duration", "soon"], "a time like 30s")] {
+        let o = stand_in(&e, &argv, dir.path());
+        assert_eq!(o.status.code(), Some(1), "{argv:?}: {}", text(&o));
+        assert!(text(&o).contains(why), "{argv:?}: {}", text(&o));
     }
-    // its help still shows the command
-    let h = e.run(&["events", "--help"]);
-    assert!(h.status.success(), "{}", text(&h));
 }
 
 #[test]
@@ -83,7 +110,8 @@ fn info_lists_every_command_with_its_phase() {
     let v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
     assert_eq!(v["family"], FAMILY);
     let cmds = v["commands"].as_array().unwrap();
-    assert!(cmds.iter().any(|c| c["built"] == true) && cmds.iter().any(|c| c["built"] == false), "{v}");
+    assert!(cmds.iter().all(|c| c["built"] == true), "every command of the table is built: {v}");
+    assert!(cmds.iter().any(|c| c["command"] == "events"), "{v}");
     assert!(cmds.iter().all(|c| c["phase"].as_str().is_some_and(|p| p.starts_with('P'))), "{v}");
 }
 

@@ -167,6 +167,11 @@ fn inventory(what: &str) -> Result<Value, String> {
     serde_json::from_str(e.stdout_text().trim()).map_err(|err| format!("`aoex invt list {what}`: not JSON ({err})"))
 }
 
+/// The platforms and engines the inventory lists (`aoex invt list platforms`).
+pub fn platform_rows() -> Result<Vec<Value>, String> {
+    Ok(rows(&inventory("platforms")?, "platforms"))
+}
+
 fn rows(v: &Value, key: &str) -> Vec<Value> {
     v[key].as_array().cloned().unwrap_or_default()
 }

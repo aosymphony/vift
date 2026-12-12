@@ -1,0 +1,104 @@
+# AO workflow — scenario: events
+#
+# BOTH MEMBERS' EVENTS IN ONE STREAM, against a stand-in `aoex`
+# (fixtures/stand-in-aoex.sh: the members' event records and the
+# inventory's platforms from files, every call recorded) — never a platform.
+# The events of vvft and vcft stand in one order of time, each with its
+# member; --limit takes the newest; --host lets through the events of the
+# platforms and engines on that host and the URIs that name it; a member
+# that does not answer is named and the other's events are shown, no member
+# answering is a failure; --follow prints what is there, the oldest first,
+# then an event that comes while it is open — once — and ends after
+# --duration; a limit of nothing, a duration without --follow and a
+# duration that is no time are refused before a member is asked.
+# tests: events
+name: events
+description: |-
+  Scenario: vift events merges the events of vvft and vcft in order of time, filters them by host and limit, names a member that does not answer, and follows the stream for a duration — against a stand-in of the members.
+runner: shell
+variables:
+  WORK: ''      # the stand-in's files and the answers. Required.
+  FIXTURES: ''  # the committed fixtures dir. Required.
+sandbox:
+  env:
+    AO_HOME: $CASE_TMP/ao-home
+    AO_DATA: $CASE_TMP/ao-data
+    STAND_IN: $CASE_TMP/work
+  dirs: ['$WORK', '$CASE_TMP/ao-home', '$CASE_TMP/ao-data']
+tier: single
+tasks:
+- name: the-stand-in
+  command: >-
+    aoex util write file --file "${WORK}/platforms.json" --text '{"platforms":[{"uri":"podman:///user","name":"kvm1-podman","kind":"container","type":"podman","node":""},{"uri":"pve://pve1:8006","name":"pve1","kind":"vm","type":"proxmox","node":""}]}'
+    && aoex util write file --file "${WORK}/vvft-events.json" --text '{"events":[{"at":"2026-12-12T10:00:05Z","command":"stop vm","target":"libvirt+ssh://kvm1/system/web01","outcome":"ok","detail":"","user":"ada"},{"at":"2026-12-12T10:00:01Z","command":"start vm","target":"pve://pve1:8006/101","outcome":"refused","detail":"no such VM","user":"ada"}]}'
+    && aoex util write file --file "${WORK}/vcft-events.json" --text '{"events":[{"at":"2026-12-12T10:00:03Z","command":"start container","target":"podman:///user/web","outcome":"ok","detail":"","user":"bob"}]}'
+- name: one-order-of-time
+  depends_on: [the-stand-in]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex vift events --output json > "${WORK}/all.json";
+    aoex util assert --file "${WORK}/all.json" --path events --len 3;
+    aoex util assert --file "${WORK}/all.json" --path events.0.command --eq 'stop vm'; aoex util assert --file "${WORK}/all.json" --path events.0.member --eq vvft;
+    aoex util assert --file "${WORK}/all.json" --path events.1.command --eq 'start container'; aoex util assert --file "${WORK}/all.json" --path events.1.member --eq vcft;
+    aoex util assert --file "${WORK}/all.json" --path events.2.outcome --eq refused;
+    aoex util assert --file "${WORK}/all.json" --path members.0.answered --eq true; aoex util assert --file "${WORK}/all.json" --path members.1.answered --eq true;
+    aoex vift events > "${WORK}/all.txt";
+    aoex util check text --file "${WORK}/all.txt" --contains '2026-12-12T10:00:01Z  vvft  refused     start vm  pve://pve1:8006/101  — no such VM';
+    aoex vift events --limit 2 --output json > "${WORK}/two.json"; aoex util assert --file "${WORK}/two.json" --path events --len 2; aoex util assert --file "${WORK}/two.json" --path events.1.member --eq vcft;
+    aoex util check text --file "${WORK}/calls" --contains 'vvft list events --limit 2 --output json';
+    aoex util check text --file "${WORK}/calls" --contains 'vcft list events --limit 100 --output json'
+- name: the-events-of-a-host
+  depends_on: [one-order-of-time]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex vift add host --name kvm1 --connection kvm1-podman > /dev/null;
+    aoex vift events --host host:kvm1 --output json > "${WORK}/kvm1.json";
+    aoex util assert --file "${WORK}/kvm1.json" --path events --len 2;
+    aoex util assert --file "${WORK}/kvm1.json" --path events.0.target --eq 'libvirt+ssh://kvm1/system/web01'; aoex util assert --file "${WORK}/kvm1.json" --path events.1.target --eq 'podman:///user/web';
+    aoex vift events --host pve1 --output json > "${WORK}/pve1.json";
+    aoex util assert --file "${WORK}/pve1.json" --path events --len 1; aoex util assert --file "${WORK}/pve1.json" --path events.0.command --eq 'start vm';
+    aoex vift events --host nowhere > "${WORK}/nowhere.txt"; aoex util check text --file "${WORK}/nowhere.txt" --contains 'no event'
+- name: the-stream-is-followed
+  depends_on: [the-events-of-a-host]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex vift events --follow --duration 7s > "${WORK}/follow.txt" 2> "${WORK}/follow.err" & follow=$!;
+    sleep 3;
+    aoex util write file --file "${WORK}/vcft-events.json" --text '{"events":[{"at":"2026-12-12T10:00:09Z","command":"stop container","target":"podman:///user/web","outcome":"failed","detail":"the engine does not answer","user":"bob"},{"at":"2026-12-12T10:00:03Z","command":"start container","target":"podman:///user/web","outcome":"ok","detail":"","user":"bob"}]}';
+    wait "$follow";
+    test "$(wc -l < "${WORK}/follow.txt")" -eq 4 || { cat "${WORK}/follow.txt"; exit 1; };
+    test "$(sed -n 1p "${WORK}/follow.txt" | cut -c1-26)" = '2026-12-12T10:00:01Z  vvft' || { cat "${WORK}/follow.txt"; exit 1; };
+    test "$(sed -n 3p "${WORK}/follow.txt" | cut -c1-26)" = '2026-12-12T10:00:05Z  vvft' || { cat "${WORK}/follow.txt"; exit 1; };
+    test "$(sed -n 4p "${WORK}/follow.txt")" = '2026-12-12T10:00:09Z  vcft  failed      stop container  podman:///user/web  — the engine does not answer' || { cat "${WORK}/follow.txt"; exit 1; };
+    aoex vift events --follow --duration 1s --limit 1 --output json > "${WORK}/follow.jsonl";
+    test "$(wc -l < "${WORK}/follow.jsonl")" -eq 1; aoex util assert --file "${WORK}/follow.jsonl" --path member --eq vcft
+- name: a-member-does-not-answer
+  depends_on: [the-stream-is-followed]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    rm "${WORK}/vcft-events.json";
+    aoex vift events --output json > "${WORK}/one.json" 2> "${WORK}/one.err";
+    aoex util check text --file "${WORK}/one.err" --contains 'vcft does not answer';
+    aoex util assert --file "${WORK}/one.json" --path events --len 2; aoex util assert --file "${WORK}/one.json" --path members.1.answered --eq false; aoex util assert --file "${WORK}/one.json" --path members.1.family --eq vcft;
+    rm "${WORK}/vvft-events.json";
+    aoex util check command --exit 1 --contains 'no member answers' -- aoex vift events
+- name: refused-before-a-member-is-asked
+  depends_on: [a-member-does-not-answer]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    rm "${WORK}/calls";
+    aoex util check command --exit 1 --contains 'a count from 1' -- aoex vift events --limit 0;
+    aoex util check command --exit 1 --contains 'give --follow with it' -- aoex vift events --duration 5s;
+    aoex util check command --exit 1 --contains 'a time like 30s' -- aoex vift events --follow --duration soon;
+    test ! -e "${WORK}/calls"
+edges:
+- from: the-stand-in
+  to: one-order-of-time
+- from: one-order-of-time
+  to: the-events-of-a-host
+- from: the-events-of-a-host
+  to: the-stream-is-followed
+- from: the-stream-is-followed
+  to: a-member-does-not-answer
+- from: a-member-does-not-answer
+  to: refused-before-a-member-is-asked
