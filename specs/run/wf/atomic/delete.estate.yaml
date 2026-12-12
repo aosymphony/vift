@@ -2,11 +2,11 @@
 # — do not edit; regenerate. An ATOMIC command's card (user-ruled 2026-10-01):
 # one step, the compiled command itself, so it runs under a workflow engine
 # (and a workload engine's resource control) like every other command.
-name: drop estate
+name: delete estate
 kind: atomic
 group: execute
 description: |-
-  Drop an estate from search and report across estates
+  Delete an estate: it is taken out of search and report across estates
 runner: shell
 parameters:
   NAME: {required: true}
@@ -21,5 +21,5 @@ variables:
 tasks:
 - name: estate
   command: >-
-    aoex vift drop estate --name "${NAME}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vift delete estate --name "${NAME}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

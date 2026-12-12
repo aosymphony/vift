@@ -87,7 +87,7 @@ const READS: &[&str] = &["capacity", "config", "docs", "advise placement"];
 /// THE COMMANDS OF THE ADD-ON vift.enterprise: in the table in every
 /// edition, run by what the add-on's binary registers ([`main_with`]);
 /// without it each answers E501 not_in_edition.
-pub const ENTERPRISE: &[&str] = &["drain host", "undrain host", "retire host", "advise placement", "search estates", "report estates", "define estate", "drop estate", "list estates"];
+pub const ENTERPRISE: &[&str] = &["drain host", "undrain host", "retire host", "advise placement", "search estates", "report estates", "define estate", "delete estate", "list estates"];
 
 /// What a command of the add-on answers: its JSON and its text.
 #[derive(Debug)]
@@ -134,8 +134,83 @@ pub fn main_with(h: Handler) -> ExitCode {
     main()
 }
 
+// ── renamed commands: begin (scripts/build/rename-command.py) ──
+/// THE RENAMED COMMANDS: old words → the words of today (one word per meaning — the fleet's rule, op/ao
+/// docs/md/commands.md "The command groups"). An old name runs as an alias for one release and says the new
+/// one; the call is rewritten before the parser, the policy pass and an approval read it. A command of one
+/// word has "" as its second word.
+const RENAMED_COMMANDS: &[(&[&str; 2], &[&str; 2])] = &[
+    (&["drop", "estate"], &["delete", "estate"]),
+];
+
+/// The call with a renamed command's old words replaced by today's — the command first, or after `run` /
+/// `help`, in either syntax order (object first also in its plural: `partners get`) — and the two names
+/// (old, new); `None` when the call uses no old name.
+fn renamed(argv: &[String]) -> Option<(Vec<String>, String, String)> {
+    let at = usize::from(matches!(argv.first().map(String::as_str), Some("run" | "help")));
+    let a = argv.get(at)?.as_str();
+    let b = argv.get(at + 1).map(String::as_str).unwrap_or("");
+    let object = |word: &str, object: &str| word == object || word.strip_suffix('s') == Some(object);
+    let two = RENAMED_COMMANDS.iter().find(|(old, _)| !old[1].is_empty() && ((old[0] == a && old[1] == b) || (old[0] == b && object(a, old[1]))));
+    let (old, new, n) = match two {
+        Some((old, new)) => (old, new, 2),
+        None => RENAMED_COMMANDS.iter().find(|(old, _)| old[1].is_empty() && old[0] == a).map(|(old, new)| (old, new, 1))?,
+    };
+    let words = |w: &[&str; 2]| w.iter().filter(|x| !x.is_empty()).map(|x| x.to_string()).collect::<Vec<_>>();
+    let mut out = argv[..at].to_vec();
+    out.extend(words(new));
+    out.extend_from_slice(&argv[at + n..]);
+    Some((out, words(old).join(" "), words(new).join(" ")))
+}
+
+/// A renamed command's old name runs as its words of today: this binary again with the call rewritten,
+/// after one line that names the new command.
+fn run_renamed() {
+    let argv: Vec<String> = std::env::args().skip(1).collect();
+    if let Some((now, old, new)) = renamed(&argv) {
+        use std::os::unix::process::CommandExt;
+        eprintln!("vift: `{old}` is `aoex vift {new}` now — the old name is an alias for this release only");
+        let e = match std::env::current_exe() {
+            Ok(exe) => std::process::Command::new(exe).args(&now).exec().to_string(),
+            Err(e) => e.to_string(),
+        };
+        eprintln!("vift: {e}");
+        std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod renamed_tests {
+    use super::{renamed, RENAMED_COMMANDS};
+
+    fn a(words: &[&str]) -> Vec<String> {
+        words.iter().filter(|w| !w.is_empty()).map(|w| w.to_string()).collect()
+    }
+
+    #[test]
+    fn a_renamed_commands_old_name_runs_as_the_new_one() {
+        for (old, new) in RENAMED_COMMANDS {
+            let (now, was, is) = renamed(&a(&[old[0], old[1], "--flag", "v"])).unwrap();
+            assert_eq!(now, a(&[new[0], new[1], "--flag", "v"]));
+            assert_eq!((was, is), (a(&old[..]).join(" "), a(&new[..]).join(" ")));
+            assert_eq!(renamed(&a(&["run", old[0], old[1]])).unwrap().0, a(&["run", new[0], new[1]]));
+            assert_eq!(renamed(&a(&["help", old[0], old[1]])).unwrap().0, a(&["help", new[0], new[1]]));
+            if !old[1].is_empty() {
+                assert_eq!(renamed(&a(&[old[1], old[0], "--flag", "v"])).unwrap().0, a(&[new[0], new[1], "--flag", "v"]));
+                assert_eq!(renamed(&a(&[&format!("{}s", old[1]), old[0]])).unwrap().0, a(&[new[0], new[1]]));
+            }
+            assert!(renamed(&a(&[new[0], new[1]])).is_none(), "the new name is no old name: {new:?}");
+        }
+        assert!(renamed(&[]).is_none());
+        assert!(renamed(&a(&["get", "policy"])).is_none());
+    }
+}
+// ── renamed commands: end ──
+
 /// The binary's main (src/bin.rs).
 pub fn main() -> ExitCode {
+    // a renamed command's old name: the call rewritten, this binary run again (RENAMED_COMMANDS)
+    run_renamed();
     // the release this binary was built from: `--version`, `info`, the GUI
     command_spec::release_main!();
     // the reads whose verb is no read run under the dry run's latch (READS)
@@ -441,7 +516,7 @@ mod tests {
         assert_eq!((path.as_str(), output(sm).as_str()), ("members", "json"));
     }
 
-    // tests: drain host, undrain host, retire host, advise placement, search estates, report estates, define estate, drop estate, list estates
+    // tests: drain host, undrain host, retire host, advise placement, search estates, report estates, define estate, delete estate, list estates
     #[test]
     fn without_the_add_on_its_commands_are_refused_by_name() {
         for p in ENTERPRISE {
@@ -452,7 +527,7 @@ mod tests {
                 "advise placement" => &["--memory", "4GiB"],
                 "search estates" => &["--text", "web"],
                 "define estate" => &["--name", "b", "--via", "aoex"],
-                "drop estate" => &["--name", "b"],
+                "delete estate" => &["--name", "b"],
                 _ => &[],
             };
             argv.extend(must);

@@ -100,7 +100,7 @@ const REPORT_SUBS: &[Cmd] = &[Cmd { name: "estates", about: "Per estate and host
 
 const DEFINE_SUBS: &[Cmd] = &[Cmd { name: "estate", about: "Name another estate and how its aoex is reached, for search and report across estates", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_NAME, VIA, DRY, OUTPUT], subs: &[] }];
 
-const DROP_SUBS: &[Cmd] = &[Cmd { name: "estate", about: "Drop an estate from search and report across estates", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_NAME, DRY, OUTPUT], subs: &[] }];
+const DELETE_SUBS: &[Cmd] = &[Cmd { name: "estate", about: "Delete an estate: it is taken out of search and report across estates", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_NAME, DRY, OUTPUT], subs: &[] }];
 
 const CHECK_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Check that a host answers on each of its connections", long: "", phase: 0, flags: &[NAME, OUTPUT], subs: &[] }];
 
@@ -133,7 +133,7 @@ const COMMANDS: &[Cmd] = &[
     Cmd { name: "advise", about: "Advice with its reasons — `advise placement`", long: "", phase: 0, flags: &[], subs: ADVISE_SUBS },
     Cmd { name: "report", about: "Reports over several estates — `report estates`", long: "", phase: 0, flags: &[], subs: REPORT_SUBS },
     Cmd { name: "define", about: "Name another estate — `define estate`", long: "", phase: 0, flags: &[], subs: DEFINE_SUBS },
-    Cmd { name: "drop", about: "Drop an estate — `drop estate`", long: "", phase: 0, flags: &[], subs: DROP_SUBS },
+    Cmd { name: "delete", about: "Delete an estate — `delete estate`", long: "", phase: 0, flags: &[], subs: DELETE_SUBS },
     Cmd { name: "members", about: "The members of the suite, their editions, and whether each is installed here", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "info", about: "What vift is, and which of its commands are built", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "docs", about: "The documents of vift, or one of them", long: "", phase: 0, flags: &[DOC, OUTPUT], subs: &[] },
@@ -288,7 +288,7 @@ mod tests {
             built,
             [
                 "add host", "list hosts", "list platforms", "list estates", "create vm", "create container", "show host", "show platform", "update host", "remove host", "inventory", "capacity", "search", "search estates", "drain host", "undrain host", "retire host",
-                "advise placement", "report estates", "define estate", "drop estate", "members", "info", "docs", "config", "check", "check host"
+                "advise placement", "report estates", "define estate", "delete estate", "members", "info", "docs", "config", "check", "check host"
             ]
         );
         // the one command still to build: the merged event stream

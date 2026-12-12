@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# drop estate.sh — standalone shell form of ../../../specs/run/wf/atomic/drop.estate.yaml.
-# Drop an estate from search and report across estates
+# delete estate.sh — standalone shell form of ../../../specs/run/wf/atomic/delete.estate.yaml.
+# Delete an estate: it is taken out of search and report across
+# estates
 # 1 step(s).
 # Required (export as environment variables): NAME
 # Optional (--flag, or environment variable): --workflow, --workload,
@@ -34,6 +35,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: estate"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift drop estate --name "${NAME}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift delete estate --name "${NAME}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
 
-log "drop estate complete."
+log "delete estate complete."
