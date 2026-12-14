@@ -140,6 +140,36 @@ fn bind(given: &str, name: &str, hosts: &[Host]) -> Result<(String, Value), Stri
     Ok((id, a))
 }
 
+/// WHO ASKED: the account the access check named, else the run's user, else the OS user.
+fn caller() -> String {
+    command_spec::access::checked_caller()
+        .map(|c| c.0)
+        .or_else(|| ["AO_USER", "USER", "LOGNAME"].iter().find_map(|k| std::env::var(k).ok()))
+        .map(|u| u.trim().to_string())
+        .filter(|u| !u.is_empty())
+        .unwrap_or_else(|| "unknown".into())
+}
+
+/// THE BINDING'S AUDIT: every change of a host's asset — when (seconds since the epoch), who, the
+/// command, the host, the asset before and after — appended to
+/// `$AO_DATA/vift/hosts-audit.jsonl` (0600; nothing in it is ever changed).
+/// A record that cannot be written fails the command after the change is
+/// kept: the message names the file.
+pub fn audit_asset(command: &str, host: &str, before: &str, after: &str) -> Result<(), String> {
+    let d = dir()?;
+    std::fs::create_dir_all(&d).map_err(|e| format!("{}: {e}", d.display()))?;
+    let p = d.join("hosts-audit.jsonl");
+    let at = now();
+    let line = json!({ "at": at, "by": caller(), "command": command, "host": format!("host:{host}"), "asset_before": if before.is_empty() { Value::Null } else { json!(before) }, "asset_after": if after.is_empty() { Value::Null } else { json!(after) } });
+    std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .mode(0o600)
+        .open(&p)
+        .and_then(|mut f| writeln!(f, "{line}"))
+        .map_err(|e| format!("the binding changed, its audit record was not written: {}: {e}", p.display()))
+}
+
 fn asset_text(id: &str, a: Option<&Value>) -> String {
     match a {
         Some(a) => format!("{} ({}, {})", id, dash(s(a, "name")), dash(s(a, "class"))),
@@ -371,6 +401,9 @@ fn add(m: &ArgMatches) -> Result<Done, String> {
         hosts.push(h.clone());
         Ok(())
     })?;
+    if !h.asset.is_empty() {
+        audit_asset("add host", &name, "", &h.asset)?;
+    }
     let mut v = h.to_json();
     if let Some(a) = &asset {
         v["asset_seen"] = a.clone();
@@ -394,6 +427,7 @@ fn update(m: &ArgMatches) -> Result<Done, String> {
             Some(id)
         }
     };
+    let mut before = String::new();
     let h = change(|hosts| {
         if let Some(id) = new_asset.as_ref().filter(|id| !id.is_empty()) {
             if let Some(o) = hosts.iter().find(|x| &x.asset == id && x.name != name) {
@@ -401,6 +435,7 @@ fn update(m: &ArgMatches) -> Result<Done, String> {
             }
         }
         let h = hosts.iter_mut().find(|x| x.name == name).ok_or_else(|| unknown(&name))?;
+        before = h.asset.clone();
         if let Some(id) = &new_asset {
             h.asset = id.clone();
         }
@@ -420,6 +455,9 @@ fn update(m: &ArgMatches) -> Result<Done, String> {
         h.updated = now();
         Ok(h.clone())
     })?;
+    if before != h.asset {
+        audit_asset("update host", &name, &before, &h.asset)?;
+    }
     let mut v = h.to_json();
     if let Some(a) = &asset {
         v["asset_seen"] = a.clone();
@@ -449,10 +487,14 @@ fn remove(m: &ArgMatches) -> Result<Done, String> {
     if !running.is_empty() && !force {
         return Err(format!("host:{name} still runs {} workload(s) ({}) — drain it first (`aoex vift drain host --name {name}`), or `--force`: the workloads stay where they run", running.len(), running.join(", ")));
     }
-    change(|hosts| {
+    let before = change(|hosts| {
+        let before = hosts.iter().find(|h| h.name == name).map(|h| h.asset.clone()).unwrap_or_default();
         hosts.retain(|h| h.name != name);
-        Ok(())
+        Ok(before)
     })?;
+    if !before.is_empty() {
+        audit_asset("remove host", &name, &before, "")?;
+    }
     let tail = if running.is_empty() { String::new() } else { format!("; {} workload(s) stay where they run", running.len()) };
     good(json!({ "host": format!("host:{name}"), "removed": true, "workloads_left": running }), format!("host:{name} is out of management{tail}"))
 }

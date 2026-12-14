@@ -81,7 +81,10 @@ tasks:
     aoex vift show host --name kvm1 > "${WORK}/show-asset.txt"; aoex util check text --file "${WORK}/show-asset.txt" --contains '7f3a9c2e1b4d5e6f (kvm1, srv) — it lacks: warranty';
     aoex vift list hosts > "${WORK}/hosts-asset.txt"; aoex util check text --file "${WORK}/hosts-asset.txt" --matches '^host:kvm1 .* 7f3a9c2e1b4d ';
     aoex util check text --file "${WORK}/calls" --contains 'uasm show --id 7f3a9c2e1b4d5e6f --output json';
-    aoex vift update host --name kvm1 --asset none --output json > "${WORK}/unbind.json"; aoex util assert --file "${WORK}/unbind.json" --path asset --eq null
+    aoex vift update host --name kvm1 --asset none --output json > "${WORK}/unbind.json"; aoex util assert --file "${WORK}/unbind.json" --path asset --eq null;
+    aoex util check text --file "$AO_DATA/vift/hosts-audit.jsonl" --contains '"asset_after":"7f3a9c2e1b4d5e6f","asset_before":null';
+    aoex util check text --file "$AO_DATA/vift/hosts-audit.jsonl" --contains '"asset_after":null,"asset_before":"7f3a9c2e1b4d5e6f"';
+    aoex util check text --file "$AO_DATA/vift/hosts-audit.jsonl" --contains '"command":"update host"'
 - name: check-and-remove
   depends_on: [the-platforms-on-a-host, the-combined-inventory, the-host-and-its-asset]
   command: >-
