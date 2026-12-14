@@ -39,7 +39,10 @@ commands:
           VM — with its connections and labels. One host commonly runs a
           hypervisor and an OCI engine at once; both members name it
           host:<name>. The host is an asset in uasm; vift holds its
-          management binding.
+          management binding: --asset binds the host to its uasm asset (by
+          its id, code or serial; kept by its id), `show host` reads the
+          asset's name, class and gaps from uasm, `list hosts` shows the
+          binding.
         parameters:
           name:
             help: |-
@@ -61,6 +64,15 @@ commands:
             type: string
             value: CONNECTION
             repeatable: true
+          asset:
+            help: |-
+              the host's asset in uasm: id:<hex>,
+              code:<namespace>:<code> or serial:<maker>:<serial> —
+              found by `aoex uasm show`, kept by its id; another
+              host's asset is refused; none (update) takes the binding
+              away
+            type: string
+            value: ASSET
           label:
             help: |-
               a label k=v (env=prod, site=fra1); repeatable
@@ -613,7 +625,10 @@ commands:
           VM — with its connections and labels. One host commonly runs a
           hypervisor and an OCI engine at once; both members name it
           host:<name>. The host is an asset in uasm; vift holds its
-          management binding.
+          management binding: --asset binds the host to its uasm asset (by
+          its id, code or serial; kept by its id), `show host` reads the
+          asset's name, class and gaps from uasm, `list hosts` shows the
+          binding.
         parameters:
           label:
             help: |-
@@ -908,6 +923,7 @@ commands:
             parameters:
             - address
             - connection
+            - asset
             - label
             - output
           advise placement:
@@ -1078,6 +1094,7 @@ commands:
             parameters:
             - address
             - connection
+            - asset
             - label
             - output
   show:
@@ -1098,7 +1115,10 @@ commands:
           VM — with its connections and labels. One host commonly runs a
           hypervisor and an OCI engine at once; both members name it
           host:<name>. The host is an asset in uasm; vift holds its
-          management binding.
+          management binding: --asset binds the host to its uasm asset (by
+          its id, code or serial; kept by its id), `show host` reads the
+          asset's name, class and gaps from uasm, `list hosts` shows the
+          binding.
         parameters:
           name:
             help: |-
@@ -1194,6 +1214,15 @@ commands:
             type: string
             value: CONNECTION
             repeatable: true
+          asset:
+            help: |-
+              the host's asset in uasm: id:<hex>,
+              code:<namespace>:<code> or serial:<maker>:<serial> —
+              found by `aoex uasm show`, kept by its id; another
+              host's asset is refused; none (update) takes the binding
+              away
+            type: string
+            value: ASSET
           label:
             help: |-
               a label k=v (env=prod, site=fra1); repeatable

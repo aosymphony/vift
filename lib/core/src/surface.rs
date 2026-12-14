@@ -7,6 +7,7 @@ use crate::{Cmd, Family, Flag, Member, Takes, OUTPUT};
 const NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the host's name — how the hosts under management call it (host:<name>)" };
 const ADDRESS: Flag = Flag { long: "address", value: "ADDRESS", takes: Takes::One, help: "where the host is reached (a name, an ssh destination, an address)" };
 const CONNECTION: Flag = Flag { long: "connection", value: "CONNECTION", takes: Takes::Many, help: "a connection of the host (a provider connection by name; secrets by reference only); repeatable" };
+const ASSET: Flag = Flag { long: "asset", value: "ASSET", takes: Takes::One, help: "the host's asset in uasm: id:<hex>, code:<namespace>:<code> or serial:<maker>:<serial> — found by `aoex uasm show`, kept by its id; another host's asset is refused; none (update) takes the binding away" };
 const LABEL: Flag = Flag { long: "label", value: "LABEL", takes: Takes::Many, help: "a label k=v (env=prod, site=fra1); repeatable" };
 const FORCE: Flag = Flag { long: "force", value: "FORCE", takes: Takes::Switch, help: "also when the inventory still lists workloads on the host, or does not answer: the workloads stay where they run" };
 const HOST: Flag = Flag { long: "host", value: "HOST", takes: Takes::One, help: "only this host (host:<name>); empty = every host" };
@@ -47,10 +48,10 @@ const CREATE_SUBS: &[Cmd] = &[
     Cmd { name: "container", about: "Create a container on an engine — handed to `aoex vcft create container` with the same parameters", long: CREATE_CT_LONG, phase: 0, flags: &[NEW_AT, DRY_RUN, OUTPUT], subs: &[] },
 ];
 
-const HOST_WRITE: &[Flag] = &[NAME, ADDRESS, CONNECTION, LABEL, OUTPUT];
+const HOST_WRITE: &[Flag] = &[NAME, ADDRESS, CONNECTION, ASSET, LABEL, OUTPUT];
 
 /// What a host is (the long help of the host commands).
-const HOST_LONG: &str = "A host is a machine under management — bare metal or itself a VM — with its connections and labels. One host commonly runs a hypervisor and an OCI engine at once; both members name it host:<name>. The host is an asset in uasm; vift holds its management binding.";
+const HOST_LONG: &str = "A host is a machine under management — bare metal or itself a VM — with its connections and labels. One host commonly runs a hypervisor and an OCI engine at once; both members name it host:<name>. The host is an asset in uasm; vift holds its management binding: --asset binds the host to its uasm asset (by its id, code or serial; kept by its id), `show host` reads the asset's name, class and gaps from uasm, `list hosts` shows the binding.";
 
 const ADD_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Register a host under management: its address, its connections, its labels", long: HOST_LONG, phase: 0, flags: HOST_WRITE, subs: &[] }];
 
@@ -199,11 +200,11 @@ mod tests {
         assert!(command(&FAMILY).try_get_matches_from(&bad).is_err(), "{path}: --no-such-flag accepted");
     }
 
-    const HOST_WRITE: &[(&str, Takes)] = &[("name", Takes::Must), ("address", Takes::One), ("connection", Takes::Many), ("label", Takes::Many), ("output", Takes::One)];
+    const HOST_WRITE: &[(&str, Takes)] = &[("name", Takes::Must), ("address", Takes::One), ("connection", Takes::Many), ("asset", Takes::One), ("label", Takes::Many), ("output", Takes::One)];
 
     #[test]
     fn add_host_takes_the_name_address_connections_and_labels() {
-        built("add host", HOST_WRITE, &["--name", "kvm1", "--address", "kvm1.example", "--connection", "a", "--connection", "b", "--label", "env=prod", "--label", "site=fra1"]);
+        built("add host", HOST_WRITE, &["--name", "kvm1", "--address", "kvm1.example", "--connection", "a", "--connection", "b", "--label", "env=prod", "--label", "site=fra1", "--asset", "code:dc:kvm1-u12"]);
     }
 
     #[test]

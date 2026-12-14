@@ -9,7 +9,8 @@
 # with its member and its host; the combined inventory is filtered by host,
 # kind, state, label and owner; the check of a host names what does not
 # answer; a dry run registers nothing; a host with workloads is not removed
-# without --force.
+# without --force; a host is bound to its uasm asset (by code, kept by its id),
+# shown with what uasm says of it, and unbound — one asset, one host.
 name: hosts-and-platforms
 description: |-
   Scenario: the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the refusals and a dry run
@@ -68,8 +69,21 @@ tasks:
     aoex vift inventory --owner customer --label env=prod --output json > "${WORK}/inv-prod.json"; aoex util assert --file "${WORK}/inv-prod.json" --path workloads.0.name --eq web1; aoex util assert --file "${WORK}/inv-prod.json" --path workloads --len 1;
     aoex vift inventory --host kvm2 > "${WORK}/inv.txt"; aoex util check text --file "${WORK}/inv.txt" --matches '^vm +db1 +running +kvm2';
     aoex util check command --exit 1 --contains 'customer or ao' -- aoex vift inventory --owner nobody
+- name: the-host-and-its-asset
+  depends_on: [the-platforms-on-a-host]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex util write file --file "${WORK}/asset.json" --text '{"id":"7f3a9c2e1b4d5e6f","name":"kvm1","class":"srv","class_title":"Server","gaps":["warranty"],"facets":[]}' > /dev/null;
+    aoex vift update host --name kvm1 --asset code:dc:kvm1-u12 --output json > "${WORK}/bind.json"; aoex util assert --file "${WORK}/bind.json" --path asset --eq 7f3a9c2e1b4d5e6f; aoex util assert --file "${WORK}/bind.json" --path asset_seen.class --eq srv;
+    aoex util check command --exit 1 --contains 'one asset, one host under management' -- aoex vift update host --name kvm2 --asset serial:Supermicro:S1;
+    aoex util check command --exit 1 --contains 'uasm does not name it' -- aoex vift update host --name kvm2 --asset code:dc:nowhere;
+    aoex util check command --exit 1 --contains 'id:<hex>, code:<namespace>:<code> or serial:<maker>:<serial>' -- aoex vift update host --name kvm2 --asset kvm1;
+    aoex vift show host --name kvm1 > "${WORK}/show-asset.txt"; aoex util check text --file "${WORK}/show-asset.txt" --contains '7f3a9c2e1b4d5e6f (kvm1, srv) — it lacks: warranty';
+    aoex vift list hosts > "${WORK}/hosts-asset.txt"; aoex util check text --file "${WORK}/hosts-asset.txt" --matches '^host:kvm1 .* 7f3a9c2e1b4d ';
+    aoex util check text --file "${WORK}/calls" --contains 'uasm show --id 7f3a9c2e1b4d5e6f --output json';
+    aoex vift update host --name kvm1 --asset none --output json > "${WORK}/unbind.json"; aoex util assert --file "${WORK}/unbind.json" --path asset --eq null
 - name: check-and-remove
-  depends_on: [the-platforms-on-a-host, the-combined-inventory]
+  depends_on: [the-platforms-on-a-host, the-combined-inventory, the-host-and-its-asset]
   command: >-
     set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
     aoex vift update host --name kvm1 --address 127.0.0.1:1 --connection kvm1-libvirt --connection kvm1-podman > /dev/null;

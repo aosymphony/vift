@@ -1,0 +1,35 @@
+# AO example workflow — the example IS this file.
+# Run it with: scripts/aoex.sh vift example events-of-both-members
+#
+# THE EVENTS OF BOTH MEMBERS in one order of time: what vvft and vcft did,
+# refused and heard, the newest first, each with its member; then the same
+# for one host, and a short follow of what comes new. A member that does not
+# answer is named, the other's events are shown.
+
+name: events-of-both-members
+kind: complex
+group: execute
+card: events
+description: |-
+  The events of vvft and vcft in one stream, the newest first; the events of one host; a follow of the new ones for a few seconds.
+runner: shell
+variables:
+  LIMIT: '20'                          # --limit: the events shown
+  HOST: ''                             # --host: one host's events (host:<name>); empty = every host
+  DURATION: '5s'                       # --duration: how long --follow waits for new events
+  OUTPUT: 'text'                       # --output: text for a person, json for a program
+tasks:
+- name: events
+  command: >-
+    aoex vift events --limit "${LIMIT}" --output "${OUTPUT}"
+- name: events-of-a-host
+  command: >-
+    if [ -n "${HOST}" ]; then aoex vift events --limit "${LIMIT}" --host "${HOST}" --output "${OUTPUT}"; else echo "HOST is empty: every host's events are above"; fi
+- name: follow
+  command: >-
+    aoex vift events --follow --duration "${DURATION}" --output "${OUTPUT}"
+edges:
+- from: events
+  to: events-of-a-host
+- from: events-of-a-host
+  to: follow

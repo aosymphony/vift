@@ -110,6 +110,9 @@ aoex vift info
 aoex vift members
 aoex vift inventory --host host:kvm1 --kind vm
 aoex vift capacity
+aoex vift add host --name kvm1 --address root@kvm1.example --asset serial:Supermicro:S123456 --label env=prod
+aoex vift show host --name kvm1
+aoex vift events --limit 20 --host host:kvm1
 aoex vift search --text 'nginx ao02'
 aoex vift create vm --target libvirt:///system/web-01 --image vmimage://libvirt:///system/default/rhel-10.qcow2 --cpus 2 --memory 4GiB --cpu-priority high
 aoex vift create container --target podman:///user/web --image docker.io/library/nginx:1.27 --read-only on --cap-drop all
@@ -120,6 +123,8 @@ aoex vift create container --target podman:///user/web --image docker.io/library
 - The suite's window has the same entry: ✚ New VM and ✚ New container open the member's own form.
 - `aoex vift add host --name kvm1 --address root@kvm1.example --connection kvm1-libvirt --label env=prod` registers a host; `update host` changes it (`--label site=` takes a label away), `remove host` is refused while the inventory lists workloads on it (`--force`: they stay where they run).
 - The host register is `$AO_DATA/vift/hosts.json`; a host is named `host:<name>` or `<name>`.
+- `--asset` binds the host to its asset in uasm: `id:<hex>`, `code:<namespace>:<code>` or `serial:<maker>:<serial>`, found by `aoex uasm show` and kept by its id; an asset uasm does not name is refused, so is an asset another host is bound to (one asset, one host under management); `update host --asset none` takes the binding away.
+- `show host` reads the bound asset from uasm (`aoex uasm show --id`): its name, class and the facets its class expects that it lacks; where uasm does not answer, the host is shown and the asset said to be unread; `list hosts` shows the asset's id.
 - `aoex vift show host --name kvm1` lists the platforms and engines on the host: those whose node is the host, whose URI names the host or its address, or that are one of its connections.
 - `aoex vift check host --name kvm1` opens one TCP connection to the host's address (settings `vift.hosts.check-port`, `vift.hosts.check-timeout`) and reads each connection's state from the inventory; it exits 1 and names what does not answer.
 - `aoex vift list platforms` and `show platform --target <uri|name>` read the inventory's platforms of both members (`aoex invt list platforms`).

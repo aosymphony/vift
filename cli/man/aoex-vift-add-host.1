@@ -4,11 +4,11 @@
 .SH NAME
 aoex\-vift\-add\-host \- Register a host under management: its address, its connections, its labels
 .SH SYNOPSIS
-\fBaoex\-vift\-add\-host\fR <\fB\-\-name\fR> [\fB\-\-address\fR] [\fB\-\-connection\fR] [\fB\-\-label\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vift\-add\-host\fR <\fB\-\-name\fR> [\fB\-\-address\fR] [\fB\-\-connection\fR] [\fB\-\-asset\fR] [\fB\-\-label\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Register a host under management: its address, its connections, its labels.
 .PP
-A host is a machine under management — bare metal or itself a VM — with its connections and labels. One host commonly runs a hypervisor and an OCI engine at once; both members name it host:<name>. The host is an asset in uasm; vift holds its management binding.
+A host is a machine under management — bare metal or itself a VM — with its connections and labels. One host commonly runs a hypervisor and an OCI engine at once; both members name it host:<name>. The host is an asset in uasm; vift holds its management binding: \-\-asset binds the host to its uasm asset (by its id, code or serial; kept by its id), `show host` reads the asset\*(Aqs name, class and gaps from uasm, `list hosts` shows the binding.
 .SH OPTIONS
 .TP
 \fB\-\-name\fR \fI<NAME>\fR
@@ -19,6 +19,9 @@ where the host is reached (a name, an ssh destination, an address)
 .TP
 \fB\-\-connection\fR \fI<CONNECTION>\fR
 a connection of the host (a provider connection by name; secrets by reference only); repeatable
+.TP
+\fB\-\-asset\fR \fI<ASSET>\fR
+the host\*(Aqs asset in uasm: id:<hex>, code:<namespace>:<code> or serial:<maker>:<serial> — found by `aoex uasm show`, kept by its id; another host\*(Aqs asset is refused; none (update) takes the binding away
 .TP
 \fB\-\-label\fR \fI<LABEL>\fR
 a label k=v (env=prod, site=fra1); repeatable

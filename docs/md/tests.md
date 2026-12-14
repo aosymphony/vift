@@ -16,7 +16,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios | `specs/test/cli/scenarios.tab` | 8 cases in 8 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 3 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 5 |
-| unit tests | `#[test]` in the crates' `src/` | 44 |
+| unit tests | `#[test]` in the crates' `src/` | 45 |
 | integration tests | `#[test]` in the crates' `tests/` | 12 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 0 test policies |
 
@@ -24,7 +24,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vift` | 20 | 12 | 0 |
+| `aoex-vift` | 21 | 12 | 0 |
 | `vift-enterprise` | 4 | 0 | 0 |
 | `vift-lib-core` | 20 | 0 | 0 |
 
@@ -41,6 +41,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `add host` | cli | `events` | exit | vift events merges the events of vvft and vcft in order of time, filters them by host and limit, names a member that does not answer, and follows the stream for a duration — against a stand-in of the members. |
 | `add host` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
 | `add host` | unit | `aoex-vift` `a_name_is_the_same_with_and_without_its_prefix_and_labels_are_k_v` | test | a name is the same with and without its prefix and labels are k v |
+| `add host` | unit | `aoex-vift` `an_asset_is_named_by_its_id_code_or_serial` | test | an asset is named by its id code or serial |
 | `add host` | unit | `aoex-vift` `a_renamed_commands_old_name_runs_as_the_new_one` | test | a renamed commands old name runs as the new one |
 | `add host` | unit | `vift-lib-core` `add_host_takes_the_name_address_connections_and_labels` | test | add host takes the name address connections and labels |
 | `add host` | unit | `vift-lib-core` `update_host_takes_what_add_host_takes` | test | update host takes what add host takes |
@@ -60,7 +61,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `check` | unit | `vift-lib-core` `check_host_takes_the_name_and_is_not_the_self_test` | test | check host takes the name and is not the self test |
 | `check` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
 | `check host` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
-| `check host` | unit | `aoex-vift` `the_host_and_the_port_of_an_address_and_of_a_uri` | test | the host and the port of an address and of a uri |
+| `check host` | unit | `aoex-vift` `an_asset_is_named_by_its_id_code_or_serial` | test | an asset is named by its id code or serial |
 | `check host` | unit | `aoex-vift` `check_host_reads_its_port_and_its_seconds_from_the_settings` | test | check host reads its port and its seconds from the settings |
 | `check host` | unit | `aoex-vift` `a_setting_is_read_from_the_lines_of_its_env_file` | test | a setting is read from the lines of its env file |
 | `check host` | unit | `aoex-vift` `a_listener_answers_and_a_closed_port_does_not` | test | a listener answers and a closed port does not |
@@ -164,7 +165,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `show host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `show host` | integration | `aoex-vift` `the_host_register_is_kept_changed_and_emptied` | test | the host register is kept changed and emptied |
 | `show platform` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
-| `show platform` | unit | `aoex-vift` `the_host_and_the_port_of_an_address_and_of_a_uri` | test | the host and the port of an address and of a uri |
+| `show platform` | unit | `aoex-vift` `an_asset_is_named_by_its_id_code_or_serial` | test | an asset is named by its id code or serial |
 | `show platform` | unit | `vift-lib-core` `show_platform_takes_the_target_endpoint` | test | show platform takes the target endpoint |
 | `show platform` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `show platform` | integration | `aoex-vift` `the_platforms_the_inventory_and_the_check_of_a_host` | test | the platforms the inventory and the check of a host |
@@ -174,6 +175,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `undrain host` | unit | `vift-enterprise` `a_host_is_drained_through_the_members_and_retired_once_empty` | test | a host is drained through the members and retired once empty |
 | `update host` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
 | `update host` | unit | `aoex-vift` `a_name_is_the_same_with_and_without_its_prefix_and_labels_are_k_v` | test | a name is the same with and without its prefix and labels are k v |
+| `update host` | unit | `aoex-vift` `an_asset_is_named_by_its_id_code_or_serial` | test | an asset is named by its id code or serial |
 | `update host` | unit | `vift-lib-core` `update_host_takes_what_add_host_takes` | test | update host takes what add host takes |
 | `update host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `update host` | integration | `aoex-vift` `the_host_register_is_kept_changed_and_emptied` | test | the host register is kept changed and emptied |
