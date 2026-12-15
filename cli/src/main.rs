@@ -141,7 +141,9 @@ pub fn needs_approval(argv: &[String], hosts: &[hosts::Host]) -> bool {
         let eq = format!("{flag}=true");
         argv.iter().enumerate().any(|(i, a)| *a == eq || (a == flag && argv.get(i + 1).is_none_or(|v| v == "true" || v.starts_with('-'))))
     };
-    if set("--dry-run") || argv.iter().any(|a| a == "-h" || a == "--help") {
+    // given twice, a real run wins: it asks
+    let off = argv.iter().any(|a| a == "--dry-run=false") || argv.windows(2).any(|w| w[0] == "--dry-run" && w[1] == "false");
+    if (set("--dry-run") && !off) || argv.iter().any(|a| a == "-h" || a == "--help") {
         return false;
     }
     // the command's words wherever they stand, in either order
@@ -603,6 +605,7 @@ mod tests {
         assert!(!asks("drain host --name kvm1 --dry-run"), "a dry run changes nothing");
         assert!(!asks("drain host --dry-run true --name kvm1") && !asks("drain host --dry-run --name kvm1"));
         assert!(asks("drain host --name kvm1 --dry-run false") && asks("drain host --name kvm1 --dry-run=false"), "as a card hands it");
+        assert!(asks("drain host --name kvm1 --dry-run --dry-run false") && asks("drain host --dry-run=true --name kvm1 --dry-run=false"), "given twice");
         assert!(asks("--policy none drain host --name kvm1"));
         assert!(asks("balance hosts --host  --dry-run false"), "an empty --host is every host");
         assert!(!asks("undrain host --name kvm1"));
