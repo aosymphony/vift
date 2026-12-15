@@ -38,12 +38,14 @@ kind: analysis
 | V5 | Merged live event stream across platforms and engines | **partial** — `events`: the event records of both members (what each did, refused, and heard of a libvirt platform vvft follows) in one order of time, each with its member, by host; `--follow` asks both again every two seconds; a platform's or an engine's own events are in it only where a member follows them (vvft A2, vcft C18) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V6 | Search across VMs and containers by name, label, image, address | **partial** — `search`: name, label, image, port, node; a VM's address is not collected | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V7 | Host onboarding as one workflow (register, check, discover, ingest, probe, monitor) | **missing** — P4 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V8 | Host drain and retire with an approval gate | **partial** — `drain host`, `undrain host`, `retire host` (vift.enterprise): the VMs move through vvft, the containers are named as not moved, the host takes nothing new; no approval gate of its own | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V8 | Host drain and retire with an approval gate | **full** — `drain host`, `undrain host`, `retire host` (vift.enterprise): the VMs move through vvft, the containers and pods through vcft, what stays is named with the reason, the host takes nothing new; a host labelled env=prod with an approval only | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V9 | AO's own workloads marked, not hidden (owner column) | **partial** — `inventory`: the class and owner columns, `--owner ao | customer` by the class (infra, service = AO's) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V10 | Rights per operation and scope, the same on CLI, REST and GUI | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V11 | Desired-state apply with a dry-run diff | **missing** — P5 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V12 | Placement advice with its reasons | **full** — `advise placement` (vift.enterprise): every host ranked from the inventory's capacity, each with its reasons | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V12 | Placement advice with its reasons | **full** — `advise placement` (vift.enterprise): every host ranked from the inventory's capacity and the placement rules, each with its reasons | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V13 | Search and report over several estates | **full** — `search estates`, `report estates` (vift.enterprise): each row with its estate, an estate that does not answer named | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V14 | Placement rules: workloads apart or together, on or off hosts, must or should | **partial** — `create placement-rule`, `delete placement-rule`, `list placement-rules`, `check placement` (vift.enterprise): kept by the drain, the balance and the advice; a failover and a create by hand do not ask them | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V15 | Load balancing across hosts | **full** — `balance hosts` (vift.enterprise): broken rules first, then the moves that even vCPU and memory load, each checked before it is made; by hand or on a schedule | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 
 ### 2.2 The standard row groups
 
@@ -114,7 +116,7 @@ kind: analysis
 
 ## 3. Gaps — where vift is behind
 
-- vift's own rows: 13 — 3 full (V2, V12, V13), 7 partial (V1, V3–V6, V8, V9), 3 missing (V7 P4, V10 P1, V11 P5).
+- vift's own rows: 15 — 5 full (V2, V8, V12, V13, V15), 7 partial (V1, V3–V6, V9, V14), 3 missing (V7 P4, V10 P1, V11 P5).
 - Behind: the stream of events is the members' records asked again, not the platforms' own streams (V5); rights per operation and scope are the fleet's access gate alone (V10); host onboarding as one workflow (V7) and desired-state apply (V11) are not built.
 - The order the gaps close in is the phase plan: P1 the first live slice, P2 the open breadth, P3 the commercial breadth, P4 the integration, P5 the GUI depth.
 

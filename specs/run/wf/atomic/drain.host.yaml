@@ -6,7 +6,7 @@ name: drain host
 kind: atomic
 group: execute
 description: |-
-  Empty a host: its VMs move to other hosts through vvft, what cannot move is listed with the reason, and it takes nothing new
+  Empty a host: its VMs, containers and pods move to other hosts, what cannot move is listed with the reason, and it takes nothing new
 runner: shell
 parameters:
   NAME: {required: true}
@@ -14,7 +14,10 @@ variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   NAME: ''  # the host's name — how the hosts under management call it (host:<name>)
-  HOST: ''  # the host the VMs move to (host:<name>); empty = each to the host of its cluster with the most room
+  HOST: ''  # the one host everything moves to (host:<name>); empty = each to the host with the most room that the placement rules allow
+  COPY_STORAGE: 'false'  # copy what lies on the host's own disks with the move: a VM's local disks, a container's volumes — true | false
+  DISCARD_CHANGES: 'false'  # what a container wrote into its own layer may go (a move starts it from its image); without it such a container stays, its paths named — true | false
+  STOPPED: 'false'  # the VMs and containers that do not run move too; without it they stay and are named — true | false
   DRY_RUN: 'false'  # change nothing: say what would be done, the calls to the members and the state now — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
@@ -22,5 +25,5 @@ variables:
 tasks:
 - name: host
   command: >-
-    aoex vift drain host --name "${NAME}" --to "${HOST}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vift drain host --name "${NAME}" --to "${HOST}" --copy-storage "${COPY_STORAGE}" --discard-changes "${DISCARD_CHANGES}" --stopped "${STOPPED}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

@@ -15,6 +15,9 @@ topic: configs
 |---|---|---|---|---|
 | `vift.runs.wl-launch` | `AO_VIFT_RUNS_WL_LAUNCH` | `$AO_HOME/config/vift/runs.env` | default | how a run of vift reaches the workload engine wlen (daemon · spawn) |
 | `vift.runs.wl-fast` | `AO_VIFT_RUNS_WL_FAST` | `$AO_HOME/config/vift/runs.env` | default | whether a step of vift runs as a fast wlen run |
+| `vift.placement.memory-reserve` | `AO_VIFT_PLACEMENT_MEMORY_RESERVE` | `$AO_HOME/config/vift/placement.env` | 10 | the percent of a host's memory a drain or a balance leaves free when it brings a workload there |
+| `vift.balance.threshold` | `AO_VIFT_BALANCE_THRESHOLD` | `$AO_HOME/config/vift/placement.env` | 20 | how far the most and the least loaded host may lie apart, in percent points, before `balance hosts` moves something |
+| `vift.balance.limit` | `AO_VIFT_BALANCE_LIMIT` | `$AO_HOME/config/vift/placement.env` | 5 | the most moves of one `balance hosts` |
 
 ## The places
 

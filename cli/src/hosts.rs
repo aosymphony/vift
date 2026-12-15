@@ -571,12 +571,17 @@ pub fn check_settings(port: Option<&str>, timeout: Option<&str>) -> Result<(u16,
 /// A setting of the group hosts: the environment, then
 /// `$AO_HOME/config/vift/hosts.env` (`NAME=value` lines).
 fn setting(env: &str) -> Option<String> {
+    setting_of("hosts.env", env)
+}
+
+/// A setting kept in `$AO_HOME/config/vift/<file>`: the environment first.
+pub fn setting_of(file: &str, env: &str) -> Option<String> {
     if let Ok(v) = std::env::var(env) {
         if !v.trim().is_empty() {
             return Some(v);
         }
     }
-    let file = fndn_prim::place::Roots::now().home().join("config/vift/hosts.env");
+    let file = fndn_prim::place::Roots::now().home().join("config/vift").join(file);
     of_env_file(&std::fs::read_to_string(file).ok()?, env)
 }
 

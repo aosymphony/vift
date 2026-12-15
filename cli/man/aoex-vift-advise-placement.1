@@ -4,11 +4,11 @@
 .SH NAME
 aoex\-vift\-advise\-placement \- Where a new VM or container fits best: every host ranked, each with its reasons
 .SH SYNOPSIS
-\fBaoex\-vift\-advise\-placement\fR [\fB\-\-cpus\fR] <\fB\-\-memory\fR> [\fB\-\-kind\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vift\-advise\-placement\fR [\fB\-\-cpus\fR] <\fB\-\-memory\fR> [\fB\-\-kind\fR] [\fB\-\-name\fR] [\fB\-\-label\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Where a new VM or container fits best: every host ranked, each with its reasons.
 .PP
-From the estate inventory\*(Aqs capacity (`aoex invt list capacity`): a host fits when its free vCPUs and memory hold the workload; the fitting hosts are ranked by the memory left after it, then the vCPUs; a draining or retired host, a host whose inventory is stale and a host that does not fit are listed with the reason. Comes with the add\-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.
+From the estate inventory\*(Aqs capacity (`aoex invt list capacity`): a host fits when its free vCPUs and memory hold the workload; the fitting hosts are ranked by the memory left after it, then the vCPUs; a draining or retired host, a host whose inventory is stale and a host that does not fit are listed with the reason. `\-\-name` and `\-\-label` say what the workload will be called: the placement rules about it are then kept too. Comes with the add\-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.
 .SH OPTIONS
 .TP
 \fB\-\-cpus\fR \fI<CPUS>\fR
@@ -19,6 +19,12 @@ the memory the workload needs, with its unit (4GiB, 512MiB)
 .TP
 \fB\-\-kind\fR \fI<KIND>\fR
 vm · container — what is placed; empty = vm
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+the new workload\*(Aqs name, for the placement rules about it; empty = no rule by name
+.TP
+\fB\-\-label\fR \fI<LABEL>\fR
+a label the new workload will have (k=v), for the placement rules about it; repeatable
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program

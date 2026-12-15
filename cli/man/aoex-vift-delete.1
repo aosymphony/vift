@@ -2,16 +2,19 @@
 .el .ds Aq '
 .TH aoex-vift-delete 1  "aoex-vift-delete " 
 .SH NAME
-aoex\-vift\-delete \- Delete an estate — `delete estate`
+aoex\-vift\-delete \- Delete an estate or a placement rule — `delete estate`, `delete placement\-rule`
 .SH SYNOPSIS
 \fBaoex\-vift\-delete\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Delete an estate — `delete estate`
+Delete an estate or a placement rule — `delete estate`, `delete placement\-rule`
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
 Print help
 .SH SUBCOMMANDS
+.TP
+aoex\-vift\-delete\-placement\-rule(1)
+Delete a placement rule; nothing moves
 .TP
 aoex\-vift\-delete\-estate(1)
 Delete an estate: it is taken out of search and report across estates

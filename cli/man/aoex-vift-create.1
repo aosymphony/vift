@@ -2,11 +2,11 @@
 .el .ds Aq '
 .TH aoex-vift-create 1  "aoex-vift-create " 
 .SH NAME
-aoex\-vift\-create \- Create a VM or a container — `create vm`, `create container`: handed to vvft or vcft
+aoex\-vift\-create \- Create a VM or a container — `create vm`, `create container`: handed to vvft or vcft; or a placement rule — `create placement\-rule`
 .SH SYNOPSIS
 \fBaoex\-vift\-create\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
 .SH DESCRIPTION
-Create a VM or a container — `create vm`, `create container`: handed to vvft or vcft
+Create a VM or a container — `create vm`, `create container`: handed to vvft or vcft; or a placement rule — `create placement\-rule`
 .SH OPTIONS
 .TP
 \fB\-h\fR, \fB\-\-help\fR
@@ -15,6 +15,9 @@ Print help
 .TP
 aoex\-vift\-create\-vm(1)
 Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters
+.TP
+aoex\-vift\-create\-placement\-rule(1)
+Say which workloads stay apart or together, or which hosts they run on or keep off
 .TP
 aoex\-vift\-create\-container(1)
 Create a container on an engine — handed to `aoex vcft create container` with the same parameters

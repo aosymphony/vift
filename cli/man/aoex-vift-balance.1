@@ -1,0 +1,20 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-balance 1  "aoex-vift-balance " 
+.SH NAME
+aoex\-vift\-balance \- Even the load of the hosts and mend broken placement rules — `balance hosts`
+.SH SYNOPSIS
+\fBaoex\-vift\-balance\fR [\fB\-h\fR|\fB\-\-help\fR] <\fIsubcommands\fR>
+.SH DESCRIPTION
+Even the load of the hosts and mend broken placement rules — `balance hosts`
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help
+.SH SUBCOMMANDS
+.TP
+aoex\-vift\-balance\-hosts(1)
+Move workloads until the placement rules hold and no host is much more loaded than another
+.TP
+aoex\-vift\-balance\-help(1)
+Print this message or the help of the given subcommand(s)

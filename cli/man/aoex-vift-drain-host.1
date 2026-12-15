@@ -2,20 +2,29 @@
 .el .ds Aq '
 .TH aoex-vift-drain-host 1  "aoex-vift-drain-host " 
 .SH NAME
-aoex\-vift\-drain\-host \- Empty a host: its VMs move to other hosts through vvft, what cannot move is listed with the reason, and it takes nothing new
+aoex\-vift\-drain\-host \- Empty a host: its VMs, containers and pods move to other hosts, what cannot move is listed with the reason, and it takes nothing new
 .SH SYNOPSIS
-\fBaoex\-vift\-drain\-host\fR <\fB\-\-name\fR> [\fB\-\-to\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vift\-drain\-host\fR <\fB\-\-name\fR> [\fB\-\-to\fR] [\fB\-\-copy\-storage\fR] [\fB\-\-discard\-changes\fR] [\fB\-\-stopped\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Empty a host: its VMs move to other hosts through vvft, what cannot move is listed with the reason, and it takes nothing new.
+Empty a host: its VMs, containers and pods move to other hosts, what cannot move is listed with the reason, and it takes nothing new.
 .PP
-The VMs move as `aoex vvft evacuate host` moves them (live where the platform can) and the host is held in maintenance; a container is not moved — it is listed with its engine, for its owner or orchestrator to start elsewhere. The host stays draining until `retire host` or `undrain host`; `advise placement` never proposes it. Comes with the add\-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.
+The host is held first: vvft keeps it in maintenance, and no placement goes there. Then each workload that runs there moves, the largest first: a VM through `aoex vvft migrate vm` (live where the platform can), a container or a pod through `aoex vcft migrate container | pod` (made on the other host, stopped here, started there). It goes to the host with the most room that the placement rules allow and whose checks it passes; `\-\-to` names the one host instead. A workload that passes on no host stays where it runs and is listed with every host\*(Aqs reason; so are AO\*(Aqs own, and those that do not run (`\-\-stopped` moves them too). The host stays draining until `retire host` or `undrain host`. A host labelled env=prod is drained with an approval only. Comes with the add\-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.
 .SH OPTIONS
 .TP
 \fB\-\-name\fR \fI<NAME>\fR
 the host\*(Aqs name — how the hosts under management call it (host:<name>)
 .TP
 \fB\-\-to\fR \fI<HOST>\fR
-the host the VMs move to (host:<name>); empty = each to the host of its cluster with the most room
+the one host everything moves to (host:<name>); empty = each to the host with the most room that the placement rules allow
+.TP
+\fB\-\-copy\-storage\fR
+copy what lies on the host\*(Aqs own disks with the move: a VM\*(Aqs local disks, a container\*(Aqs volumes
+.TP
+\fB\-\-discard\-changes\fR
+what a container wrote into its own layer may go (a move starts it from its image); without it such a container stays, its paths named
+.TP
+\fB\-\-stopped\fR
+the VMs and containers that do not run move too; without it they stay and are named
 .TP
 \fB\-\-dry\-run\fR
 change nothing: say what would be done, the calls to the members and the state now
