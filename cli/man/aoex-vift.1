@@ -25,7 +25,7 @@ aoex\-vift\-list(1)
 List the hosts under management, or the platforms and engines on them — `list hosts`, `list platforms`
 .TP
 aoex\-vift\-create(1)
-Create a VM or a container — `create vm`, `create container`: handed to vvft or vcft
+Create a VM or a container — `create vm`, `create container`: handed to vvft or vcft; or a placement rule — `create placement\-rule`
 .TP
 aoex\-vift\-show(1)
 Show one host, or one platform or engine — `show host`, `show platform`
@@ -51,6 +51,9 @@ Find VMs and containers by name, label, image, port or node, in one list
 aoex\-vift\-drain(1)
 Empty a host before its maintenance or its end — `drain host`
 .TP
+aoex\-vift\-balance(1)
+Even the load of the hosts and mend broken placement rules — `balance hosts`
+.TP
 aoex\-vift\-undrain(1)
 Take a drained host back — `undrain host`
 .TP
@@ -67,7 +70,7 @@ aoex\-vift\-define(1)
 Name another estate — `define estate`
 .TP
 aoex\-vift\-delete(1)
-Delete an estate — `delete estate`
+Delete an estate or a placement rule — `delete estate`, `delete placement\-rule`
 .TP
 aoex\-vift\-members(1)
 The members of the suite, their editions, and whether each is installed here

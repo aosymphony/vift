@@ -42,6 +42,8 @@ pub struct Host {
     pub address: String,
     pub connections: Vec<String>,
     pub labels: BTreeMap<String, String>,
+    /// the host's asset in uasm: its id (hex), empty = not bound
+    pub asset: String,
     /// seconds since the epoch
     pub added: u64,
     pub updated: u64,
@@ -55,6 +57,7 @@ impl Host {
             "address": self.address,
             "connections": self.connections,
             "labels": self.labels,
+            "asset": if self.asset.is_empty() { Value::Null } else { json!(self.asset) },
             "added": self.added,
             "updated": self.updated,
         })
@@ -66,6 +69,7 @@ impl Host {
             address: v["address"].as_str().unwrap_or_default().to_string(),
             connections: v["connections"].as_array().map(|a| a.iter().filter_map(|c| c.as_str().map(str::to_string)).collect()).unwrap_or_default(),
             labels: v["labels"].as_object().map(|o| o.iter().filter_map(|(k, v)| v.as_str().map(|v| (k.clone(), v.to_string()))).collect()).unwrap_or_default(),
+            asset: v["asset"].as_str().unwrap_or_default().to_string(),
             added: v["added"].as_u64().unwrap_or(0),
             updated: v["updated"].as_u64().unwrap_or(0),
         })
@@ -91,6 +95,86 @@ pub fn host_name(given: &str) -> Result<String, String> {
         return Err(format!("--name {given}: a host's name is letters, digits, `.`, `_` and `-`"));
     }
     Ok(n.to_string())
+}
+
+/// How `--asset` names a uasm asset: (`aoex uasm show`'s flag, its value).
+pub fn asset_ref(given: &str) -> Result<(&'static str, String), String> {
+    let g = given.trim();
+    let bad = || format!("--asset {given}: id:<hex>, code:<namespace>:<code> or serial:<maker>:<serial>");
+    let (kind, rest) = g.split_once(':').ok_or_else(bad)?;
+    let rest = rest.trim();
+    match kind {
+        "id" if rest.len() >= 4 && rest.chars().all(|c| c.is_ascii_hexdigit()) => Ok(("--id", rest.to_ascii_lowercase())),
+        "code" | "serial" if rest.split_once(':').is_some_and(|(a, b)| !a.trim().is_empty() && !b.trim().is_empty()) && !rest.chars().any(char::is_control) => Ok((if kind == "code" { "--code" } else { "--serial" }, rest.to_string())),
+        _ => Err(bad()),
+    }
+}
+
+/// Ask uasm for an asset: `aoex uasm show <flag> <value> --output json` —
+/// (its id, name, class, class title, gaps).
+pub fn asset_of(flag: &str, value: &str) -> Result<Value, String> {
+    let via = aoex();
+    let (prog, pre) = via.split_first().ok_or("no program")?;
+    let done = fndn_prim::call::Call::program(prog).args(pre).args(["uasm", "show", flag, value, "--output", "json"]).timeout(Duration::from_secs(120)).run();
+    let e = done.exit().ok_or_else(|| format!("{prog}: {done:?}"))?;
+    if !e.success() {
+        let why = e.stderr_text();
+        return Err(why.trim().lines().last().unwrap_or("no reason given").to_string());
+    }
+    let v: Value = serde_json::from_str(e.stdout_text().trim()).map_err(|err| format!("`aoex uasm show`: not JSON ({err})"))?;
+    if v["id"].as_str().unwrap_or_default().is_empty() {
+        return Err("`aoex uasm show` names no id".into());
+    }
+    Ok(json!({ "id": v["id"], "name": v["name"], "class": v["class"], "class_title": v["class_title"], "gaps": v["gaps"] }))
+}
+
+/// `--asset` resolved: the asset's id, and what uasm says of it; refused
+/// where another host is bound to it already.
+fn bind(given: &str, name: &str, hosts: &[Host]) -> Result<(String, Value), String> {
+    let (flag, value) = asset_ref(given)?;
+    let a = asset_of(flag, &value).map_err(|why| format!("--asset {given}: uasm does not name it ({why})"))?;
+    let id = a["id"].as_str().unwrap_or_default().to_string();
+    if let Some(o) = hosts.iter().find(|h| h.asset == id && h.name != name) {
+        return Err(format!("--asset {given}: the asset {id} is host:{}'s — one asset, one host under management", o.name));
+    }
+    Ok((id, a))
+}
+
+/// WHO ASKED: the account the access check named, else the run's user, else the OS user.
+fn caller() -> String {
+    command_spec::access::checked_caller()
+        .map(|c| c.0)
+        .or_else(|| ["AO_USER", "USER", "LOGNAME"].iter().find_map(|k| std::env::var(k).ok()))
+        .map(|u| u.trim().to_string())
+        .filter(|u| !u.is_empty())
+        .unwrap_or_else(|| "unknown".into())
+}
+
+/// THE BINDING'S AUDIT: every change of a host's asset — when (seconds since the epoch), who, the
+/// command, the host, the asset before and after — appended to
+/// `$AO_DATA/vift/hosts-audit.jsonl` (0600; nothing in it is ever changed).
+/// A record that cannot be written fails the command after the change is
+/// kept: the message names the file.
+pub fn audit_asset(command: &str, host: &str, before: &str, after: &str) -> Result<(), String> {
+    let d = dir()?;
+    std::fs::create_dir_all(&d).map_err(|e| format!("{}: {e}", d.display()))?;
+    let p = d.join("hosts-audit.jsonl");
+    let at = now();
+    let line = json!({ "at": at, "by": caller(), "command": command, "host": format!("host:{host}"), "asset_before": if before.is_empty() { Value::Null } else { json!(before) }, "asset_after": if after.is_empty() { Value::Null } else { json!(after) } });
+    std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .mode(0o600)
+        .open(&p)
+        .and_then(|mut f| writeln!(f, "{line}"))
+        .map_err(|e| format!("the binding changed, its audit record was not written: {}: {e}", p.display()))
+}
+
+fn asset_text(id: &str, a: Option<&Value>) -> String {
+    match a {
+        Some(a) => format!("{} ({}, {})", id, dash(s(a, "name")), dash(s(a, "class"))),
+        None => dash(id.to_string()),
+    }
 }
 
 /// `k=v` labels as given; `k=` is a label to take away (update).
@@ -294,25 +378,67 @@ fn add(m: &ArgMatches) -> Result<Done, String> {
     let name = host_name(&one(m, "name"))?;
     let labels: BTreeMap<String, String> = labels(&many(m, "label"))?.into_iter().filter(|(_, v)| !v.is_empty()).collect();
     let t = now();
-    let h = Host { name: name.clone(), address: one(m, "address"), connections: many(m, "connection"), labels, added: t, updated: t };
+    let given = one(m, "asset");
+    if given == "none" {
+        return Err("--asset none: a new host has no binding to take away — leave --asset out".into());
+    }
+    let mut h = Host { name: name.clone(), address: one(m, "address"), connections: many(m, "connection"), labels, added: t, updated: t, ..Host::default() };
+    let mut asset = None;
+    if !given.is_empty() {
+        let (id, a) = bind(&given, &name, &read()?)?;
+        h.asset = id;
+        asset = Some(a);
+    }
     change(|hosts| {
+        if !h.asset.is_empty() {
+            if let Some(o) = hosts.iter().find(|x| x.asset == h.asset) {
+                return Err(format!("--asset {given}: the asset {} is host:{}'s — one asset, one host under management", h.asset, o.name));
+            }
+        }
         if hosts.iter().any(|x| x.name == name) {
             return Err(format!("host:{name} is under management already — `aoex vift update host --name {name}` changes it"));
         }
         hosts.push(h.clone());
         Ok(())
     })?;
-    good(h.to_json(), format!("host:{name} registered — address {}, {} connection(s), labels {}", dash(h.address.clone()), h.connections.len(), h.labels_text()))
+    if !h.asset.is_empty() {
+        audit_asset("add host", &name, "", &h.asset)?;
+    }
+    let mut v = h.to_json();
+    if let Some(a) = &asset {
+        v["asset_seen"] = a.clone();
+    }
+    good(v, format!("host:{name} registered — address {}, {} connection(s), labels {}, asset {}", dash(h.address.clone()), h.connections.len(), h.labels_text(), asset_text(&h.asset, asset.as_ref())))
 }
 
 fn update(m: &ArgMatches) -> Result<Done, String> {
     let name = host_name(&one(m, "name"))?;
-    let (address, connections, set) = (one(m, "address"), many(m, "connection"), labels(&many(m, "label"))?);
-    if address.is_empty() && connections.is_empty() && set.is_empty() {
-        return Err("nothing to change: --address, --connection or --label".into());
+    let (address, connections, set, given) = (one(m, "address"), many(m, "connection"), labels(&many(m, "label"))?, one(m, "asset"));
+    if address.is_empty() && connections.is_empty() && set.is_empty() && given.is_empty() {
+        return Err("nothing to change: --address, --connection, --asset or --label".into());
     }
+    let mut asset = None;
+    let new_asset = match given.as_str() {
+        "" => None,
+        "none" => Some(String::new()),
+        g => {
+            let (id, a) = bind(g, &name, &read()?)?;
+            asset = Some(a);
+            Some(id)
+        }
+    };
+    let mut before = String::new();
     let h = change(|hosts| {
+        if let Some(id) = new_asset.as_ref().filter(|id| !id.is_empty()) {
+            if let Some(o) = hosts.iter().find(|x| &x.asset == id && x.name != name) {
+                return Err(format!("--asset {given}: the asset {id} is host:{}'s — one asset, one host under management", o.name));
+            }
+        }
         let h = hosts.iter_mut().find(|x| x.name == name).ok_or_else(|| unknown(&name))?;
+        before = h.asset.clone();
+        if let Some(id) = &new_asset {
+            h.asset = id.clone();
+        }
         if !address.is_empty() {
             h.address = address.clone();
         }
@@ -329,7 +455,14 @@ fn update(m: &ArgMatches) -> Result<Done, String> {
         h.updated = now();
         Ok(h.clone())
     })?;
-    good(h.to_json(), format!("host:{name} changed — address {}, {} connection(s), labels {}", dash(h.address.clone()), h.connections.len(), h.labels_text()))
+    if before != h.asset {
+        audit_asset("update host", &name, &before, &h.asset)?;
+    }
+    let mut v = h.to_json();
+    if let Some(a) = &asset {
+        v["asset_seen"] = a.clone();
+    }
+    good(v, format!("host:{name} changed — address {}, {} connection(s), labels {}, asset {}", dash(h.address.clone()), h.connections.len(), h.labels_text(), asset_text(&h.asset, asset.as_ref())))
 }
 
 fn unknown(name: &str) -> String {
@@ -354,10 +487,14 @@ fn remove(m: &ArgMatches) -> Result<Done, String> {
     if !running.is_empty() && !force {
         return Err(format!("host:{name} still runs {} workload(s) ({}) — drain it first (`aoex vift drain host --name {name}`), or `--force`: the workloads stay where they run", running.len(), running.join(", ")));
     }
-    change(|hosts| {
+    let before = change(|hosts| {
+        let before = hosts.iter().find(|h| h.name == name).map(|h| h.asset.clone()).unwrap_or_default();
         hosts.retain(|h| h.name != name);
-        Ok(())
+        Ok(before)
     })?;
+    if !before.is_empty() {
+        audit_asset("remove host", &name, &before, "")?;
+    }
     let tail = if running.is_empty() { String::new() } else { format!("; {} workload(s) stay where they run", running.len()) };
     good(json!({ "host": format!("host:{name}"), "removed": true, "workloads_left": running }), format!("host:{name} is out of management{tail}"))
 }
@@ -365,8 +502,8 @@ fn remove(m: &ArgMatches) -> Result<Done, String> {
 fn list(m: &ArgMatches) -> Result<Done, String> {
     let want = labels(&many(m, "label"))?;
     let hosts: Vec<Host> = read()?.into_iter().filter(|h| want.iter().all(|(k, v)| h.labels.get(k).is_some_and(|x| x == v))).collect();
-    let body: Vec<Vec<String>> = hosts.iter().map(|h| vec![format!("host:{}", h.name), dash(h.address.clone()), dash(h.connections.join(",")), h.labels_text()]).collect();
-    let text = if hosts.is_empty() { "no host under management — `aoex vift add host` registers one".to_string() } else { table(&["HOST", "ADDRESS", "CONNECTIONS", "LABELS"], &body) };
+    let body: Vec<Vec<String>> = hosts.iter().map(|h| vec![format!("host:{}", h.name), dash(h.address.clone()), dash(h.connections.join(",")), dash(h.asset.chars().take(12).collect()), h.labels_text()]).collect();
+    let text = if hosts.is_empty() { "no host under management — `aoex vift add host` registers one".to_string() } else { table(&["HOST", "ADDRESS", "CONNECTIONS", "ASSET", "LABELS"], &body) };
     good(json!({ "hosts": hosts.iter().map(Host::to_json).collect::<Vec<_>>() }), text)
 }
 
@@ -381,6 +518,23 @@ fn show(m: &ArgMatches) -> Result<Done, String> {
     let h = read()?.into_iter().find(|h| h.name == name).ok_or_else(|| unknown(&name))?;
     let mut v = h.to_json();
     let mut text = format!("host:{name}\n  address      {}\n  connections  {}\n  labels       {}", dash(h.address.clone()), dash(h.connections.join(", ")), h.labels_text());
+    // the asset as uasm has it now
+    if h.asset.is_empty() {
+        text.push_str("\n  asset        not bound — `aoex vift update host --asset` binds it to its uasm asset");
+    } else {
+        match asset_of("--id", &h.asset) {
+            Ok(a) => {
+                let gaps = a["gaps"].as_array().map(|g| g.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(", ")).unwrap_or_default();
+                text.push_str(&format!("\n  asset        {}{}", asset_text(&h.asset, Some(&a)), if gaps.is_empty() { String::new() } else { format!(" — it lacks: {gaps}") }));
+                v["asset_seen"] = a;
+            }
+            Err(why) => {
+                text.push_str(&format!("\n  asset        {} — not read: uasm does not answer for it ({why})", h.asset));
+                v["asset_seen"] = Value::Null;
+                v["uasm"] = json!(format!("does not answer: {why}"));
+            }
+        }
+    }
     match inventory("platforms") {
         Ok(inv) => {
             let on: Vec<Value> = rows(&inv, "platforms").into_iter().filter(|p| on_host(p, &h)).collect();
@@ -417,12 +571,17 @@ pub fn check_settings(port: Option<&str>, timeout: Option<&str>) -> Result<(u16,
 /// A setting of the group hosts: the environment, then
 /// `$AO_HOME/config/vift/hosts.env` (`NAME=value` lines).
 fn setting(env: &str) -> Option<String> {
+    setting_of("hosts.env", env)
+}
+
+/// A setting kept in `$AO_HOME/config/vift/<file>`: the environment first.
+pub fn setting_of(file: &str, env: &str) -> Option<String> {
     if let Ok(v) = std::env::var(env) {
         if !v.trim().is_empty() {
             return Some(v);
         }
     }
-    let file = fndn_prim::place::Roots::now().home().join("config/vift/hosts.env");
+    let file = fndn_prim::place::Roots::now().home().join("config/vift").join(file);
     of_env_file(&std::fs::read_to_string(file).ok()?, env)
 }
 
@@ -563,6 +722,21 @@ mod tests {
     }
 
     // tests: check host, show platform
+    // tests: add host, update host
+    #[test]
+    fn an_asset_is_named_by_its_id_code_or_serial() {
+        assert_eq!(asset_ref("id:0A1b2c3d"), Ok(("--id", "0a1b2c3d".to_string())));
+        assert_eq!(asset_ref("code:dc:FRA1-R07-U12"), Ok(("--code", "dc:FRA1-R07-U12".to_string())));
+        assert_eq!(asset_ref("serial:Supermicro:S12345"), Ok(("--serial", "Supermicro:S12345".to_string())));
+        for bad in ["kvm1", "id:xyz1", "id:ab", "code:dc", "code::x", "serial:maker:", "name:kvm1"] {
+            assert!(asset_ref(bad).is_err(), "{bad}");
+        }
+        let h = Host { name: "kvm1".into(), asset: "abcd".into(), ..Host::default() };
+        assert_eq!(h.to_json()["asset"], json!("abcd"));
+        assert_eq!(Host::of_json(&h.to_json()).map(|h| h.asset).as_deref(), Some("abcd"));
+        assert_eq!(Host::default().to_json()["asset"], Value::Null);
+    }
+
     #[test]
     fn the_host_and_the_port_of_an_address_and_of_a_uri() {
         assert_eq!(host_part("root@kvm1.example:2222"), "kvm1.example");
@@ -635,7 +809,7 @@ mod tests {
 
     #[test]
     fn a_host_is_read_back_as_it_was_written() {
-        let h = Host { name: "kvm1".into(), address: "kvm1.example".into(), connections: vec!["a".into(), "b".into()], labels: [("env".to_string(), "prod".to_string())].into(), added: 5, updated: 7 };
+        let h = Host { name: "kvm1".into(), address: "kvm1.example".into(), connections: vec!["a".into(), "b".into()], labels: [("env".to_string(), "prod".to_string())].into(), asset: String::new(), added: 5, updated: 7 };
         assert_eq!(Host::of_json(&h.to_json()), Some(h.clone()));
         assert_eq!(h.to_json()["host"], "host:kvm1");
         assert_eq!(table(&["A", "BB"], &[vec!["xxx".into(), "y".into()]]), "A    BB\nxxx  y");

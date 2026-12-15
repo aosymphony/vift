@@ -89,13 +89,15 @@ const READS: &[&str] = &["capacity", "config", "docs", "advise placement"];
 /// THE COMMANDS OF THE ADD-ON vift.enterprise: in the table in every
 /// edition, run by what the add-on's binary registers ([`main_with`]);
 /// without it each answers E501 not_in_edition.
-pub const ENTERPRISE: &[&str] = &["drain host", "undrain host", "retire host", "advise placement", "search estates", "report estates", "define estate", "delete estate", "list estates"];
+pub const ENTERPRISE: &[&str] = &["drain host", "undrain host", "retire host", "advise placement", "balance hosts", "create placement-rule", "delete placement-rule", "list placement-rules", "check placement", "search estates", "report estates", "define estate", "delete estate", "list estates"];
 
 /// What a command of the add-on answers: its JSON and its text.
 #[derive(Debug)]
 pub struct Answer {
     pub json: serde_json::Value,
     pub text: String,
+    /// false: it did what it says, and that is no success (exit 1)
+    pub ok: bool,
 }
 
 /// What the add-on registers: the command's path and its parsed flags.
@@ -121,13 +123,43 @@ fn enterprise(path: &str, m: &ArgMatches) -> bool {
             } else {
                 println!("{}", a.text);
             }
-            true
+            a.ok
         }
         Err(e) => {
             eprintln!("aoex vift {path}: {e}");
             false
         }
     }
+}
+
+/// FOUR EYES: emptying, retiring or balancing hosts of which one is labelled
+/// `env=prod` in the register changes a production system — it runs with an
+/// approval only. A dry run changes nothing and needs none.
+pub fn needs_approval(argv: &[String], hosts: &[hosts::Host]) -> bool {
+    // a switch is set bare or with `true`; a card hands `--dry-run false`
+    let set = |flag: &str| {
+        let eq = format!("{flag}=true");
+        argv.iter().enumerate().any(|(i, a)| *a == eq || (a == flag && argv.get(i + 1).is_none_or(|v| v == "true" || v.starts_with('-'))))
+    };
+    if set("--dry-run") || argv.iter().any(|a| a == "-h" || a == "--help") {
+        return false;
+    }
+    // the command's words wherever they stand, in either order
+    let is = |a: &str, b: &str| argv.windows(2).any(|w| (w[0] == a && w[1] == b) || (w[0] == b && w[1] == a));
+    let given = |flag: &str| -> Vec<String> {
+        let eq = format!("{flag}=");
+        let vals = argv.iter().enumerate().filter_map(|(i, a)| if a == flag { argv.get(i + 1).cloned() } else { a.strip_prefix(&eq).map(str::to_string) });
+        vals.flat_map(|v| v.split(',').map(|x| x.trim().trim_start_matches("host:").to_string()).collect::<Vec<_>>()).filter(|v| !v.is_empty()).collect()
+    };
+    let named = if is("drain", "host") || is("retire", "host") {
+        given("--name")
+    } else if is("balance", "hosts") {
+        given("--host")
+    } else {
+        return false;
+    };
+    let all = named.is_empty();
+    hosts.iter().any(|h| (all || named.contains(&h.name)) && h.labels.get("env").is_some_and(|v| v == "prod"))
 }
 
 /// The add-on's binary: its commands registered, then [`main`].
@@ -237,6 +269,12 @@ pub fn main() -> ExitCode {
         if let Some((path, c)) = core::unbuilt(&FAMILY, &argv) {
             core::refuse_unbuilt(&FAMILY, &path, c);
         }
+    }
+    // FOUR EYES on a production host (the add-on's commands): checked here,
+    // the shared parser's own check then has nothing left to do
+    if HANDLER.get().is_some() && needs_approval(&argv, &hosts::read().unwrap_or_default()) {
+        let card = |_: &[String], _: &[String]| Some("permission: run\nfour-eyes: true\n".to_string());
+        command_spec::access::gate_shaped("vift", &card, &command_spec::command_path::ClapShape(&tree()));
     }
     let cli = command_spec::clap_bridge::parse_nested_help::<Cli>();
     if run(&cli.0) {
@@ -536,7 +574,8 @@ mod tests {
                 "advise placement" => &["--memory", "4GiB"],
                 "search estates" => &["--text", "web"],
                 "define estate" => &["--name", "b", "--via", "aoex"],
-                "delete estate" => &["--name", "b"],
+                "delete estate" | "delete placement-rule" => &["--name", "b"],
+                "create placement-rule" => &["--name", "b", "--rule", "apart", "--workload", "web*"],
                 _ => &[],
             };
             argv.extend(must);
@@ -546,6 +585,28 @@ mod tests {
             assert!(!enterprise(&path, sm), "{p} is refused without the add-on");
         }
         assert!(not_in_edition("drain host").starts_with("E501 not_in_edition: `drain host` comes with the add-on vift.enterprise"));
+    }
+
+    // tests: drain host, retire host, balance hosts
+    #[test]
+    fn a_production_host_is_emptied_with_four_eyes_only() {
+        let host = |n: &str, env: &str| hosts::Host { name: n.into(), labels: [("env".to_string(), env.to_string())].into(), ..Default::default() };
+        let reg = [host("kvm1", "prod"), host("kvm2", "test")];
+        let asks = |line: &str| needs_approval(&line.split(' ').map(str::to_string).collect::<Vec<_>>(), &reg);
+        assert!(asks("drain host --name host:kvm1"));
+        assert!(asks("host drain --name=kvm1"));
+        assert!(asks("run retire host --name kvm1"));
+        assert!(asks("balance hosts"), "every host: one of them is production");
+        assert!(asks("balance hosts --host kvm2,host:kvm1"));
+        assert!(!asks("balance hosts --host kvm2"));
+        assert!(!asks("drain host --name kvm2"));
+        assert!(!asks("drain host --name kvm1 --dry-run"), "a dry run changes nothing");
+        assert!(!asks("drain host --dry-run true --name kvm1") && !asks("drain host --dry-run --name kvm1"));
+        assert!(asks("drain host --name kvm1 --dry-run false") && asks("drain host --name kvm1 --dry-run=false"), "as a card hands it");
+        assert!(asks("--policy none drain host --name kvm1"));
+        assert!(asks("balance hosts --host  --dry-run false"), "an empty --host is every host");
+        assert!(!asks("undrain host --name kvm1"));
+        assert!(!asks("list hosts"));
     }
 
     fn msgh_cat() -> String {

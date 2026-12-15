@@ -4,7 +4,7 @@
 .SH NAME
 aoex\-vift\-update\-host \- Change a host\*(Aqs address, connections or labels
 .SH SYNOPSIS
-\fBaoex\-vift\-update\-host\fR <\fB\-\-name\fR> [\fB\-\-address\fR] [\fB\-\-connection\fR] [\fB\-\-label\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vift\-update\-host\fR <\fB\-\-name\fR> [\fB\-\-address\fR] [\fB\-\-connection\fR] [\fB\-\-asset\fR] [\fB\-\-label\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Change a host\*(Aqs address, connections or labels
 .SH OPTIONS
@@ -17,6 +17,9 @@ where the host is reached (a name, an ssh destination, an address)
 .TP
 \fB\-\-connection\fR \fI<CONNECTION>\fR
 a connection of the host (a provider connection by name; secrets by reference only); repeatable
+.TP
+\fB\-\-asset\fR \fI<ASSET>\fR
+the host\*(Aqs asset in uasm: id:<hex>, code:<namespace>:<code> or serial:<maker>:<serial> — found by `aoex uasm show`, kept by its id; another host\*(Aqs asset is refused; none (update) takes the binding away
 .TP
 \fB\-\-label\fR \fI<LABEL>\fR
 a label k=v (env=prod, site=fra1); repeatable

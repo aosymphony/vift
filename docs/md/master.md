@@ -39,7 +39,7 @@ kind: overview
 ## The editions
 
 - Community: hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution).
-- Enterprise (`vift.enterprise`): host drain and retire across the members, search and reporting beyond one estate, placement advice.
+- Enterprise (`vift.enterprise`): host drain and retire across the members, placement rules, load balancing, search and reporting beyond one estate, placement advice.
 
 ## The documents
 

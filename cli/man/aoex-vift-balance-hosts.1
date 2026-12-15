@@ -1,0 +1,46 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-balance-hosts 1  "aoex-vift-balance-hosts " 
+.SH NAME
+aoex\-vift\-balance\-hosts \- Move workloads until the placement rules hold and no host is much more loaded than another
+.SH SYNOPSIS
+\fBaoex\-vift\-balance\-hosts\fR [\fB\-\-host\fR] [\fB\-\-kind\fR] [\fB\-\-limit\fR] [\fB\-\-threshold\fR] [\fB\-\-copy\-storage\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Move workloads until the placement rules hold and no host is much more loaded than another.
+.PP
+A host\*(Aqs load is the fuller of its vCPUs and its memory, from the estate inventory\*(Aqs capacity. First the moves that mend a broken placement rule; then, while the most and the least loaded host lie further apart than the threshold, the one move that evens them most. Each move is asked of its member first (its own dry run); one it refuses is listed with the reason and another is looked for. A workload moves once in a run, a run makes at most `\-\-limit` moves, and one that fails ends it. VMs only, unless `\-\-kind` says more: they move live, a container is stopped and started. AO\*(Aqs own, draining and retired hosts and hosts whose inventory is stale are left alone. With one host labelled env=prod it runs with an approval only; `\-\-dry\-run` shows the moves and needs none. Comes with the add\-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.
+.SH OPTIONS
+.TP
+\fB\-\-host\fR \fI<HOST>\fR
+balance only these hosts among each other (host:<name>); repeatable; empty = every host that is in service
+.TP
+\fB\-\-kind\fR \fI<KIND>\fR
+what may move: vm · container · pod; repeatable; empty = vm (a VM moves live, a container is stopped and started)
+.TP
+\fB\-\-limit\fR \fI<LIMIT>\fR
+at most this many moves in one run; empty = the setting vift.balance.limit (5)
+.TP
+\fB\-\-threshold\fR \fI<PERCENT>\fR
+how far the most and the least loaded host may lie apart, in percent points; empty = the setting vift.balance.threshold (20)
+.TP
+\fB\-\-copy\-storage\fR
+copy what lies on the host\*(Aqs own disks with the move: a VM\*(Aqs local disks, a container\*(Aqs volumes
+.TP
+\fB\-\-dry\-run\fR
+change nothing: say what would be done, the calls to the members and the state now
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

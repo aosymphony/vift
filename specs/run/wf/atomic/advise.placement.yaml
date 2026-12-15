@@ -16,11 +16,13 @@ variables:
   CPUS: ''  # the vCPUs the workload needs; empty = 1
   MEMORY: ''  # the memory the workload needs, with its unit (4GiB, 512MiB)
   KIND: ''  # vm · container — what is placed; empty = vm
+  NAME: ''  # the new workload's name, for the placement rules about it; empty = no rule by name
+  LABEL: ''  # a label the new workload will have (k=v), for the placement rules about it; repeatable
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: placement
   command: >-
-    aoex vift advise placement --cpus "${CPUS}" --memory "${MEMORY}" --kind "${KIND}" --output "${OUTPUT}"
+    aoex vift advise placement --cpus "${CPUS}" --memory "${MEMORY}" --kind "${KIND}" --name "${NAME}" --label "${LABEL}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

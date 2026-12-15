@@ -105,3 +105,66 @@ settings:
       - { value: 5, gives: "a host in the same network answers well within it" }
       - { value: 30, gives: "hosts behind a slow link" }
     applies: [next-command]
+  - key: vift.placement.memory-reserve
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vift/placement.env
+    env: AO_VIFT_PLACEMENT_MEMORY_RESERVE
+    label: memory reserve (percent)
+    type: int
+    min: 0
+    max: 90
+    default: 10
+    help: >-
+      How much of a host's memory `aoex vift drain host` and `aoex vift
+      balance hosts` leave free when they bring a workload there, in percent
+      of the host's memory. A host with less room is not taken, and named
+      with the reason. Read from the environment
+      (AO_VIFT_PLACEMENT_MEMORY_RESERVE), then from
+      $AO_HOME/config/vift/placement.env.
+    examples:
+      - { value: 10, gives: "a host of 256 GiB keeps 25.6 GiB free" }
+      - { value: 33, gives: "in an estate of three hosts each keeps room for half of another one's load" }
+    applies: [next-command]
+  - key: vift.balance.threshold
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vift/placement.env
+    env: AO_VIFT_BALANCE_THRESHOLD
+    label: balance threshold (percent points)
+    type: int
+    min: 0
+    max: 100
+    default: 20
+    help: >-
+      How far the most and the least loaded host may lie apart before `aoex
+      vift balance hosts` moves something; a host's load is the fuller of its
+      vCPUs and its memory, in percent. `--threshold` overrides it for one
+      run. Read from the environment (AO_VIFT_BALANCE_THRESHOLD), then from
+      $AO_HOME/config/vift/placement.env.
+    examples:
+      - { value: 20, gives: "hosts at 60 % and 45 % are left alone, at 70 % and 45 % a VM moves" }
+      - { value: 100, gives: "only broken placement rules are mended" }
+    applies: [next-command]
+  - key: vift.balance.limit
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vift/placement.env
+    env: AO_VIFT_BALANCE_LIMIT
+    label: balance limit (moves)
+    type: int
+    min: 0
+    max: 1000
+    default: 5
+    help: >-
+      How many workloads one run of `aoex vift balance hosts` moves at most;
+      the next run goes on. `--limit` overrides it for one run. Read from the
+      environment (AO_VIFT_BALANCE_LIMIT), then from
+      $AO_HOME/config/vift/placement.env.
+    examples:
+      - { value: 5, gives: "a scheduled run moves a few VMs and ends" }
+      - { value: 50, gives: "after a new host was added, one run fills it" }
+    applies: [next-command]
