@@ -14,7 +14,7 @@ variables:
   HOST: ''  # balance only these hosts among each other (host:<name>); repeatable; empty = every host that is in service
   KIND: ''  # what may move: vm · container · pod; repeatable; empty = vm (a VM moves live, a container is stopped and started)
   LIMIT: ''  # at most this many moves in one run; empty = the setting vift.balance.limit (5)
-  THRESHOLD: ''  # how far the most and the least loaded host may lie apart, in percent points; empty = the setting vift.balance.threshold (20)
+  PERCENT: ''  # how far the most and the least loaded host may lie apart, in percent points; empty = the setting vift.balance.threshold (20)
   COPY_STORAGE: 'false'  # copy what lies on the host's own disks with the move: a VM's local disks, a container's volumes — true | false
   DRY_RUN: 'false'  # change nothing: say what would be done, the calls to the members and the state now — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
@@ -23,5 +23,5 @@ variables:
 tasks:
 - name: hosts
   command: >-
-    aoex vift balance hosts --host "${HOST}" --kind "${KIND}" --limit "${LIMIT}" --threshold "${THRESHOLD}" --copy-storage "${COPY_STORAGE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vift balance hosts --host "${HOST}" --kind "${KIND}" --limit "${LIMIT}" --threshold "${PERCENT}" --copy-storage "${COPY_STORAGE}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}
