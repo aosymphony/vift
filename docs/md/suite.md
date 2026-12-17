@@ -29,10 +29,10 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 
 | member | role | why it belongs | commands |
 |---|---|---|---|
-| vvft | product | a product of the suite (vm) | 116 |
-| vcft | product | a product of the suite (container) | 137 |
-| vift | own | the suite's own commands | 33 |
-| invt | substrate | the estate inventory vift's search and capacity answer from, and vvft and vcft write their VMs and containers into | 12 |
+| vvft | product | a product of the suite (vm) | 117 |
+| vcft | product | a product of the suite (container) | 138 |
+| vift | own | the suite's own commands | 34 |
+| invt | substrate | the estate inventory vift's search and capacity answer from, and vvft and vcft write their VMs and containers into | 13 |
 
 ## Commands by task
 
