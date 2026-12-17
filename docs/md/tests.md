@@ -31,7 +31,7 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 ## 2. The commands and their tests
 
-35 commands; 33 have every test kind their class requires.
+36 commands; 33 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -121,6 +121,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `delete placement-rule` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `delete placement-rule` | unit | `vift-enterprise` `placement_rules_are_kept_by_the_drain_the_advice_and_the_balance` | test | placement rules are kept by the drain the advice and the balance |
 | `delete placement-rule` | integration | `aoex-vift-enterprise` `a_placement_rule_is_made_checked_and_deleted` | test | a placement rule is made checked and deleted |
+| `delete policy` | — | — | — | not tested yet |
 | `docs` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
 | `docs` | unit | `vift-lib-core` `docs_lists_the_documents_and_refuses_one_that_is_not_there` | test | docs lists the documents and refuses one that is not there |
 | `docs` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
@@ -237,7 +238,12 @@ The plan `specs/test/plan.yaml` (the estate's `$AO_HOME/config/vift/test/plan.ya
 
 ## 4. Not tested yet
 
-Every command has every required kind.
+A required kind without a test, and the rule that requires it.
+
+| command | missing | required because |
+|---|---|---|
+| `delete policy` | cli | every command |
+| `delete policy` | unit | a spec command of a family with Rust crates |
 
 ## 5. Called, the result not checked
 
