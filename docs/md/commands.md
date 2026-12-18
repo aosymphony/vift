@@ -154,7 +154,7 @@ aoex vift create container --container podman:///user/web --image docker.io/libr
 
 ## The suite's compound cards (target)
 
-- `host-onboard` — vift add host → vift check host → disc sweep of the host → icas ingest → vvft/vcft platform probe → moni check bind (P4).
+- `host-onboard` — vift add host → vift check host → disc sweep of the host → icam ingest → vvft/vcft platform probe → moni check bind (P4).
 - `host-retire` as a card — `drain host` → vift remove host → uasm retire (P4).
 
 ## The commands of the add-on vift.enterprise
