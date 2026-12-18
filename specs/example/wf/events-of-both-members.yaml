@@ -27,7 +27,7 @@ tasks:
     if [ -n "${HOST}" ]; then aoex vift events --limit "${LIMIT}" --host "${HOST}" --output "${OUTPUT}"; else echo "HOST is empty: every host's events are above"; fi
 - name: follow
   command: >-
-    aoex vift events --follow --duration "${DURATION}" --output "${OUTPUT}"
+    aoex vift events --follow true --duration "${DURATION}" --output "${OUTPUT}"
 edges:
 - from: events
   to: events-of-a-host

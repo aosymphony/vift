@@ -127,29 +127,29 @@ aoex vift add host --name kvm1 --address root@kvm1.example --asset serial:Superm
 aoex vift show host --name kvm1
 aoex vift events --limit 20 --host host:kvm1
 aoex vift search --text 'nginx ao02'
-aoex vift create vm --target libvirt:///system/web-01 --image vmimage://libvirt:///system/default/rhel-10.qcow2 --cpus 2 --memory 4GiB --cpu-priority high
-aoex vift drain host --name kvm1 --dry-run
+aoex vift create vm --platform libvirt:///system --name web-01 --image vmimage://libvirt:///system/default/rhel-10.qcow2 --cpus 2 --memory 4GiB --cpu-priority high
+aoex vift drain host --name kvm1 --dry-run true
 aoex vift create placement-rule --name web --rule apart --workload "web*"
-aoex vift balance hosts --dry-run
-aoex vift create container --target podman:///user/web --image docker.io/library/nginx:1.27 --read-only on --cap-drop all
+aoex vift balance hosts --dry-run true
+aoex vift create container --container podman:///user/web --image docker.io/library/nginx:1.27 --read-only on --cap-drop all
 ```
 
 - `aoex vift members`, `capacity` and `search` answer today.
 - `drain host`, `balance hosts`, the placement rules and `advise placement` are described in [hosts-and-estates.md](hosts-and-estates.md).
-- `aoex vift create vm` and `create container` ask for the platform (`--target <platform-uri>/<name>`) and hand the call to vvft or vcft as it was given: the same parameters, checks, refusals and dry run; a container engine for a VM, or a VM platform for a container, is refused by name.
+- `aoex vift create vm` asks for the platform and the name (`--platform <platform-uri> --name <name>`) and hands the call to vvft as `--vm <platform-uri>/<name>`, `create container` for the place (`--container <engine-uri>/<name>`) and hands it to vcft; every other flag as it was given: the same parameters, checks, refusals and dry run; a container engine for a VM, or a VM platform for a container, is refused by name.
 - The suite's window has the same entry: ✚ New VM and ✚ New container open the member's own form.
-- `aoex vift add host --name kvm1 --address root@kvm1.example --connection kvm1-libvirt --label env=prod` registers a host; `update host` changes it (`--label site=` takes a label away), `remove host` is refused while the inventory lists workloads on it (`--force`: they stay where they run).
+- `aoex vift add host --name kvm1 --address root@kvm1.example --connection kvm1-libvirt --label env=prod` registers a host; `update host` changes it (`--label site=` takes a label away), `remove host` is refused while the inventory lists workloads on it (`--force true`: they stay where they run).
 - The host register is `$AO_DATA/vift/hosts.json`; a host is named `host:<name>` or `<name>`.
 - `--asset` binds the host to its asset in uasm: `id:<hex>`, `code:<namespace>:<code>` or `serial:<maker>:<serial>`, found by `aoex uasm show` and kept by its id; an asset uasm does not name is refused, so is an asset another host is bound to (one asset, one host under management); `update host --asset none` takes the binding away.
 - Binding needs what `add host` and `update host` need, no right of its own; every change of a host's asset (add, update, remove host) is recorded in `$AO_DATA/vift/hosts-audit.jsonl` (0600, append-only): when, who, the command, the host, the asset before and after.
 - `show host` reads the bound asset from uasm (`aoex uasm show --id`): its name, class and the facets its class expects that it lacks; where uasm does not answer, the host is shown and the asset said to be unread; `list hosts` shows the asset's id.
 - `aoex vift show host --name kvm1` lists the platforms and engines on the host: those whose node is the host, whose URI names the host or its address, or that are one of its connections.
 - `aoex vift check host --name kvm1` opens one TCP connection to the host's address (settings `vift.hosts.check-port`, `vift.hosts.check-timeout`) and reads each connection's state from the inventory; it exits 1 and names what does not answer.
-- `aoex vift list platforms` and `show platform --target <uri|name>` read the inventory's platforms of both members (`aoex invt list platforms`).
+- `aoex vift list platforms` and `show platform --platform <uri|name>` read the inventory's platforms of both members (`aoex invt list platforms`).
 - `aoex vift inventory --host host:kvm1 --kind vm --state running --owner customer` filters the inventory's workloads; `--owner ao` keeps the classes infra and service.
 - `aoex vift events` shows the events of both members in one order of time, the newest first, each with its member: `--limit` (100), `--host host:kvm1` (the events of the platforms and engines on that host, and the URIs that name it or its address).
 - The suite keeps no record of events: it asks `aoex vvft list events` and `aoex vcft list events`; what a member recorded is what is shown — its own operations with who asked and how they ended, and a libvirt platform's own events where `aoex vvft watch events` follows it.
-- `aoex vift events --follow` prints those events, the oldest first, then every new one as it comes; both members are asked again every two seconds, until the command is stopped or `--duration` (30s, 5m, 2h) is over; `--output json` is one event per line.
+- `aoex vift events --follow true` prints those events, the oldest first, then every new one as it comes; both members are asked again every two seconds, until the command is stopped or `--duration` (30s, 5m, 2h) is over; `--output json` is one event per line.
 - A member that does not answer is named on stderr and in the JSON (`members`); the other's events are shown; no member answering exits 1.
 
 ## The suite's compound cards (target)

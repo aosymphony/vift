@@ -24,10 +24,10 @@ tasks:
 - name: each-member-writes-its-events
   command: >-
     set -e;
-    aoex vvft add platform --target esxi://127.0.0.1:1 --name dead > /dev/null 2>&1;
-    aoex vvft remove platform --target esxi://127.0.0.1:1 > /dev/null 2>&1;
+    aoex vvft add platform --platform esxi://127.0.0.1:1 --name dead > /dev/null 2>&1;
+    aoex vvft remove platform --platform esxi://127.0.0.1:1 > /dev/null 2>&1;
     sleep 1;
-    aoex util check command --exit 1 --contains 'no such registry' -- aoex vcft remove registry --target oci://127.0.0.1:9
+    aoex util check command --exit 1 --contains 'no such registry' -- aoex vcft remove registry --registry oci://127.0.0.1:9
 - name: one-stream
   depends_on: [each-member-writes-its-events]
   command: >-
@@ -44,15 +44,15 @@ tasks:
   depends_on: [one-stream]
   command: >-
     set -e;
-    aoex vift events --follow --duration 8s --output json > "${WORK}/follow.jsonl" 2> "${WORK}/follow.err" & follow=$!;
+    aoex vift events --follow true --duration 8s --output json > "${WORK}/follow.jsonl" 2> "${WORK}/follow.err" & follow=$!;
     sleep 3;
-    aoex vvft add platform --target esxi://127.0.0.1:2 --name late > /dev/null 2>&1;
+    aoex vvft add platform --platform esxi://127.0.0.1:2 --name late > /dev/null 2>&1;
     wait "$follow";
     test "$(wc -l < "${WORK}/follow.jsonl")" -eq 4 || { cat "${WORK}/follow.jsonl" "${WORK}/follow.err"; exit 1; };
     test "$(grep -c '"target":"esxi://127.0.0.1:2"' "${WORK}/follow.jsonl")" -eq 1;
     tail -n 1 "${WORK}/follow.jsonl" > "${WORK}/last.json";
     aoex util assert --file "${WORK}/last.json" --path member --eq vvft; aoex util assert --file "${WORK}/last.json" --path target --eq 'esxi://127.0.0.1:2';
-    aoex vvft remove platform --target esxi://127.0.0.1:2 > /dev/null 2>&1
+    aoex vvft remove platform --platform esxi://127.0.0.1:2 > /dev/null 2>&1
 edges:
 - from: each-member-writes-its-events
   to: one-stream

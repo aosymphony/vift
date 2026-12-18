@@ -54,9 +54,9 @@ tasks:
     aoex vift list platforms --output json > "${WORK}/platforms-all.json"; aoex util assert --file "${WORK}/platforms-all.json" --path platforms --len 3;
     aoex vift list platforms --host host:kvm2 --output json > "${WORK}/platforms-kvm2.json"; aoex util assert --file "${WORK}/platforms-kvm2.json" --path platforms --len 1; aoex util assert --file "${WORK}/platforms-kvm2.json" --path platforms.0.name --eq kvm2-libvirt;
     aoex vift list platforms > "${WORK}/platforms.txt"; aoex util check text --file "${WORK}/platforms.txt" --matches '^PLATFORM +KIND +TYPE'; aoex util check text --file "${WORK}/platforms.txt" --contains 'kvm1-podman';
-    aoex vift show platform --target podman:///user --output json > "${WORK}/platform.json";
+    aoex vift show platform --platform podman:///user --output json > "${WORK}/platform.json";
     aoex util assert --file "${WORK}/platform.json" --path member --eq vcft; aoex util assert --file "${WORK}/platform.json" --path host --eq host:kvm1; aoex util assert --file "${WORK}/platform.json" --path connected --eq false;
-    aoex util check command --exit 1 --contains 'aoex vift list platforms' -- aoex vift show platform --target hyperv://nowhere;
+    aoex util check command --exit 1 --contains 'aoex vift list platforms' -- aoex vift show platform --platform hyperv://nowhere;
     aoex util check text --file "${WORK}/calls" --contains 'invt list platforms --json'
 - name: the-combined-inventory
   depends_on: [register-and-change]
@@ -95,7 +95,7 @@ tasks:
     aoex util assert --file "${WORK}/check.json" --path checks.0.ok --eq false; aoex util assert --file "${WORK}/check.json" --path checks.1.ok --eq true; aoex util assert --file "${WORK}/check.json" --path checks.2.ok --eq false;
     aoex util assert --file "${WORK}/check.json" --path checks.2.detail --contains 'not connected';
     aoex util check command --exit 1 --contains 'still runs 2 workload(s)' -- aoex vift remove host --name kvm1;
-    aoex vift remove host --name kvm1 --force --output json > "${WORK}/removed.json"; aoex util assert --file "${WORK}/removed.json" --path removed --eq true; aoex util assert --file "${WORK}/removed.json" --path workloads_left --len 2;
+    aoex vift remove host --name kvm1 --force true --output json > "${WORK}/removed.json"; aoex util assert --file "${WORK}/removed.json" --path removed --eq true; aoex util assert --file "${WORK}/removed.json" --path workloads_left --len 2;
     aoex util write file --file "${WORK}/workloads.json" --text '{"workloads":[]}' > /dev/null;
     aoex vift remove host --name kvm2 > "${WORK}/gone.txt"; aoex util check text --file "${WORK}/gone.txt" --contains 'host:kvm2 is out of management';
     aoex vift list hosts --output json > "${WORK}/empty.json"; aoex util assert --file "${WORK}/empty.json" --path hosts --len 0

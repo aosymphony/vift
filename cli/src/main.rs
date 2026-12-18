@@ -303,6 +303,59 @@ pub fn handover(kind: &str, target: &str) -> Result<(&'static str, &'static str)
     }
 }
 
+/// A flag's value in a call (`--x v` or `--x=v`) and the call without it.
+fn take(argv: &[String], flag: &str) -> (Option<String>, Vec<String>) {
+    let (mut value, mut rest, mut i) = (None, Vec::new(), 0);
+    let eq = format!("{flag}=");
+    while i < argv.len() {
+        if argv[i] == flag {
+            value = argv.get(i + 1).cloned().or(Some(String::new()));
+            i += 2;
+            continue;
+        }
+        if let Some(v) = argv[i].strip_prefix(&eq) {
+            value = Some(v.to_string());
+        } else {
+            rest.push(argv[i].clone());
+        }
+        i += 1;
+    }
+    (value, rest)
+}
+
+/// WHERE A NEW VM OR CONTAINER IS MADE, from its flags: `create vm --platform
+/// <uri> --name <name>`, `create container --container <engine-uri>/<name>`;
+/// (`<uri>/<name>`, the other flags). The former `--target <uri>/<name>` is
+/// read for this release, with the shared warning (former.yaml `by-hand`).
+pub fn placed(kind: &str, argv: &[String]) -> Result<(String, Vec<String>), String> {
+    let (old, argv) = take(argv, "--target");
+    let old = old.map(|t| t.trim().trim_end_matches('/').to_string()).filter(|t| !t.is_empty());
+    if kind == "container" {
+        let (new, rest) = take(&argv, "--container");
+        return match (new.map(|t| t.trim().to_string()).filter(|t| !t.is_empty()), old) {
+            (Some(t), _) => Ok((t, rest)),
+            (None, Some(t)) => {
+                command_spec::former::warn(&format!("aoex vift create container --target {t}"), &format!("aoex vift create container --container {t}"));
+                Ok((t, rest))
+            }
+            (None, None) => Err("--container: where it is made and its name, <engine-uri>/<name> — `aoex vift list platforms` names the engines".into()),
+        };
+    }
+    let (platform, argv) = take(&argv, "--platform");
+    let (name, rest) = take(&argv, "--name");
+    let given = |v: Option<String>| v.map(|t| t.trim().trim_end_matches('/').to_string()).filter(|t| !t.is_empty());
+    match (given(platform), given(name), old) {
+        (Some(p), Some(n), _) => Ok((format!("{p}/{n}"), rest)),
+        (None, None, Some(t)) => {
+            let (p, n) = t.rsplit_once('/').filter(|(p, n)| !n.is_empty() && p.contains("://") && !p.ends_with(':') && !p.ends_with("//")).ok_or_else(|| format!("--target {t}: <platform-uri>/<name> — write --platform <platform-uri> --name <name>"))?;
+            command_spec::former::warn(&format!("aoex vift create vm --target {t}"), &format!("aoex vift create vm --platform {p} --name {n}"));
+            Ok((t.clone(), rest))
+        }
+        (None, _, _) => Err("--platform: the platform it is made on, its endpoint URI — `aoex vift list platforms` names the platforms".into()),
+        (Some(_), None, _) => Err("--name: the VM's name".into()),
+    }
+}
+
 /// `create vm|container …`: the kind and the platform asked, then the call
 /// handed to vvft or vcft as it was given — its output and exit are theirs.
 fn create(argv: &[String]) -> Option<ExitCode> {
@@ -313,20 +366,23 @@ fn create(argv: &[String]) -> Option<ExitCode> {
     if !["vm", "container"].contains(&kind) {
         return None;
     }
-    let target = argv.iter().position(|a| a == "--target").and_then(|i| argv.get(i + 1).cloned()).or_else(|| argv.iter().find_map(|a| a.strip_prefix("--target=").map(str::to_string))).unwrap_or_default();
-    if target.trim().is_empty() {
-        eprintln!("aoex vift create {kind}: --target: where it is made and its name, <platform-uri>/<name> — `aoex vift list platforms` names the platforms and engines");
-        return Some(ExitCode::from(2));
-    }
-    let (member, object) = match handover(kind, target.trim()) {
-        Ok(m) => m,
+    let (target, rest) = match placed(kind, &argv[2..]) {
+        Ok(p) => p,
         Err(why) => {
-            eprintln!("aoex vift create {kind}: --target {target}: {why}");
+            eprintln!("aoex vift create {kind}: {why}");
             return Some(ExitCode::from(2));
         }
     };
-    let mut a = vec![member.to_string(), "create".into(), object.into()];
-    a.extend(argv[2..].iter().cloned());
+    let (member, object) = match handover(kind, &target) {
+        Ok(m) => m,
+        Err(why) => {
+            eprintln!("aoex vift create {kind}: {target}: {why}");
+            return Some(ExitCode::from(2));
+        }
+    };
+    // the member names the new object by its own word: <platform-uri>/<name> (vvft --vm, vcft --container)
+    let mut a = vec![member.to_string(), "create".into(), object.into(), format!("--{object}"), target];
+    a.extend(rest);
     let status = std::process::Command::new(fndn_prim::call::program_of("ao")).args(&a).status();
     Some(match status {
         Ok(s) => ExitCode::from(s.code().unwrap_or(1).clamp(0, 255) as u8),
@@ -383,8 +439,12 @@ fn run(m: &ArgMatches) -> bool {
             let host = sm.get_one::<String>("host").map(|h| h.trim().trim_start_matches("host:").to_string()).unwrap_or_default();
             inventory("capacity", "--node", &host, &output(sm))
         }
-        "create vm" | "create container" => {
-            eprintln!("aoex vift {path}: --target: where it is made and its name");
+        "create vm" => {
+            eprintln!("aoex vift {path}: --platform and --name: the platform it is made on and its name");
+            false
+        }
+        "create container" => {
+            eprintln!("aoex vift {path}: --container: where it is made and its name, <engine-uri>/<name>");
             false
         }
         "search" => inventory("workloads", "--text", sm.get_one::<String>("text").map_or("", |t| t), &output(sm)),
@@ -602,7 +662,7 @@ mod tests {
         assert!(asks("balance hosts --host kvm2,host:kvm1"));
         assert!(!asks("balance hosts --host kvm2"));
         assert!(!asks("drain host --name kvm2"));
-        assert!(!asks("drain host --name kvm1 --dry-run"), "a dry run changes nothing");
+        assert!(!asks("drain host --name kvm1 --dry-run true"), "a dry run changes nothing");
         assert!(!asks("drain host --dry-run true --name kvm1") && !asks("drain host --dry-run --name kvm1"));
         assert!(asks("drain host --name kvm1 --dry-run false") && asks("drain host --name kvm1 --dry-run=false"), "as a card hands it");
         assert!(asks("drain host --name kvm1 --dry-run --dry-run false") && asks("drain host --dry-run=true --name kvm1 --dry-run=false"), "given twice");
@@ -621,3 +681,37 @@ mod tests {
 mod prim_roots_diff;
 #[cfg(test)]
 mod prim_place_diff;
+
+
+/// THE FORMER FORMS (specs/run/cli/former.yaml, the shared layer
+/// command_spec::former): an old call runs as its new form with a warning
+/// until its release, then it is refused.
+#[cfg(test)]
+mod former_forms {
+    use command_spec::former::{rewrite, Table};
+
+    fn v(line: &str) -> Vec<String> {
+        std::iter::once("aoex-vift").chain(line.split(' ')).map(str::to_string).collect()
+    }
+
+    // tests: former forms
+    #[test]
+    fn the_former_forms_run_with_a_warning_until_their_release() {
+        let table = Table::from_yaml(include_str!("../../specs/run/cli/former.yaml")).unwrap();
+        let tree = super::tree();
+        let shape = command_spec::command_path::ClapShape(&tree);
+        let now = |line: &str| rewrite(&v(line), "vift", Some(&table), &shape, Some("1.1.68"));
+        // the object's former --target and a bare boolean: rewritten, each said
+        let r = now("show platform --target libvirt+ssh://kvm1/system").unwrap(); // former-form: keep
+        assert_eq!(r.argv, v("show platform --platform libvirt+ssh://kvm1/system"));
+        assert!(r.warnings.iter().any(|w| w.contains("--target is an old form — write --platform (the old one is refused from v1.1.69)")), "{:?}", r.warnings);
+        let r = now("events --follow --duration 5s").unwrap();
+        assert_eq!(r.argv, v("events --follow true --duration 5s"));
+        assert!(r.warnings.iter().any(|w| w.contains("--follow without a value is an old form — write --follow true")), "{:?}", r.warnings);
+        // the new form: nothing to say
+        assert!(now("show platform --platform libvirt+ssh://kvm1/system").unwrap().warnings.is_empty());
+        // from its release on: refused, naming the new form
+        let e = rewrite(&v("show platform --target libvirt+ssh://kvm1/system"), "vift", Some(&table), &shape, Some("1.1.69")).unwrap_err(); // former-form: keep
+        assert!(e.contains("refused since v1.1.69") && e.contains("--platform"), "{e}");
+    }
+}

@@ -62,7 +62,7 @@ tasks:
   depends_on: [the-events-of-a-host]
   command: >-
     set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
-    aoex vift events --follow --duration 7s > "${WORK}/follow.txt" 2> "${WORK}/follow.err" & follow=$!;
+    aoex vift events --follow true --duration 7s > "${WORK}/follow.txt" 2> "${WORK}/follow.err" & follow=$!;
     sleep 3;
     aoex util write file --file "${WORK}/vcft-events.json" --text '{"events":[{"at":"2026-12-12T10:00:09Z","command":"stop container","target":"podman:///user/web","outcome":"failed","detail":"the engine does not answer","user":"bob"},{"at":"2026-12-12T10:00:03Z","command":"start container","target":"podman:///user/web","outcome":"ok","detail":"","user":"bob"}]}';
     wait "$follow";
@@ -70,7 +70,7 @@ tasks:
     test "$(sed -n 1p "${WORK}/follow.txt" | cut -c1-26)" = '2026-12-12T10:00:01Z  vvft' || { cat "${WORK}/follow.txt"; exit 1; };
     test "$(sed -n 3p "${WORK}/follow.txt" | cut -c1-26)" = '2026-12-12T10:00:05Z  vvft' || { cat "${WORK}/follow.txt"; exit 1; };
     test "$(sed -n 4p "${WORK}/follow.txt")" = '2026-12-12T10:00:09Z  vcft  failed      stop container  podman:///user/web  — the engine does not answer' || { cat "${WORK}/follow.txt"; exit 1; };
-    aoex vift events --follow --duration 1s --limit 1 --output json > "${WORK}/follow.jsonl";
+    aoex vift events --follow true --duration 1s --limit 1 --output json > "${WORK}/follow.jsonl";
     test "$(wc -l < "${WORK}/follow.jsonl")" -eq 1; aoex util assert --file "${WORK}/follow.jsonl" --path member --eq vcft
 - name: a-member-does-not-answer
   depends_on: [the-stream-is-followed]
@@ -88,8 +88,8 @@ tasks:
     set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
     rm "${WORK}/calls";
     aoex util check command --exit 1 --contains 'a count from 1' -- aoex vift events --limit 0;
-    aoex util check command --exit 1 --contains 'give --follow with it' -- aoex vift events --duration 5s;
-    aoex util check command --exit 1 --contains 'a time like 30s' -- aoex vift events --follow --duration soon;
+    aoex util check command --exit 1 --contains 'give --follow true with it' -- aoex vift events --duration 5s;
+    aoex util check command --exit 1 --contains 'a time like 30s' -- aoex vift events --follow true --duration soon;
     test ! -e "${WORK}/calls"
 edges:
 - from: the-stand-in

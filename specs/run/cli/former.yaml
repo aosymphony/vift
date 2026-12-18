@@ -1,0 +1,10 @@
+# specs/run/cli/former.yaml — the former forms of this family's commands (accepted with a warning until `until`, then refused).
+family: vift
+until: v1.1.69
+commands: []
+flags:
+  - {old: --target, new: --platform, commands: ["show platform"]}
+positionals: []
+by-hand:
+  - "create vm --target <platform-uri>/<name> = create vm --platform <platform-uri> --name <name>: split before the parser (cli/src/main.rs placed), the warning names both flags"
+  - "create container --target <engine-uri>/<name> = create container --container <engine-uri>/<name>: read before the parser (cli/src/main.rs placed), the call is handed to vcft before the shared layer reads it"

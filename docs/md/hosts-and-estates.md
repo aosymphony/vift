@@ -7,8 +7,8 @@ vift reaches its members and the inventory through their own commands (`aoex vvf
 ## Drain a host
 
 ```sh
-aoex vift drain host --name host:kvm1 --dry-run
-aoex vift drain host --name host:kvm1 --copy-storage
+aoex vift drain host --name host:kvm1 --dry-run true
+aoex vift drain host --name host:kvm1 --copy-storage true
 aoex vift drain host --name host:kvm1 --to host:kvm2
 ```
 
@@ -80,7 +80,7 @@ aoex vift delete placement-rule --name web
 ## Balance the hosts
 
 ```sh
-aoex vift balance hosts --dry-run
+aoex vift balance hosts --dry-run true
 aoex vift balance hosts --limit 3
 aoex vift balance hosts --host host:kvm1 --host host:kvm2 --threshold 10
 ```

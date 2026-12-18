@@ -40,7 +40,7 @@ tasks:
 - name: remove-host
   # --force: an example host's workloads, if the inventory lists any, stay where they run
   command: >-
-    aoex vift remove host --name "${NAME}" --force --output "${OUTPUT}"
+    aoex vift remove host --name "${NAME}" --force true --output "${OUTPUT}"
 edges:
 - from: add-host
   to: list-hosts

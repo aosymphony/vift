@@ -117,7 +117,12 @@ pub const MSG_CHECK_FINDING: u16 = 1008;
 fn arg_of(f: &Flag) -> Arg {
     let a = Arg::new(f.long).long(f.long).help(f.help);
     match f.takes {
-        Takes::Switch => a.action(ArgAction::SetTrue),
+        // the dry run: a value-form boolean already (a bare --dry-run is the
+        // shared layer's old form: read as true, with its warning)
+        Takes::Switch if f.long == "dry-run" => a.value_name(f.value).num_args(0..=1).require_equals(false).default_missing_value("true").default_value("false").value_parser(clap::value_parser!(bool)),
+        // A BOOLEAN IS WRITTEN WITH ITS VALUE (`--force true`, `--force false`):
+        // false where the call does not name it
+        Takes::Switch => a.value_name(f.value).num_args(1).default_value("false").value_parser(clap::value_parser!(bool)),
         Takes::Many => a.value_name(f.value).action(ArgAction::Append),
         Takes::One if f.long == "output" => a.value_name(f.value).value_parser(["text", "json"]).default_value("text"),
         Takes::One => a.value_name(f.value),
