@@ -14,14 +14,24 @@ Each member keeps its own append\-only record of events — every change it made
 \fB\-\-host\fR \fI<HOST>\fR
 only this host (host:<name>); empty = every host
 .TP
-\fB\-\-follow\fR
+\fB\-\-follow\fR \fI<FOLLOW>\fR [default: false]
 keep the stream open and print each event as it comes
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-limit\fR \fI<LIMIT>\fR
 at most this many events, the newest; empty = 100
 .TP
 \fB\-\-duration\fR \fI<DURATION>\fR
-with \-\-follow: how long the stream stays open (30s, 5m, 2h); empty = until it is stopped
+with \-\-follow true: how long the stream stays open (30s, 5m, 2h); empty = until it is stopped
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program

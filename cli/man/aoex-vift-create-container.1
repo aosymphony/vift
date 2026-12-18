@@ -4,15 +4,15 @@
 .SH NAME
 aoex\-vift\-create\-container \- Create a container on an engine — handed to `aoex vcft create container` with the same parameters
 .SH SYNOPSIS
-\fBaoex\-vift\-create\-container\fR <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vift\-create\-container\fR <\fB\-\-container\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Create a container on an engine — handed to `aoex vcft create container` with the same parameters.
 .PP
-The one entry for a new container: the kind is the word container, the engine its \-\-target; the command is handed to `aoex vcft create container` with every flag as given — the same parameters, checks, refusals and dry run (`aoex vcft create container \-\-help` names them all: image, command, CPUs, memory, mounts, ports, variables, user, DNS, devices and GPUs, capabilities, logging, stop signal). A VM platform\*(Aqs \-\-target is refused: `create vm`.
+The one entry for a new container: the kind is the word container, the engine and the name its \-\-container (<engine\-uri>/<name>); the command is handed to `aoex vcft create container` with every flag as given — the same parameters, checks, refusals and dry run (`aoex vcft create container \-\-help` names them all: image, command, CPUs, memory, mounts, ports, variables, user, DNS, devices and GPUs, capabilities, logging, stop signal). A VM platform in \-\-container is refused: `create vm`.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
-where it is made and its name: <platform\-uri>/<name> (libvirt+ssh://kvm1/system/web\-01, podman:///user/web) — `aoex vift list platforms` names the platforms and engines
+\fB\-\-container\fR \fI<CONTAINER>\fR
+where it is made and its name: <engine\-uri>/<name> (podman:///user/web) — `aoex vift list platforms` names the engines
 .TP
 \fB\-\-dry\-run\fR \fI<DRY_RUN>\fR
 true: say what would be made, make nothing; empty = false

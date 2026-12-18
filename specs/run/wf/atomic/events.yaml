@@ -14,7 +14,7 @@ variables:
   HOST: ''  # only this host (host:<name>); empty = every host
   FOLLOW: 'false'  # keep the stream open and print each event as it comes — true | false
   LIMIT: ''  # at most this many events, the newest; empty = 100
-  DURATION: ''  # with --follow: how long the stream stays open (30s, 5m, 2h); empty = until it is stopped
+  DURATION: ''  # with --follow true: how long the stream stays open (30s, 5m, 2h); empty = until it is stopped
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none

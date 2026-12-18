@@ -16,15 +16,15 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios | `specs/test/cli/scenarios.tab` | 8 cases in 8 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 3 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 5 |
-| unit tests | `#[test]` in the crates' `src/` | 58 |
-| integration tests | `#[test]` in the crates' `tests/` | 14 |
+| unit tests | `#[test]` in the crates' `src/` | 59 |
+| integration tests | `#[test]` in the crates' `tests/` | 15 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 0 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vift` | 22 | 12 | 0 |
+| `aoex-vift` | 23 | 13 | 0 |
 | `aoex-vift-enterprise` | 0 | 2 | 0 |
 | `vift-enterprise` | 16 | 0 | 0 |
 | `vift-lib-core` | 20 | 0 | 0 |
@@ -43,7 +43,6 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `add host` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
 | `add host` | unit | `aoex-vift` `a_name_is_the_same_with_and_without_its_prefix_and_labels_are_k_v` | test | a name is the same with and without its prefix and labels are k v |
 | `add host` | unit | `aoex-vift` `an_asset_is_named_by_its_id_code_or_serial` | test | an asset is named by its id code or serial |
-| `add host` | unit | `aoex-vift` `a_renamed_commands_old_name_runs_as_the_new_one` | test | a renamed commands old name runs as the new one |
 | `add host` | unit | `vift-lib-core` `add_host_takes_the_name_address_connections_and_labels` | test | add host takes the name address connections and labels |
 | `add host` | unit | `vift-lib-core` `update_host_takes_what_add_host_takes` | test | update host takes what add host takes |
 | `add host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
@@ -96,6 +95,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `create container` | unit | `aoex-vift` `a_new_object_goes_to_the_member_of_its_kind` | test | a new object goes to the member of its kind |
 | `create container` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `create container` | integration | `aoex-vift` `a_new_vm_and_a_new_container_are_handed_to_their_member_as_given` | test | a new vm and a new container are handed to their member as given |
+| `create container` | integration | `aoex-vift` `the_former_target_runs_with_a_warning_until_its_release` | test | the former target runs with a warning until its release |
 | `create placement-rule` | cli | `hosts-and-estates` | asserted | drain, undrain and retire a host through vvft and vcft (stand-in), placement rules, the balance of the hosts, placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
 | `create placement-rule` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `create placement-rule` | unit | `vift-enterprise` `a_rule_is_checked_when_it_is_made` | test | a rule is checked when it is made |
@@ -108,6 +108,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `create vm` | unit | `aoex-vift` `a_new_object_goes_to_the_member_of_its_kind` | test | a new object goes to the member of its kind |
 | `create vm` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `create vm` | integration | `aoex-vift` `a_new_vm_and_a_new_container_are_handed_to_their_member_as_given` | test | a new vm and a new container are handed to their member as given |
+| `create vm` | integration | `aoex-vift` `the_former_target_runs_with_a_warning_until_its_release` | test | the former target runs with a warning until its release |
 | `define estate` | cli | `hosts-and-estates` | exit | drain, undrain and retire a host through vvft and vcft (stand-in), placement rules, the balance of the hosts, placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
 | `define estate` | unit | `aoex-vift` `without_the_add_on_its_commands_are_refused_by_name` | test | without the add on its commands are refused by name |
 | `define estate` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |

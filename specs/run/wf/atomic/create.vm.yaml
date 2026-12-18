@@ -9,11 +9,13 @@ description: |-
   Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters
 runner: shell
 parameters:
-  TARGET: {required: true}
+  PLATFORM: {required: true}
+  NAME: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TARGET: ''  # where it is made and its name: <platform-uri>/<name> (libvirt+ssh://kvm1/system/web-01, podman:///user/web) — `aoex vift list platforms` names the platforms and engines
+  PLATFORM: ''  # the platform it is made on — its endpoint URI (libvirt+ssh://kvm1/system) — `aoex vift list platforms` names the platforms
+  NAME: ''  # the VM's name (web-01)
   DRY_RUN: ''  # true: say what would be made, make nothing; empty = false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
@@ -21,5 +23,5 @@ variables:
 tasks:
 - name: vm
   command: >-
-    aoex vift create vm --target "${TARGET}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
+    aoex vift create vm --platform "${PLATFORM}" --name "${NAME}" --dry-run "${DRY_RUN}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}
