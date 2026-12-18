@@ -11,13 +11,13 @@ const ASSET: Flag = Flag { long: "asset", value: "ASSET", takes: Takes::One, hel
 const LABEL: Flag = Flag { long: "label", value: "LABEL", takes: Takes::Many, help: "a label k=v (env=prod, site=fra1); repeatable" };
 const FORCE: Flag = Flag { long: "force", value: "FORCE", takes: Takes::Switch, help: "also when the inventory still lists workloads on the host, or does not answer: the workloads stay where they run" };
 const HOST: Flag = Flag { long: "host", value: "HOST", takes: Takes::One, help: "only this host (host:<name>); empty = every host" };
-const TARGET: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "the platform or engine acted on — its endpoint URI (libvirt+ssh://kvm1/system, podman://kvm1)" };
+const PLATFORM: Flag = Flag { long: "platform", value: "PLATFORM", takes: Takes::Must, help: "the platform or engine acted on — its endpoint URI (libvirt+ssh://kvm1/system, podman://kvm1)" };
 const KIND: Flag = Flag { long: "kind", value: "KIND", takes: Takes::One, help: "only workloads of this kind: vm · container · a container engine's type (oci · system · sandbox · hpc · wasm); empty = every kind" };
 const STATE: Flag = Flag { long: "state", value: "STATE", takes: Takes::One, help: "only workloads in this state (running, stopped, paused …); empty = every state" };
 const OWNER: Flag = Flag { long: "owner", value: "OWNER", takes: Takes::One, help: "only the customer's workloads (customer) or AO's own (ao); empty = both" };
 const FOLLOW: Flag = Flag { long: "follow", value: "FOLLOW", takes: Takes::Switch, help: "keep the stream open and print each event as it comes" };
 const EVENTS_LIMIT: Flag = Flag { long: "limit", value: "LIMIT", takes: Takes::One, help: "at most this many events, the newest; empty = 100" };
-const EVENTS_DURATION: Flag = Flag { long: "duration", value: "DURATION", takes: Takes::One, help: "with --follow: how long the stream stays open (30s, 5m, 2h); empty = until it is stopped" };
+const EVENTS_DURATION: Flag = Flag { long: "duration", value: "DURATION", takes: Takes::One, help: "with --follow true: how long the stream stays open (30s, 5m, 2h); empty = until it is stopped" };
 /// What `events` is (its long help).
 const EVENTS_LONG: &str = "Each member keeps its own append-only record of events — every change it made or refused, who asked, how it ended, and what it heard of a platform it follows (`aoex vvft watch events`). The suite keeps none: it asks both (`aoex vvft list events`, `aoex vcft list events`), puts their events in one order of time and says of each which member it is. Without --follow: the newest --limit events, the newest first. With --follow: those events, the oldest first, then every new event as it comes — both members are asked again every two seconds — until the command is stopped or --duration is over. --host: only the events whose target is a platform or engine on that host (as `list platforms --host` finds them) or whose URI names the host or its address. A member that does not answer is named on stderr and in the JSON (members); the other's events are shown all the same; no member answering is a failure. --output json: one document (events, members), with --follow one event per line.";
 const TEXT: Flag = Flag { long: "text", value: "TEXT", takes: Takes::Must, help: "words of a name, a label (name=value), an image, a port, a node or a state; each must be found" };
@@ -50,17 +50,19 @@ const ENTERPRISE_LONG: &str = "Comes with the add-on vift.enterprise (edition En
 
 const DOC: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "one document by its name (architecture, commands …); empty = the list" };
 
-const NEW_AT: Flag = Flag { long: "target", value: "TARGET", takes: Takes::Must, help: "where it is made and its name: <platform-uri>/<name> (libvirt+ssh://kvm1/system/web-01, podman:///user/web) — `aoex vift list platforms` names the platforms and engines" };
+const NEW_PLATFORM: Flag = Flag { long: "platform", value: "PLATFORM", takes: Takes::Must, help: "the platform it is made on — its endpoint URI (libvirt+ssh://kvm1/system) — `aoex vift list platforms` names the platforms" };
+const NEW_VM_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the VM's name (web-01)" };
+const NEW_CONTAINER: Flag = Flag { long: "container", value: "CONTAINER", takes: Takes::Must, help: "where it is made and its name: <engine-uri>/<name> (podman:///user/web) — `aoex vift list platforms` names the engines" };
 const DRY_RUN: Flag = Flag { long: "dry-run", value: "DRY_RUN", takes: Takes::One, help: "true: say what would be made, make nothing; empty = false" };
 
 /// What `create vm` and `create container` are (their long help).
-const CREATE_VM_LONG: &str = "The one entry for a new VM: the kind is the word vm, the platform its --target; the command is handed to `aoex vvft create vm` with every flag as given — the same parameters, checks, refusals and dry run (`aoex vvft create vm --help` names them all: CPUs, memory, sockets, disks and their settings, network cards and theirs, firmware, boot, the guest's first boot, CPU and memory shares, devices, start order). A container engine's --target is refused: `create container`.";
-const CREATE_CT_LONG: &str = "The one entry for a new container: the kind is the word container, the engine its --target; the command is handed to `aoex vcft create container` with every flag as given — the same parameters, checks, refusals and dry run (`aoex vcft create container --help` names them all: image, command, CPUs, memory, mounts, ports, variables, user, DNS, devices and GPUs, capabilities, logging, stop signal). A VM platform's --target is refused: `create vm`.";
+const CREATE_VM_LONG: &str = "The one entry for a new VM: the kind is the word vm, the platform its --platform, the VM its --name; the command is handed to `aoex vvft create vm` as --vm <platform-uri>/<name> with every other flag as given — the same parameters, checks, refusals and dry run (`aoex vvft create vm --help` names them all: CPUs, memory, sockets, disks and their settings, network cards and theirs, firmware, boot, the guest's first boot, CPU and memory shares, devices, start order). A container engine as --platform is refused: `create container`.";
+const CREATE_CT_LONG: &str = "The one entry for a new container: the kind is the word container, the engine and the name its --container (<engine-uri>/<name>); the command is handed to `aoex vcft create container` with every flag as given — the same parameters, checks, refusals and dry run (`aoex vcft create container --help` names them all: image, command, CPUs, memory, mounts, ports, variables, user, DNS, devices and GPUs, capabilities, logging, stop signal). A VM platform in --container is refused: `create vm`.";
 
 const CREATE_SUBS: &[Cmd] = &[
-    Cmd { name: "vm", about: "Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters", long: CREATE_VM_LONG, phase: 0, flags: &[NEW_AT, DRY_RUN, OUTPUT], subs: &[] },
+    Cmd { name: "vm", about: "Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters", long: CREATE_VM_LONG, phase: 0, flags: &[NEW_PLATFORM, NEW_VM_NAME, DRY_RUN, OUTPUT], subs: &[] },
     Cmd { name: "placement-rule", about: "Say which workloads stay apart or together, or which hosts they run on or keep off", long: RULE_LONG, phase: 0, flags: &[RULE_NAME, RULE_KIND, RULE_WORKLOAD, RULE_HOST, RULE_STRENGTH, DRY, OUTPUT], subs: &[] },
-    Cmd { name: "container", about: "Create a container on an engine — handed to `aoex vcft create container` with the same parameters", long: CREATE_CT_LONG, phase: 0, flags: &[NEW_AT, DRY_RUN, OUTPUT], subs: &[] },
+    Cmd { name: "container", about: "Create a container on an engine — handed to `aoex vcft create container` with the same parameters", long: CREATE_CT_LONG, phase: 0, flags: &[NEW_CONTAINER, DRY_RUN, OUTPUT], subs: &[] },
 ];
 
 const HOST_WRITE: &[Flag] = &[NAME, ADDRESS, CONNECTION, ASSET, LABEL, OUTPUT];
@@ -79,7 +81,7 @@ const LIST_SUBS: &[Cmd] = &[
 
 const SHOW_SUBS: &[Cmd] = &[
     Cmd { name: "host", about: "One host: its connections, the platforms and engines on it, its labels", long: HOST_LONG, phase: 0, flags: &[NAME, OUTPUT], subs: &[] },
-    Cmd { name: "platform", about: "One platform or engine: its provider, its connection, its state", long: "", phase: 0, flags: &[TARGET, OUTPUT], subs: &[] },
+    Cmd { name: "platform", about: "One platform or engine: its provider, its connection, its state", long: "", phase: 0, flags: &[PLATFORM, OUTPUT], subs: &[] },
 ];
 
 const UPDATE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Change a host's address, connections or labels", long: "", phase: 0, flags: HOST_WRITE, subs: &[] }];
@@ -243,7 +245,7 @@ mod tests {
 
     #[test]
     fn remove_host_takes_the_name_and_force() {
-        built("remove host", &[("name", Takes::Must), ("force", Takes::Switch), ("output", Takes::One)], &["--name", "kvm1", "--force"]);
+        built("remove host", &[("name", Takes::Must), ("force", Takes::Switch), ("output", Takes::One)], &["--name", "kvm1", "--force", "true"]);
     }
 
     #[test]
@@ -271,7 +273,7 @@ mod tests {
 
     #[test]
     fn show_platform_takes_the_target_endpoint() {
-        built("show platform", &[("target", Takes::Must), ("output", Takes::One)], &["--target", "libvirt+ssh://kvm1/system"]);
+        built("show platform", &[("platform", Takes::Must), ("output", Takes::One)], &["--platform", "libvirt+ssh://kvm1/system"]);
     }
 
     #[test]
@@ -285,7 +287,7 @@ mod tests {
 
     #[test]
     fn events_follow_is_a_switch_and_the_stream_takes_a_limit_and_a_duration() {
-        built("events", &[("host", Takes::One), ("follow", Takes::Switch), ("limit", Takes::One), ("duration", Takes::One), ("output", Takes::One)], &["--host", "host:kvm1", "--follow", "--duration", "30s"]);
+        built("events", &[("host", Takes::One), ("follow", Takes::Switch), ("limit", Takes::One), ("duration", Takes::One), ("output", Takes::One)], &["--host", "host:kvm1", "--follow", "true", "--duration", "30s"]);
     }
 
     // tests: search, capacity

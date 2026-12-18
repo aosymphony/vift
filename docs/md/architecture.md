@@ -33,7 +33,7 @@ kind: architecture
 | platform or engine | `<scheme>://<host-or-endpoint>[/<scope>]` | a provider instance of a member: a hypervisor or VM platform (vvft), an OCI or system container engine (vcft) |
 | workload (read-only union) | the member's URI | every VM and container of every registered platform, with its kind: vm · oci · system · sandbox · hpc · wasm |
 
-- An object command takes `--target <uri>`; the URI's scheme is the platform's or engine's kind, so no command has a `--kind`.
+- An object command names its object by its own word (`show platform --platform <uri>`, `create container --container <uri>`); the URI's scheme is the platform's or engine's kind, so no command has a `--kind`.
 - `--source` appears only where a command has a direction (a template from a VM, an image copy).
 
 ## One provider, several users

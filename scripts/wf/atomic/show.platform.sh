@@ -2,14 +2,14 @@
 # show platform.sh — standalone shell form of ../../../specs/run/wf/atomic/show.platform.yaml.
 # One platform or engine: its provider, its connection, its state
 # 1 step(s).
-# Required (export as environment variables): TARGET
+# Required (export as environment variables): PLATFORM
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --output, --time-limit, --memory-limit
 # Generated from the wfen workflow by ao/gen-wf-scripts.py — edit the yaml.
 
 set -euo pipefail
 
-: "${TARGET:?required — set the TARGET environment variable}"
+: "${PLATFORM:?required — set the PLATFORM environment variable}"
 
 WORKFLOW="${WORKFLOW:-wfen}"
 WORKLOAD="${WORKLOAD:-wlen}"
@@ -32,6 +32,6 @@ done
 log() { printf '[%s] %s\n' "$(date -u +%FT%TZ)" "$*" >&2; }
 
 log "Step 1/1: platform"
-${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift show platform --target "${TARGET}" --output "${OUTPUT}"
+${TIME_LIMIT:+timeout ${TIME_LIMIT}} aoex vift show platform --platform "${PLATFORM}" --output "${OUTPUT}"
 
 log "show platform complete."

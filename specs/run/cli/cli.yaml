@@ -211,10 +211,22 @@ commands:
             help: |-
               copy what lies on the host's own disks with the move: a
               VM's local disks, a container's volumes
+            type: enum
+            value: COPY_STORAGE
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           dry-run:
             help: |-
               change nothing: say what would be done, the calls to the
               members and the state now
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -338,22 +350,22 @@ commands:
           container` with the same parameters.
 
           The one entry for a new container: the kind is the word
-          container, the engine its --target; the command is handed to
-          `aoex vcft create container` with every flag as given — the
-          same parameters, checks, refusals and dry run (`aoex vcft create
+          container, the engine and the name its --container
+          (<engine-uri>/<name>); the command is handed to `aoex vcft
+          create container` with every flag as given — the same
+          parameters, checks, refusals and dry run (`aoex vcft create
           container --help` names them all: image, command, CPUs, memory,
           mounts, ports, variables, user, DNS, devices and GPUs,
-          capabilities, logging, stop signal). A VM platform's --target is
-          refused: `create vm`.
+          capabilities, logging, stop signal). A VM platform in
+          --container is refused: `create vm`.
         parameters:
-          target:
+          container:
             help: |-
-              where it is made and its name: <platform-uri>/<name>
-              (libvirt+ssh://kvm1/system/web-01, podman:///user/web)
-              — `aoex vift list platforms` names the platforms and
-              engines
+              where it is made and its name: <engine-uri>/<name>
+              (podman:///user/web) — `aoex vift list platforms`
+              names the engines
             type: string
-            value: TARGET
+            value: CONTAINER
             required: true
           dry-run:
             help: |-
@@ -426,6 +438,12 @@ commands:
             help: |-
               change nothing: say what would be done, the calls to the
               members and the state now
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -444,22 +462,28 @@ commands:
           with the same parameters.
 
           The one entry for a new VM: the kind is the word vm, the
-          platform its --target; the command is handed to `aoex vvft
-          create vm` with every flag as given — the same parameters,
-          checks, refusals and dry run (`aoex vvft create vm --help` names
-          them all: CPUs, memory, sockets, disks and their settings,
-          network cards and theirs, firmware, boot, the guest's first
-          boot, CPU and memory shares, devices, start order). A container
-          engine's --target is refused: `create container`.
+          platform its --platform, the VM its --name; the command is
+          handed to `aoex vvft create vm` as --vm <platform-uri>/<name>
+          with every other flag as given — the same parameters, checks,
+          refusals and dry run (`aoex vvft create vm --help` names them
+          all: CPUs, memory, sockets, disks and their settings, network
+          cards and theirs, firmware, boot, the guest's first boot, CPU
+          and memory shares, devices, start order). A container engine as
+          --platform is refused: `create container`.
         parameters:
-          target:
+          platform:
             help: |-
-              where it is made and its name: <platform-uri>/<name>
-              (libvirt+ssh://kvm1/system/web-01, podman:///user/web)
-              — `aoex vift list platforms` names the platforms and
-              engines
+              the platform it is made on — its endpoint URI
+              (libvirt+ssh://kvm1/system) — `aoex vift list
+              platforms` names the platforms
             type: string
-            value: TARGET
+            value: PLATFORM
+            required: true
+          name:
+            help: |-
+              the VM's name (web-01)
+            type: string
+            value: NAME
             required: true
           dry-run:
             help: |-
@@ -508,6 +532,12 @@ commands:
             help: |-
               change nothing: say what would be done, the calls to the
               members and the state now
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -544,6 +574,12 @@ commands:
             help: |-
               change nothing: say what would be done, the calls to the
               members and the state now
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -578,6 +614,12 @@ commands:
             help: |-
               change nothing: say what would be done, the calls to the
               members and the state now
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -691,19 +733,43 @@ commands:
             help: |-
               copy what lies on the host's own disks with the move: a
               VM's local disks, a container's volumes
+            type: enum
+            value: COPY_STORAGE
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           discard-changes:
             help: |-
               what a container wrote into its own layer may go (a move
               starts it from its image); without it such a container
               stays, its paths named
+            type: enum
+            value: DISCARD_CHANGES
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           stopped:
             help: |-
               the VMs and containers that do not run move too; without
               it they stay and are named
+            type: enum
+            value: STOPPED
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           dry-run:
             help: |-
               change nothing: say what would be done, the calls to the
               members and the state now
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -746,6 +812,12 @@ commands:
       follow:
         help: |-
           keep the stream open and print each event as it comes
+        type: enum
+        value: FOLLOW
+        default: 'false'
+        possible_values:
+        - 'true'
+        - 'false'
       limit:
         help: |-
           at most this many events, the newest; empty = 100
@@ -753,8 +825,8 @@ commands:
         value: LIMIT
       duration:
         help: |-
-          with --follow: how long the stream stays open (30s, 5m,
-          2h); empty = until it is stopped
+          with --follow true: how long the stream stays open (30s,
+          5m, 2h); empty = until it is stopped
         type: string
         value: DURATION
       output:
@@ -796,12 +868,22 @@ commands:
             value: COMMAND
           json:
             help: |-
-              Machine-readable: one JSON object (`{family, policies:
-              […]}`)
+              `--output json` in its former spelling (still taken)
             value: JSON
+            hidden: true
             possible_values:
             - 'true'
             - 'false'
+          output:
+            help: |-
+              The form of the answer: text, or json — one JSON
+              object (`{family, policies: […]}`)
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   info:
     about: What vift is, and which of its commands are built
     parameters:
@@ -1001,6 +1083,12 @@ commands:
               also when the inventory still lists workloads on the
               host, or does not answer: the workloads stay where they
               run
+            type: enum
+            value: FORCE
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -1067,6 +1155,12 @@ commands:
             help: |-
               change nothing: say what would be done, the calls to the
               members and the state now
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program
@@ -1288,6 +1382,7 @@ commands:
               Create a container on an engine — handed to `aoex vcft create
               container` with the same parameters
             parameters:
+            - container
             - output
           create placement-rule:
             about: |-
@@ -1304,6 +1399,7 @@ commands:
               Create a VM on a platform — handed to `aoex vvft create vm`
               with the same parameters
             parameters:
+            - platform
             - output
           define estate:
             about: |-
@@ -1439,6 +1535,7 @@ commands:
             about: |-
               One platform or engine: its provider, its connection, its state
             parameters:
+            - platform
             - output
           undrain host:
             about: 'Take a drained host back: it takes workloads again'
@@ -1494,12 +1591,12 @@ commands:
       platform:
         about: 'One platform or engine: its provider, its connection, its state'
         parameters:
-          target:
+          platform:
             help: |-
               the platform or engine acted on — its endpoint URI
               (libvirt+ssh://kvm1/system, podman://kvm1)
             type: string
-            value: TARGET
+            value: PLATFORM
             required: true
           output:
             help: |-
@@ -1533,6 +1630,12 @@ commands:
             help: |-
               change nothing: say what would be done, the calls to the
               members and the state now
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
           output:
             help: |-
               text for a person, json for a program

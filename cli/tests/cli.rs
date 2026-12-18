@@ -95,7 +95,7 @@ fn the_events_of_both_members_stand_in_one_stream() {
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
     assert!(text(&o).contains("no member answers"), "{}", text(&o));
     // refused before anything is asked
-    for (argv, why) in [(vec!["events", "--limit", "0"], "a count from 1"), (vec!["events", "--duration", "5s"], "give --follow with it"), (vec!["events", "--follow", "--duration", "soon"], "a time like 30s")] {
+    for (argv, why) in [(vec!["events", "--limit", "0"], "a count from 1"), (vec!["events", "--duration", "5s"], "give --follow true with it"), (vec!["events", "--follow", "true", "--duration", "soon"], "a time like 30s")] {
         let o = stand_in(&e, &argv, dir.path());
         assert_eq!(o.status.code(), Some(1), "{argv:?}: {}", text(&o));
         assert!(text(&o).contains(why), "{argv:?}: {}", text(&o));
@@ -289,7 +289,7 @@ fn the_host_register_is_kept_changed_and_emptied() {
     let o = stand_in(&e, &["remove", "host", "--name", "kvm1"], &d);
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
     assert!(text(&o).contains("still runs 2 workload(s)") && text(&o).contains("vm web1"), "{}", text(&o));
-    let v = json(&stand_in(&e, &["remove", "host", "--name", "kvm1", "--force", "--output", "json"], &d));
+    let v = json(&stand_in(&e, &["remove", "host", "--name", "kvm1", "--force", "true", "--output", "json"], &d));
     assert_eq!((v["removed"].as_bool(), v["workloads_left"].as_array().map(Vec::len)), (Some(true), Some(2)), "{v}");
     std::fs::write(d.join("workloads.json"), r#"{"workloads":[]}"#).unwrap();
     assert!(text(&stand_in(&e, &["remove", "host", "--name", "kvm2"], &d)).contains("host:kvm2 is out of management"));
@@ -301,7 +301,7 @@ fn the_host_register_is_kept_changed_and_emptied() {
     let o = stand_in(&e, &["remove", "host", "--name", "kvm9"], &d);
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
     assert!(text(&o).contains("the inventory does not answer"), "{}", text(&o));
-    assert!(stand_in(&e, &["remove", "host", "--name", "kvm9", "--force"], &d).status.success());
+    assert!(stand_in(&e, &["remove", "host", "--name", "kvm9", "--force", "true"], &d).status.success());
 }
 
 // tests: list platforms, show platform, inventory, check host
@@ -325,10 +325,10 @@ fn the_platforms_the_inventory_and_the_check_of_a_host() {
     assert_eq!(v["platforms"][0]["name"], "kvm2-libvirt", "{v}");
     assert!(text(&stand_in(&e, &["list", "platforms"], &d)).lines().next().unwrap().starts_with("PLATFORM"));
     // one platform: by its URI or its name, with its member and its host
-    let v = json(&stand_in(&e, &["show", "platform", "--target", "podman:///user", "--output", "json"], &d));
+    let v = json(&stand_in(&e, &["show", "platform", "--platform", "podman:///user", "--output", "json"], &d));
     assert_eq!((v["member"].as_str(), v["host"].as_str(), v["connected"].as_bool()), (Some("vcft"), Some("host:kvm1"), Some(false)), "{v}");
-    assert!(text(&stand_in(&e, &["show", "platform", "--target", "kvm1-libvirt"], &d)).contains("member      vvft"));
-    let o = stand_in(&e, &["show", "platform", "--target", "hyperv://nowhere"], &d);
+    assert!(text(&stand_in(&e, &["show", "platform", "--platform", "kvm1-libvirt"], &d)).contains("member      vvft"));
+    let o = stand_in(&e, &["show", "platform", "--platform", "hyperv://nowhere"], &d);
     assert_eq!(o.status.code(), Some(1), "{}", text(&o));
     assert!(text(&o).contains("aoex vift list platforms"), "{}", text(&o));
     // the combined inventory and its filters

@@ -4,15 +4,18 @@
 .SH NAME
 aoex\-vift\-create\-vm \- Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters
 .SH SYNOPSIS
-\fBaoex\-vift\-create\-vm\fR <\fB\-\-target\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vift\-create\-vm\fR <\fB\-\-platform\fR> <\fB\-\-name\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters.
 .PP
-The one entry for a new VM: the kind is the word vm, the platform its \-\-target; the command is handed to `aoex vvft create vm` with every flag as given — the same parameters, checks, refusals and dry run (`aoex vvft create vm \-\-help` names them all: CPUs, memory, sockets, disks and their settings, network cards and theirs, firmware, boot, the guest\*(Aqs first boot, CPU and memory shares, devices, start order). A container engine\*(Aqs \-\-target is refused: `create container`.
+The one entry for a new VM: the kind is the word vm, the platform its \-\-platform, the VM its \-\-name; the command is handed to `aoex vvft create vm` as \-\-vm <platform\-uri>/<name> with every other flag as given — the same parameters, checks, refusals and dry run (`aoex vvft create vm \-\-help` names them all: CPUs, memory, sockets, disks and their settings, network cards and theirs, firmware, boot, the guest\*(Aqs first boot, CPU and memory shares, devices, start order). A container engine as \-\-platform is refused: `create container`.
 .SH OPTIONS
 .TP
-\fB\-\-target\fR \fI<TARGET>\fR
-where it is made and its name: <platform\-uri>/<name> (libvirt+ssh://kvm1/system/web\-01, podman:///user/web) — `aoex vift list platforms` names the platforms and engines
+\fB\-\-platform\fR \fI<PLATFORM>\fR
+the platform it is made on — its endpoint URI (libvirt+ssh://kvm1/system) — `aoex vift list platforms` names the platforms
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+the VM\*(Aqs name (web\-01)
 .TP
 \fB\-\-dry\-run\fR \fI<DRY_RUN>\fR
 true: say what would be made, make nothing; empty = false

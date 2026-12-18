@@ -4,7 +4,7 @@
 //! `aoex vcft list events`): every change it made or refused, and what it
 //! heard of a platform it follows. The suite keeps none: it asks both, puts
 //! their events in one order of time, says of each which member it is, and
-//! — with `--follow` — asks again every few seconds and prints what is new.
+//! — with `--follow true` — asks again every few seconds and prints what is new.
 //!
 //! - A member that does not answer is named; the other's events are shown
 //!   all the same. No member answering is a failure.
@@ -23,9 +23,9 @@ use crate::hosts::{self, Host};
 const MEMBERS: [&str; 2] = ["vvft", "vcft"];
 /// How many events without `--limit`.
 const LIMIT: usize = 100;
-/// How many of a member's newest events a round of `--follow` reads.
+/// How many of a member's newest events a round of `--follow true` reads.
 const WINDOW: usize = 500;
-/// The pause between two rounds of `--follow`.
+/// The pause between two rounds of `--follow true`.
 const PAUSE: Duration = Duration::from_secs(2);
 
 /// One event of a member, as the stream shows it.
@@ -183,13 +183,13 @@ fn filter(m: &ArgMatches) -> Result<Option<OnHost>, String> {
     Ok(Some(OnHost::new(host, &platforms)))
 }
 
-/// `events`: both members' events merged; with `--follow` the stream.
+/// `events`: both members' events merged; with `--follow true` the stream.
 pub fn run(m: &ArgMatches, output: &str) -> Result<bool, String> {
     let limit = limit_of(&one(m, "limit"))?;
     let stay = duration_of(&one(m, "duration"))?;
     let follow = m.try_get_one::<bool>("follow").ok().flatten().copied().unwrap_or(false);
     if stay.is_some() && !follow {
-        return Err("--duration: how long --follow stays — give --follow with it".into());
+        return Err("--duration: how long --follow stays — give --follow true with it".into());
     }
     let on = filter(m)?;
     let passes = |e: &Event| on.as_ref().is_none_or(|o| o.passes(&e.cell("target")));

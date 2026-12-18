@@ -479,13 +479,13 @@ fn remove(m: &ArgMatches) -> Result<Done, String> {
     let running: Vec<String> = match inventory("workloads") {
         Ok(v) => rows(&v, "workloads").iter().filter(|r| s(r, "node") == name).map(|r| format!("{} {}", s(r, "kind"), s(r, "name"))).collect(),
         Err(why) if force => {
-            eprintln!("aoex vift remove host: the inventory does not answer ({why}) — removed with --force");
+            eprintln!("aoex vift remove host: the inventory does not answer ({why}) — removed with --force true");
             Vec::new()
         }
-        Err(why) => return Err(format!("the inventory does not answer ({why}): what runs on host:{name} is not known — `--force` removes it all the same")),
+        Err(why) => return Err(format!("the inventory does not answer ({why}): what runs on host:{name} is not known — `--force true` removes it all the same")),
     };
     if !running.is_empty() && !force {
-        return Err(format!("host:{name} still runs {} workload(s) ({}) — drain it first (`aoex vift drain host --name {name}`), or `--force`: the workloads stay where they run", running.len(), running.join(", ")));
+        return Err(format!("host:{name} still runs {} workload(s) ({}) — drain it first (`aoex vift drain host --name {name}`), or `--force true`: the workloads stay where they run", running.len(), running.join(", ")));
     }
     let before = change(|hosts| {
         let before = hosts.iter().find(|h| h.name == name).map(|h| h.asset.clone()).unwrap_or_default();
@@ -654,9 +654,9 @@ fn platforms(m: &ArgMatches) -> Result<Done, String> {
 }
 
 fn platform(m: &ArgMatches) -> Result<Done, String> {
-    let target = one(m, "target");
+    let target = one(m, "platform");
     let inv = inventory("platforms").map_err(|why| format!("the inventory does not answer ({why})"))?;
-    let p = rows(&inv, "platforms").into_iter().find(|p| s(p, "uri") == target || s(p, "name") == target).ok_or_else(|| format!("--target {target}: no platform or engine of this URI or name in the inventory — `aoex vift list platforms` names them"))?;
+    let p = rows(&inv, "platforms").into_iter().find(|p| s(p, "uri") == target || s(p, "name") == target).ok_or_else(|| format!("--platform {target}: no platform or engine of this URI or name in the inventory — `aoex vift list platforms` names them"))?;
     let hosts = read()?;
     let host = hosts.iter().find(|h| on_host(&p, h)).map(|h| format!("host:{}", h.name)).unwrap_or_default();
     let member = if s(&p, "kind") == "vm" { "vvft" } else { "vcft" };
