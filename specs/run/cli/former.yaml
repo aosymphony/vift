@@ -1,6 +1,6 @@
 # specs/run/cli/former.yaml — the former forms of this family's commands (accepted with a warning until `until`, then refused).
 family: vift
-until: v1.1.70
+until: v1.1.71
 commands: []
 flags:
   - {old: --target, new: --platform, commands: ["show platform"]}

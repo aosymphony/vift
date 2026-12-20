@@ -704,14 +704,14 @@ mod former_forms {
         // the object's former --target and a bare boolean: rewritten, each said
         let r = now("show platform --target libvirt+ssh://kvm1/system").unwrap(); // former-form: keep
         assert_eq!(r.argv, v("show platform --platform libvirt+ssh://kvm1/system"));
-        assert!(r.warnings.iter().any(|w| w.contains("--target is an old form — write --platform (the old one is refused from v1.1.70)")), "{:?}", r.warnings);
+        assert!(r.warnings.iter().any(|w| w.contains("--target is an old form — write --platform (the old one is refused from v1.1.71)")), "{:?}", r.warnings);
         let r = now("events --follow --duration 5s").unwrap();
         assert_eq!(r.argv, v("events --follow true --duration 5s"));
         assert!(r.warnings.iter().any(|w| w.contains("--follow without a value is an old form — write --follow true")), "{:?}", r.warnings);
         // the new form: nothing to say
         assert!(now("show platform --platform libvirt+ssh://kvm1/system").unwrap().warnings.is_empty());
         // from its release on: refused, naming the new form
-        let e = rewrite(&v("show platform --target libvirt+ssh://kvm1/system"), "vift", Some(&table), &shape, Some("1.1.70")).unwrap_err(); // former-form: keep
-        assert!(e.contains("refused since v1.1.70") && e.contains("--platform"), "{e}");
+        let e = rewrite(&v("show platform --target libvirt+ssh://kvm1/system"), "vift", Some(&table), &shape, Some("1.1.71")).unwrap_err(); // former-form: keep
+        assert!(e.contains("refused since v1.1.71") && e.contains("--platform"), "{e}");
     }
 }

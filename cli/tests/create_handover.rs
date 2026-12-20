@@ -49,7 +49,7 @@ fn the_former_target_runs_with_a_warning_until_its_release() {
     let o = vift(d.path(), &["create", "vm", "--target", "libvirt:///session/web", "--cpus", "2"]); // former-form: keep
     assert_eq!(o.status.code(), Some(3), "{}", String::from_utf8_lossy(&o.stderr));
     let err = String::from_utf8_lossy(&o.stderr);
-    assert!(err.contains("warning: aoex vift create vm --target libvirt:///session/web is an old form — write aoex vift create vm --platform libvirt:///session --name web (the old one is refused from v1.1.70)"), "{err}");
+    assert!(err.contains("warning: aoex vift create vm --target libvirt:///session/web is an old form — write aoex vift create vm --platform libvirt:///session --name web (the old one is refused from v1.1.71)"), "{err}");
     let handed = std::fs::read_to_string(d.path().join("handed")).unwrap();
     assert_eq!(handed.lines().collect::<Vec<_>>(), ["vvft", "create", "vm", "--vm", "libvirt:///session/web", "--cpus", "2"]);
     // create container --target: the same place under --container
@@ -64,10 +64,10 @@ fn the_former_target_runs_with_a_warning_until_its_release() {
         .args(["create", "vm", "--target", "libvirt:///session/web"]) // former-form: keep
         .env("AOEX_AO_BIN", stand_in(d.path()))
         .env("AO_HOME", d.path())
-        .env("AO_FORMER_AS_OF", "1.1.70")
+        .env("AO_FORMER_AS_OF", "1.1.71")
         .output()
         .unwrap();
     assert_eq!(o.status.code(), Some(2));
-    assert!(String::from_utf8_lossy(&o.stderr).contains("is an old form, refused since v1.1.70 — write aoex vift create vm --platform libvirt:///session --name web"), "{}", String::from_utf8_lossy(&o.stderr));
+    assert!(String::from_utf8_lossy(&o.stderr).contains("is an old form, refused since v1.1.71 — write aoex vift create vm --platform libvirt:///session --name web"), "{}", String::from_utf8_lossy(&o.stderr));
     assert!(!d.path().join("handed").exists());
 }
