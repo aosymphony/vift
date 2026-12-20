@@ -14,7 +14,7 @@ fn stand_in(dir: &std::path::Path) -> std::path::PathBuf {
 }
 
 fn vift(dir: &std::path::Path, args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_aoex-vift")).args(args).env("AOEX_AO_BIN", stand_in(dir)).env("AO_HOME", dir).env_remove("AO_FORMER_AS_OF").output().unwrap()
+    Command::new(env!("CARGO_BIN_EXE_aoex-vift")).args(args).env("AOEX_AO_BIN", stand_in(dir)).env("AO_HOME", dir).env("AO_FORMER_AS_OF", "1.1.70").output().unwrap()
 }
 
 #[test]
@@ -49,7 +49,7 @@ fn the_former_target_runs_with_a_warning_until_its_release() {
     let o = vift(d.path(), &["create", "vm", "--target", "libvirt:///session/web", "--cpus", "2"]); // former-form: keep
     assert_eq!(o.status.code(), Some(3), "{}", String::from_utf8_lossy(&o.stderr));
     let err = String::from_utf8_lossy(&o.stderr);
-    assert!(err.contains("warning: aoex vift create vm --target libvirt:///session/web is an old form — write aoex vift create vm --platform libvirt:///session --name web (the old one is refused from v1.1.71)"), "{err}");
+    assert!(err.contains("warning: aoex vift create vm --target libvirt:///session/web is an old form — write aoex vift create vm --platform libvirt:///session --name web (the old one is refused from v1.1.71)"), "{err}"); // former-form: keep
     let handed = std::fs::read_to_string(d.path().join("handed")).unwrap();
     assert_eq!(handed.lines().collect::<Vec<_>>(), ["vvft", "create", "vm", "--vm", "libvirt:///session/web", "--cpus", "2"]);
     // create container --target: the same place under --container

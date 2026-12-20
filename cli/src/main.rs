@@ -335,7 +335,7 @@ pub fn placed(kind: &str, argv: &[String]) -> Result<(String, Vec<String>), Stri
         return match (new.map(|t| t.trim().to_string()).filter(|t| !t.is_empty()), old) {
             (Some(t), _) => Ok((t, rest)),
             (None, Some(t)) => {
-                command_spec::former::warn(&format!("aoex vift create container --target {t}"), &format!("aoex vift create container --container {t}"));
+                command_spec::former::warn(&format!("aoex vift create container --target {t}"), &format!("aoex vift create container --container {t}")); // former-form: keep
                 Ok((t, rest))
             }
             (None, None) => Err("--container: where it is made and its name, <engine-uri>/<name> — `aoex vift list platforms` names the engines".into()),
@@ -348,7 +348,7 @@ pub fn placed(kind: &str, argv: &[String]) -> Result<(String, Vec<String>), Stri
         (Some(p), Some(n), _) => Ok((format!("{p}/{n}"), rest)),
         (None, None, Some(t)) => {
             let (p, n) = t.rsplit_once('/').filter(|(p, n)| !n.is_empty() && p.contains("://") && !p.ends_with(':') && !p.ends_with("//")).ok_or_else(|| format!("--target {t}: <platform-uri>/<name> — write --platform <platform-uri> --name <name>"))?;
-            command_spec::former::warn(&format!("aoex vift create vm --target {t}"), &format!("aoex vift create vm --platform {p} --name {n}"));
+            command_spec::former::warn(&format!("aoex vift create vm --target {t}"), &format!("aoex vift create vm --platform {p} --name {n}")); // former-form: keep
             Ok((t.clone(), rest))
         }
         (None, _, _) => Err("--platform: the platform it is made on, its endpoint URI — `aoex vift list platforms` names the platforms".into()),

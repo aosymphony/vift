@@ -238,7 +238,7 @@ pub fn aoex() -> Vec<String> {
     }
 }
 
-/// Ask the estate inventory: `aoex invt list <what> --json`.
+/// Ask the estate inventory: `aoex invt list <what> --output json`.
 fn inventory(what: &str) -> Result<Value, String> {
     let via = aoex();
     let (prog, pre) = via.split_first().ok_or("no program")?;
