@@ -29,7 +29,7 @@ kind: architecture
 
 | Object | Identity | What it carries |
 |---|---|---|
-| host | `host:<name>` | a machine under management — bare metal or itself a VM — with its connections and labels; the asset itself is in uasm, vift holds its management binding |
+| host | `host:<name>` | a machine under management — bare metal or itself a VM — with its connections and labels; the asset itself is in asum, vift holds its management binding |
 | platform or engine | `<scheme>://<host-or-endpoint>[/<scope>]` | a provider instance of a member: a hypervisor or VM platform (vvft), an OCI or system container engine (vcft) |
 | workload (read-only union) | the member's URI | every VM and container of every registered platform, with its kind: vm · oci · system · sandbox · hpc · wasm |
 
@@ -56,7 +56,7 @@ kind: architecture
 | VM and container backup, restore, recovery, archive, restore drills | prot |
 | storage-consistency snapshots held during a pack | snap |
 | discovery sweeps of unknown estates | disc |
-| the asset register (hosts, VMs, system containers, registries as assets) | uasm, written through icam |
+| the asset register (hosts, VMs, system containers, registries as assets) | asum, written through asim |
 | cross-platform migration (V2V), container re-platforming | migr |
 | running AO's own workloads, batch HPC jobs | wlen |
 | guest patching and configuration | iclm |

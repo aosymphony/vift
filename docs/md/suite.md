@@ -12,10 +12,10 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 
 | from | to | what passes | where in the code |
 |---|---|---|---|
-| vvft | invt | its platforms (rows of kind vm), the nodes and the classes' settings: vvft keeps no registry of its own | vvft cli/Cargo.toml (invt-lib), cli/src/registry.rs, estate.rs |
-| vcft | invt | its platforms and engines (rows of kind container) and the nodes | vcft cli/Cargo.toml (invt-lib) |
+| vvft | estm | its platforms (rows of kind vm), the nodes and the classes' settings: vvft keeps no registry of its own | vvft cli/Cargo.toml (estm-lib), cli/src/registry.rs, estate.rs |
+| vcft | estm | its platforms and engines (rows of kind container) and the nodes | vcft cli/Cargo.toml (estm-lib) |
 | vcft | vvft | the Proxmox VE transport and login, for the LXC containers of a Proxmox cluster | vcft cli/src/platform.rs, session.rs (vvft-remote) |
-| vift | invt | the combined view across VMs and containers: `aoex vift inventory`, `search`, `capacity` read `aoex invt list …` | vift cli/src/main.rs `inventory()` |
+| vift | estm | the combined view across VMs and containers: `aoex vift inventory`, `search`, `capacity` read `aoex estm list …` | vift cli/src/main.rs `inventory()` |
 | vcft | vvft | failover: the one failover state of the estate (VMs and containers), its store and its rules; vvft's host watch fences a failed host once and places its VMs and containers together, vcft's container watch starts what it is given | vcft cli/src/failover.rs, cli/Cargo.toml (vvft-failover = vvft lib/failover) |
 | vvft, disc | prvd | a BMC's Redfish service, one client for both: disc's Redfish discovery reads with it, vvft's fence of a failed host — for its VMs and its containers alike — and `verify power-off` switch and prove with its power library (the power state read, `ForceOff`, the power-off proven by the BMC's own answer; the certificate always checked); IPMI stays beside it (`ipmitool`) | prvd lib/bmc-redfish (prvd-lib-bmc-redfish); vvft cli/Cargo.toml, cli/src/failover/fence.rs; disc lib/systems/bmc/redfish |
 | vvft | prot | backup, restore and verify of a VM: the compound cards run `aoex prot backup`, `restore`, `recovery` | vvft specs/run/wf/base (backup.vm, restore.vm, restore.file, verify.backup, list.backups) |
@@ -32,7 +32,7 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 | vvft | product | a product of the suite (vm) | 117 |
 | vcft | product | a product of the suite (container) | 138 |
 | vift | own | the suite's own commands | 34 |
-| invt | substrate | the estate inventory vift's search and capacity answer from, and vvft and vcft write their VMs and containers into | 13 |
+| estm | substrate | the estate inventory vift's search and capacity answer from, and vvft and vcft write their VMs and containers into | 13 |
 
 ## Commands by task
 
@@ -43,7 +43,7 @@ The tasks are the suite's one grouping: `aoex vift`, the view Commands by task a
 |---|---|---|
 | Hosts and capacity | vvft | add node · evacuate host · list clusters · list devices · list hosts · list nodes · recover host · release host · remove node · show cluster · show host · update host · watch hosts |
 | Hosts and capacity | vift | add host · advise placement · balance hosts · capacity · check host · check placement · create placement-rule · delete placement-rule · drain host · list hosts · list placement-rules · remove host · retire host · show host · undrain host · update host |
-| Hosts and capacity | invt | collect node · list capacity |
+| Hosts and capacity | estm | collect node · list capacity |
 | Virtual machines | vvft | abort migration · add app · clone vm · close app · close console · create vm · delete vm · detect apps · eject iso · export vm · import vm · insert iso · list apps · list events · list vms · migrate vm · open app · open console · pause vm · remove app · reset vm · restart vm · resume vm · show migration · show vm · start vm · start vms · stats · status vm · stop vm · update vm · watch events |
 | Virtual machines | vift | create vm |
 | Containers | vcft | apply stack · attach container · backup container · backup pod · commit container · create container · create pod · delete container · delete pod · delete stack · delete workload · exec container · kill container · list configs · list containers · list events · list files · list pods · list secrets · list stacks · list workloads · logs container · migrate container · migrate pod · pause container · receive container · restart container · restart pod · restart workload · restore container · restore pod · resume container · rollback container · rollback pod · rollback stack · rollback workload · run container · scale workload · show container · show file · show pod · show stack · start container · start pod · stats container · status container · stop container · stop pod · stop stack · top container · update container · update pod · update stack · update workload · watch events |
@@ -57,14 +57,14 @@ The tasks are the suite's one grouping: `aoex vift`, the view Commands by task a
 | Platforms and engines | vvft | add platform · detect software · import platforms · list platforms · list sign-ins · list software · patch platform · probe platform · remove platform · remove sign-in · show platform · show sign-in · update platform · update sign-in · verify platform |
 | Platforms and engines | vcft | add engine · add platform · add runtime · detect software · import platforms · list engines · list nodes · list platforms · list runtimes · list software · probe engine · remove engine · remove platform · remove runtime · show engine · show runtime · stats engine · update node · verify engine · verify platform |
 | Platforms and engines | vift | list platforms · show platform |
-| Platforms and engines | invt | list platforms |
+| Platforms and engines | estm | list platforms |
 | Find and report | vvft | docs · info |
 | Find and report | vcft | docs · info |
 | Find and report | vift | define estate · delete estate · docs · events · info · inventory · list estates · members · report estates · search estates |
-| Find and report | invt | check classes · import findings · import registry · list containers · list security · list vms · list workloads |
+| Find and report | estm | check classes · import findings · import registry · list containers · list security · list vms · list workloads |
 | Configure | vvft | check · config · delete policy · get policy · set policy |
 | Configure | vcft | check · config · delete policy · get policy · set policy |
 | Configure | vift | config · delete policy · get policy · set policy |
-| Configure | invt | delete policy · get policy · set policy |
+| Configure | estm | delete policy · get policy · set policy |
 
 <!-- END GENERATED suite -->

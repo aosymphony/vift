@@ -93,12 +93,12 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `check` | `host` | execute | Check that a host answers on each of its connections | P0 |
 | `list` | `platforms` | execute | List every platform and engine on every host, of both members | P0 |
 | `show` | `platform` | execute | One platform or engine: its provider, its connection, its state | P0 |
-| `inventory` |  | execute | Every VM and container of the estate, in one list, filtered by host, label, kind, state and owner (the inventory's `aoex invt list workloads`) | P0 |
+| `inventory` |  | execute | Every VM and container of the estate, in one list, filtered by host, label, kind, state and owner (the inventory's `aoex estm list workloads`) | P0 |
 | `create` | `vm` | execute | Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters | P0 |
 | `create` | `container` | execute | Create a container on an engine — handed to `aoex vcft create container` with the same parameters | P0 |
-| `capacity` |  | execute | CPU, memory and storage per node: what it has, what its VMs are given, what is free (the inventory's `aoex invt list capacity`) | P0 |
+| `capacity` |  | execute | CPU, memory and storage per node: what it has, what its VMs are given, what is free (the inventory's `aoex estm list capacity`) | P0 |
 | `events` |  | execute | The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time | P0 |
-| `search` |  | execute | Find VMs and containers by name, label, image, port or node, in one list (the inventory's `aoex invt list workloads`) | P0 |
+| `search` |  | execute | Find VMs and containers by name, label, image, port or node, in one list (the inventory's `aoex estm list workloads`) | P0 |
 | `drain` | `host` | execute | Empty a host: its VMs, containers and pods move to other hosts, and it takes nothing new (vift.enterprise) | P0 |
 | `undrain` | `host` | execute | Take a drained host back: it takes workloads again (vift.enterprise) | P0 |
 | `retire` | `host` | execute | Retire a drained host: refused while the inventory lists a workload on it (vift.enterprise) | P0 |
@@ -140,12 +140,12 @@ aoex vift create container --container podman:///user/web --image docker.io/libr
 - The suite's window has the same entry: ✚ New VM and ✚ New container open the member's own form.
 - `aoex vift add host --name kvm1 --address root@kvm1.example --connection kvm1-libvirt --label env=prod` registers a host; `update host` changes it (`--label site=` takes a label away), `remove host` is refused while the inventory lists workloads on it (`--force true`: they stay where they run).
 - The host register is `$AO_DATA/vift/hosts.json`; a host is named `host:<name>` or `<name>`.
-- `--asset` binds the host to its asset in uasm: `id:<hex>`, `code:<namespace>:<code>` or `serial:<maker>:<serial>`, found by `aoex uasm show` and kept by its id; an asset uasm does not name is refused, so is an asset another host is bound to (one asset, one host under management); `update host --asset none` takes the binding away.
+- `--asset` binds the host to its asset in asum: `id:<hex>`, `code:<namespace>:<code>` or `serial:<maker>:<serial>`, found by `aoex asum show` and kept by its id; an asset asum does not name is refused, so is an asset another host is bound to (one asset, one host under management); `update host --asset none` takes the binding away.
 - Binding needs what `add host` and `update host` need, no right of its own; every change of a host's asset (add, update, remove host) is recorded in `$AO_DATA/vift/hosts-audit.jsonl` (0600, append-only): when, who, the command, the host, the asset before and after.
-- `show host` reads the bound asset from uasm (`aoex uasm show --id`): its name, class and the facets its class expects that it lacks; where uasm does not answer, the host is shown and the asset said to be unread; `list hosts` shows the asset's id.
+- `show host` reads the bound asset from asum (`aoex asum show --id`): its name, class and the facets its class expects that it lacks; where asum does not answer, the host is shown and the asset said to be unread; `list hosts` shows the asset's id.
 - `aoex vift show host --name kvm1` lists the platforms and engines on the host: those whose node is the host, whose URI names the host or its address, or that are one of its connections.
 - `aoex vift check host --name kvm1` opens one TCP connection to the host's address (settings `vift.hosts.check-port`, `vift.hosts.check-timeout`) and reads each connection's state from the inventory; it exits 1 and names what does not answer.
-- `aoex vift list platforms` and `show platform --platform <uri|name>` read the inventory's platforms of both members (`aoex invt list platforms`).
+- `aoex vift list platforms` and `show platform --platform <uri|name>` read the inventory's platforms of both members (`aoex estm list platforms`).
 - `aoex vift inventory --host host:kvm1 --kind vm --state running --owner customer` filters the inventory's workloads; `--owner ao` keeps the classes infra and service.
 - `aoex vift events` shows the events of both members in one order of time, the newest first, each with its member: `--limit` (100), `--host host:kvm1` (the events of the platforms and engines on that host, and the URIs that name it or its address).
 - The suite keeps no record of events: it asks `aoex vvft list events` and `aoex vcft list events`; what a member recorded is what is shown — its own operations with who asked and how they ended, and a libvirt platform's own events where `aoex vvft watch events` follows it.
@@ -154,8 +154,8 @@ aoex vift create container --container podman:///user/web --image docker.io/libr
 
 ## The suite's compound cards (target)
 
-- `host-onboard` — vift add host → vift check host → disc sweep of the host → icam ingest → vvft/vcft platform probe → moni check bind (P4).
-- `host-retire` as a card — `drain host` → vift remove host → uasm retire (P4).
+- `host-onboard` — vift add host → vift check host → disc sweep of the host → asim ingest → vvft/vcft platform probe → moni check bind (P4).
+- `host-retire` as a card — `drain host` → vift remove host → asum retire (P4).
 
 ## The commands of the add-on vift.enterprise
 

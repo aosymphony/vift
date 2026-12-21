@@ -13,8 +13,8 @@ const READS: &[(&[&str], &str)] = &[
     (&["docs"], "document(s)"),
     (&["config"], "setting(s) of vift"),
     (&["members"], "member(s) of the suite"),
-    (&["capacity"], "invt list capacity"),
-    (&["search", "--text", "web"], "invt list workloads --text web"),
+    (&["capacity"], "estm list capacity"),
+    (&["search", "--text", "web"], "estm list workloads --text web"),
 ];
 
 /// Changes, each with what its dry run says.
@@ -32,7 +32,7 @@ fn scratch() -> PathBuf {
 fn fam(t: &Path, latched: bool, args: &[&str]) -> Output {
     let mut c = Command::new(env!("CARGO_BIN_EXE_aoex-vift"));
     c.args(args).current_dir(t).env("AO_DATA", t.join("data")).env("AO_MODE", "human").env("AO_WF_STEP", "1").stdin(Stdio::null());
-    for v in ["AO_HOME", "AO_OUTPUT", "AO_DRY_RUN", "AO_ICAM_STORE"] {
+    for v in ["AO_HOME", "AO_OUTPUT", "AO_DRY_RUN", "AO_ASIM_STORE"] {
         c.env_remove(v);
     }
     // the inventory's command, as a program that says its arguments

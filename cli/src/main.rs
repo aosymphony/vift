@@ -7,7 +7,7 @@
 //! - built: the hosts under management (`add | update | remove | list | show
 //!   | check host`), `list platforms`, `show platform`, `inventory`
 //!   (module [`hosts`]); `capacity`, `search` (the estate inventory's, family
-//!   invt), `events` (both members' events in one stream, module
+//!   estm), `events` (both members' events in one stream, module
 //!   [`events`]), `members`, `info`, `docs`, `config`, `check`; `set | get
 //!   policy` (the fleet's parameter policies, ao-clap) and `serve` (the
 //!   family's REST API, ao-clap `command_spec::rest`);
@@ -480,10 +480,10 @@ fn installed(code: &str) -> Option<String> {
     fndn_prim::place::family_bin(&fndn_prim::place::Roots::now(), &f).ok().map(|p| p.display().to_string())
 }
 
-/// What the estate inventory lists (`aoex invt list …`): it owns the one list
+/// What the estate inventory lists (`aoex estm list …`): it owns the one list
 /// of the VMs and containers.
 fn inventory(list: &str, flag: &str, value: &str, output: &str) -> bool {
-    let mut args = vec!["invt", "list", list];
+    let mut args = vec!["estm", "list", list];
     if !value.is_empty() {
         args.extend([flag, value]);
     }

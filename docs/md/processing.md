@@ -22,12 +22,12 @@ kind: architecture
 2. The caller's rights are checked for the operation and its scope; a destructive operation on env=prod waits for an approval.
 3. The parameter policy of the command fills what the call does not set (sizes, image trust).
 4. The provider's client calls the platform or engine (its API first, its CLI as the fallback; secrets by environment or file, never on the command line).
-5. The outcome is a catalogued message, a JSON result, an event (msgh, delivered by ntfr routes) and, for a create or delete of an asset, an icam ingest.
+5. The outcome is a catalogued message, a JSON result, an event (msgh, delivered by ntfr routes) and, for a create or delete of an asset, an asim ingest.
 6. Live state comes from the platforms' event streams where they have one, from polling where they have none.
 
 ## The compound commands (target)
 
 | Card | Steps | Phase |
 |---|---|---|
-| `host-onboard` | vift add host → vift check host → disc sweep of the host → icam ingest → vvft/vcft platform probe → moni check bind | P4 |
-| `host-retire` | `drain host` → vift remove host → uasm retire | P4 |
+| `host-onboard` | vift add host → vift check host → disc sweep of the host → asim ingest → vvft/vcft platform probe → moni check bind | P4 |
+| `host-retire` | `drain host` → vift remove host → asum retire | P4 |

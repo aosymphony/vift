@@ -2,10 +2,10 @@
 # Run it with: scripts/aoex.sh vift example host-under-management
 #
 # A HOST UNDER MANAGEMENT, from its registration to its end: the host is
-# registered with its address and labels (bound to its uasm asset where
+# registered with its address and labels (bound to its asum asset where
 # ASSET names one — id:<hex>, code:<namespace>:<code>, serial:<maker>:<serial>),
 # listed, shown with the platforms and engines the inventory finds on it and
-# what uasm says of its asset, checked (one TCP connection to its address),
+# what asum says of its asset, checked (one TCP connection to its address),
 # and taken out of management again — its workloads, if any, stay where they
 # run. Nothing on the host itself is changed.
 
@@ -14,12 +14,12 @@ kind: complex
 group: execute
 card: add host
 description: |-
-  Register a host (address, labels, its uasm asset where one is named), list and show it with the platforms on it, check that it answers, and take it out of management again.
+  Register a host (address, labels, its asum asset where one is named), list and show it with the platforms on it, check that it answers, and take it out of management again.
 runner: shell
 variables:
   NAME: 'example-${AO_RUN_ID}'         # --name: the host's name (host:<name>); removed at the end
   ADDRESS: 'localhost'                 # --address: where the host is reached
-  ASSET: ''                            # --asset: its uasm asset (id:<hex>, code:<ns>:<code>, serial:<maker>:<serial>); empty = not bound
+  ASSET: ''                            # --asset: its asum asset (id:<hex>, code:<ns>:<code>, serial:<maker>:<serial>); empty = not bound
   OUTPUT: 'text'                       # --output: text for a person, json for a program
 tasks:
 - name: add-host
@@ -30,7 +30,7 @@ tasks:
   command: >-
     aoex vift list hosts --label example=yes --output "${OUTPUT}"
 - name: show-host
-  # its platforms (the inventory) and its asset (uasm), each said where it does not answer
+  # its platforms (the inventory) and its asset (asum), each said where it does not answer
   command: >-
     aoex vift show host --name "${NAME}" --output "${OUTPUT}"
 - name: check-host

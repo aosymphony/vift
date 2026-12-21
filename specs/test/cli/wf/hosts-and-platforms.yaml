@@ -9,8 +9,8 @@
 # with its member and its host; the combined inventory is filtered by host,
 # kind, state, label and owner; the check of a host names what does not
 # answer; a dry run registers nothing; a host with workloads is not removed
-# without --force; a host is bound to its uasm asset (by code, kept by its id),
-# shown with what uasm says of it, and unbound — one asset, one host.
+# without --force; a host is bound to its asum asset (by code, kept by its id),
+# shown with what asum says of it, and unbound — one asset, one host.
 name: hosts-and-platforms
 description: |-
   Scenario: the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the refusals and a dry run
@@ -57,7 +57,7 @@ tasks:
     aoex vift show platform --platform podman:///user --output json > "${WORK}/platform.json";
     aoex util assert --file "${WORK}/platform.json" --path member --eq vcft; aoex util assert --file "${WORK}/platform.json" --path host --eq host:kvm1; aoex util assert --file "${WORK}/platform.json" --path connected --eq false;
     aoex util check command --exit 1 --contains 'aoex vift list platforms' -- aoex vift show platform --platform hyperv://nowhere;
-    aoex util check text --file "${WORK}/calls" --contains 'invt list platforms --json'
+    aoex util check text --file "${WORK}/calls" --contains 'estm list platforms --json'
 - name: the-combined-inventory
   depends_on: [register-and-change]
   command: >-
@@ -76,11 +76,11 @@ tasks:
     aoex util write file --file "${WORK}/asset.json" --text '{"id":"7f3a9c2e1b4d5e6f","name":"kvm1","class":"srv","class_title":"Server","gaps":["warranty"],"facets":[]}' > /dev/null;
     aoex vift update host --name kvm1 --asset code:dc:kvm1-u12 --output json > "${WORK}/bind.json"; aoex util assert --file "${WORK}/bind.json" --path asset --eq 7f3a9c2e1b4d5e6f; aoex util assert --file "${WORK}/bind.json" --path asset_seen.class --eq srv;
     aoex util check command --exit 1 --contains 'one asset, one host under management' -- aoex vift update host --name kvm2 --asset serial:Supermicro:S1;
-    aoex util check command --exit 1 --contains 'uasm does not name it' -- aoex vift update host --name kvm2 --asset code:dc:nowhere;
+    aoex util check command --exit 1 --contains 'asum does not name it' -- aoex vift update host --name kvm2 --asset code:dc:nowhere;
     aoex util check command --exit 1 --contains 'id:<hex>, code:<namespace>:<code> or serial:<maker>:<serial>' -- aoex vift update host --name kvm2 --asset kvm1;
     aoex vift show host --name kvm1 > "${WORK}/show-asset.txt"; aoex util check text --file "${WORK}/show-asset.txt" --contains '7f3a9c2e1b4d5e6f (kvm1, srv) — it lacks: warranty';
     aoex vift list hosts > "${WORK}/hosts-asset.txt"; aoex util check text --file "${WORK}/hosts-asset.txt" --matches '^host:kvm1 .* 7f3a9c2e1b4d ';
-    aoex util check text --file "${WORK}/calls" --contains 'uasm show --id 7f3a9c2e1b4d5e6f --output json';
+    aoex util check text --file "${WORK}/calls" --contains 'asum show --id 7f3a9c2e1b4d5e6f --output json';
     aoex vift update host --name kvm1 --asset none --output json > "${WORK}/unbind.json"; aoex util assert --file "${WORK}/unbind.json" --path asset --eq null;
     aoex util check text --file "$AO_DATA/vift/hosts-audit.jsonl" --contains '"asset_after":"7f3a9c2e1b4d5e6f","asset_before":null';
     aoex util check text --file "$AO_DATA/vift/hosts-audit.jsonl" --contains '"asset_after":null,"asset_before":"7f3a9c2e1b4d5e6f"';

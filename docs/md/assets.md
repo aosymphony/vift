@@ -12,13 +12,13 @@ kind: reference
 
 | Object | Identity | What it carries |
 |---|---|---|
-| host | `host:<name>` | a machine under management — bare metal or itself a VM — with its connections and labels; the asset itself is in uasm, vift holds its management binding |
+| host | `host:<name>` | a machine under management — bare metal or itself a VM — with its connections and labels; the asset itself is in asum, vift holds its management binding |
 | platform or engine | `<scheme>://<host-or-endpoint>[/<scope>]` | a provider instance of a member: a hypervisor or VM platform (vvft), an OCI or system container engine (vcft) |
 | workload (read-only union) | the member's URI | every VM and container of every registered platform, with its kind: vm · oci · system · sandbox · hpc · wasm |
 
 ## Which of them are assets
 
-- Hosts, VMs, system containers and registries are assets in uasm, written through icam on create and delete and reconciled by disc sweeps.
+- Hosts, VMs, system containers and registries are assets in asum, written through asim on create and delete and reconciled by disc sweeps.
 - OCI containers and pods are not assets: they are ephemeral; the image and the stack are recorded instead, the running containers are a live view.
 
 ## What it reads and writes today

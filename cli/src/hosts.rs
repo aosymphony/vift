@@ -8,7 +8,7 @@
 //!   `$AO_DATA/vift/hosts.json` (0600), changed under its lock; both members
 //!   name a host `host:<name>`.
 //! - **The platforms** (`list platforms`, `show platform`) and **the
-//!   inventory** (`inventory`) are the estate inventory's (`aoex invt list
+//!   inventory** (`inventory`) are the estate inventory's (`aoex estm list
 //!   platforms | workloads`): the one list of both members, filtered here by
 //!   host, label, kind, state and owner.
 //!
@@ -42,7 +42,7 @@ pub struct Host {
     pub address: String,
     pub connections: Vec<String>,
     pub labels: BTreeMap<String, String>,
-    /// the host's asset in uasm: its id (hex), empty = not bound
+    /// the host's asset in asum: its id (hex), empty = not bound
     pub asset: String,
     /// seconds since the epoch
     pub added: u64,
@@ -97,7 +97,7 @@ pub fn host_name(given: &str) -> Result<String, String> {
     Ok(n.to_string())
 }
 
-/// How `--asset` names a uasm asset: (`aoex uasm show`'s flag, its value).
+/// How `--asset` names a asum asset: (`aoex asum show`'s flag, its value).
 pub fn asset_ref(given: &str) -> Result<(&'static str, String), String> {
     let g = given.trim();
     let bad = || format!("--asset {given}: id:<hex>, code:<namespace>:<code> or serial:<maker>:<serial>");
@@ -110,29 +110,29 @@ pub fn asset_ref(given: &str) -> Result<(&'static str, String), String> {
     }
 }
 
-/// Ask uasm for an asset: `aoex uasm show <flag> <value> --output json` —
+/// Ask asum for an asset: `aoex asum show <flag> <value> --output json` —
 /// (its id, name, class, class title, gaps).
 pub fn asset_of(flag: &str, value: &str) -> Result<Value, String> {
     let via = aoex();
     let (prog, pre) = via.split_first().ok_or("no program")?;
-    let done = fndn_prim::call::Call::program(prog).args(pre).args(["uasm", "show", flag, value, "--output", "json"]).timeout(Duration::from_secs(120)).run();
+    let done = fndn_prim::call::Call::program(prog).args(pre).args(["asum", "show", flag, value, "--output", "json"]).timeout(Duration::from_secs(120)).run();
     let e = done.exit().ok_or_else(|| format!("{prog}: {done:?}"))?;
     if !e.success() {
         let why = e.stderr_text();
         return Err(why.trim().lines().last().unwrap_or("no reason given").to_string());
     }
-    let v: Value = serde_json::from_str(e.stdout_text().trim()).map_err(|err| format!("`aoex uasm show`: not JSON ({err})"))?;
+    let v: Value = serde_json::from_str(e.stdout_text().trim()).map_err(|err| format!("`aoex asum show`: not JSON ({err})"))?;
     if v["id"].as_str().unwrap_or_default().is_empty() {
-        return Err("`aoex uasm show` names no id".into());
+        return Err("`aoex asum show` names no id".into());
     }
     Ok(json!({ "id": v["id"], "name": v["name"], "class": v["class"], "class_title": v["class_title"], "gaps": v["gaps"] }))
 }
 
-/// `--asset` resolved: the asset's id, and what uasm says of it; refused
+/// `--asset` resolved: the asset's id, and what asum says of it; refused
 /// where another host is bound to it already.
 fn bind(given: &str, name: &str, hosts: &[Host]) -> Result<(String, Value), String> {
     let (flag, value) = asset_ref(given)?;
-    let a = asset_of(flag, &value).map_err(|why| format!("--asset {given}: uasm does not name it ({why})"))?;
+    let a = asset_of(flag, &value).map_err(|why| format!("--asset {given}: asum does not name it ({why})"))?;
     let id = a["id"].as_str().unwrap_or_default().to_string();
     if let Some(o) = hosts.iter().find(|h| h.asset == id && h.name != name) {
         return Err(format!("--asset {given}: the asset {id} is host:{}'s — one asset, one host under management", o.name));
@@ -238,20 +238,20 @@ pub fn aoex() -> Vec<String> {
     }
 }
 
-/// Ask the estate inventory: `aoex invt list <what> --output json`.
+/// Ask the estate inventory: `aoex estm list <what> --output json`.
 fn inventory(what: &str) -> Result<Value, String> {
     let via = aoex();
     let (prog, pre) = via.split_first().ok_or("no program")?;
-    let done = fndn_prim::call::Call::program(prog).args(pre).args(["invt", "list", what, "--json"]).timeout(Duration::from_secs(600)).run();
+    let done = fndn_prim::call::Call::program(prog).args(pre).args(["estm", "list", what, "--json"]).timeout(Duration::from_secs(600)).run();
     let e = done.exit().ok_or_else(|| format!("{prog}: {done:?}"))?;
     if !e.success() {
         let why = e.stderr_text();
         return Err(why.trim().lines().last().unwrap_or("no reason given").to_string());
     }
-    serde_json::from_str(e.stdout_text().trim()).map_err(|err| format!("`aoex invt list {what}`: not JSON ({err})"))
+    serde_json::from_str(e.stdout_text().trim()).map_err(|err| format!("`aoex estm list {what}`: not JSON ({err})"))
 }
 
-/// The platforms and engines the inventory lists (`aoex invt list platforms`).
+/// The platforms and engines the inventory lists (`aoex estm list platforms`).
 pub fn platform_rows() -> Result<Vec<Value>, String> {
     Ok(rows(&inventory("platforms")?, "platforms"))
 }
@@ -518,9 +518,9 @@ fn show(m: &ArgMatches) -> Result<Done, String> {
     let h = read()?.into_iter().find(|h| h.name == name).ok_or_else(|| unknown(&name))?;
     let mut v = h.to_json();
     let mut text = format!("host:{name}\n  address      {}\n  connections  {}\n  labels       {}", dash(h.address.clone()), dash(h.connections.join(", ")), h.labels_text());
-    // the asset as uasm has it now
+    // the asset as asum has it now
     if h.asset.is_empty() {
-        text.push_str("\n  asset        not bound — `aoex vift update host --asset` binds it to its uasm asset");
+        text.push_str("\n  asset        not bound — `aoex vift update host --asset` binds it to its asum asset");
     } else {
         match asset_of("--id", &h.asset) {
             Ok(a) => {
@@ -529,9 +529,9 @@ fn show(m: &ArgMatches) -> Result<Done, String> {
                 v["asset_seen"] = a;
             }
             Err(why) => {
-                text.push_str(&format!("\n  asset        {} — not read: uasm does not answer for it ({why})", h.asset));
+                text.push_str(&format!("\n  asset        {} — not read: asum does not answer for it ({why})", h.asset));
                 v["asset_seen"] = Value::Null;
-                v["uasm"] = json!(format!("does not answer: {why}"));
+                v["asum"] = json!(format!("does not answer: {why}"));
             }
         }
     }

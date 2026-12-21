@@ -2,7 +2,7 @@
 
 These commands come with the add-on `vift.enterprise` (edition Enterprise).
 Without the add-on each answers `E501 not_in_edition`; the open suite (inventory, search, capacity, members) works as before.
-vift reaches its members and the inventory through their own commands (`aoex vvft …`, `aoex invt …`); it never acts on a host itself.
+vift reaches its members and the inventory through their own commands (`aoex vvft …`, `aoex estm …`); it never acts on a host itself.
 
 ## Drain a host
 
@@ -12,7 +12,7 @@ aoex vift drain host --name host:kvm1 --copy-storage true
 aoex vift drain host --name host:kvm1 --to host:kvm2
 ```
 
-- The workloads on the host and the room on the others come from the estate inventory (`aoex invt list workloads`, `aoex invt list capacity`).
+- The workloads on the host and the room on the others come from the estate inventory (`aoex estm list workloads`, `aoex estm list capacity`).
 - The host is held first: vvft keeps it in maintenance (`aoex vvft update host --maintenance on`), and it is draining in vift's record (`$AO_DATA/vift/enterprise.json`): nothing of this suite brings a workload there.
 - A host without VMs that vvft does not know is held in vift's record alone.
 - Then each workload that runs there moves, the largest first.
@@ -94,7 +94,7 @@ aoex vift balance hosts --host host:kvm1 --host host:kvm2 --threshold 10
 - A move that fails ends the run with exit 1: the moves after it were planned on it.
 - VMs only, unless `--kind container` or `--kind pod` says more: a VM moves live, a container is stopped and started.
 - AO's own workloads, draining and retired hosts, and hosts whose inventory is stale are left alone; such a host is named.
-- A run plans with what the inventory last collected: let the collectors come round (`invt` collect interval) between two runs.
+- A run plans with what the inventory last collected: let the collectors come round (`estm` collect interval) between two runs.
 - A regular balance is a schedule with this command.
 
 ## Placement advice
@@ -104,7 +104,7 @@ aoex vift advise placement --cpus 4 --memory 16GiB
 aoex vift advise placement --memory 2GiB --kind container --output json
 ```
 
-- The hosts come from the inventory's capacity (`aoex invt list capacity`).
+- The hosts come from the inventory's capacity (`aoex estm list capacity`).
 - A host fits when its free vCPUs and its free memory hold the workload.
 - The fitting hosts are ranked by the memory left after the workload, then by the vCPUs left.
 - Every host has its reasons: vCPUs and memory left after it, the VMs and containers on it now.
