@@ -8,7 +8,7 @@ aoex\-vift\-advise\-placement \- Where a new VM or container fits best: every ho
 .SH DESCRIPTION
 Where a new VM or container fits best: every host ranked, each with its reasons.
 .PP
-From the estate inventory\*(Aqs capacity (`aoex invt list capacity`): a host fits when its free vCPUs and memory hold the workload; the fitting hosts are ranked by the memory left after it, then the vCPUs; a draining or retired host, a host whose inventory is stale and a host that does not fit are listed with the reason. `\-\-name` and `\-\-label` say what the workload will be called: the placement rules about it are then kept too. Comes with the add\-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.
+From the estate inventory\*(Aqs capacity (`aoex estm list capacity`): a host fits when its free vCPUs and memory hold the workload; the fitting hosts are ranked by the memory left after it, then the vCPUs; a draining or retired host, a host whose inventory is stale and a host that does not fit are listed with the reason. `\-\-name` and `\-\-label` say what the workload will be called: the placement rules about it are then kept too. Comes with the add\-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.
 .SH OPTIONS
 .TP
 \fB\-\-cpus\fR \fI<CPUS>\fR

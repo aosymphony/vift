@@ -38,10 +38,10 @@ commands:
           A host is a machine under management — bare metal or itself a
           VM — with its connections and labels. One host commonly runs a
           hypervisor and an OCI engine at once; both members name it
-          host:<name>. The host is an asset in uasm; vift holds its
-          management binding: --asset binds the host to its uasm asset (by
+          host:<name>. The host is an asset in asum; vift holds its
+          management binding: --asset binds the host to its asum asset (by
           its id, code or serial; kept by its id), `show host` reads the
-          asset's name, class and gaps from uasm, `list hosts` shows the
+          asset's name, class and gaps from asum, `list hosts` shows the
           binding.
         parameters:
           name:
@@ -66,9 +66,9 @@ commands:
             repeatable: true
           asset:
             help: |-
-              the host's asset in uasm: id:<hex>,
+              the host's asset in asum: id:<hex>,
               code:<namespace>:<code> or serial:<maker>:<serial> —
-              found by `aoex uasm show`, kept by its id; another
+              found by `aoex asum show`, kept by its id; another
               host's asset is refused; none (update) takes the binding
               away
             type: string
@@ -100,7 +100,7 @@ commands:
           Where a new VM or container fits best: every host ranked, each
           with its reasons.
 
-          From the estate inventory's capacity (`aoex invt list
+          From the estate inventory's capacity (`aoex estm list
           capacity`): a host fits when its free vCPUs and memory hold the
           workload; the fitting hosts are ranked by the memory left after
           it, then the vCPUs; a draining or retired host, a host whose
@@ -244,7 +244,7 @@ commands:
       CPU, memory and storage per node: what it has, what its VMs are
       given, what is free — VMs and containers together.
 
-      The estate inventory's view (aoex invt list capacity).
+      The estate inventory's view (aoex estm list capacity).
     parameters:
       host:
         help: |-
@@ -866,14 +866,6 @@ commands:
               the command
             type: string
             value: COMMAND
-          json:
-            help: |-
-              `--output json` in its former spelling (still taken)
-            value: JSON
-            hidden: true
-            possible_values:
-            - 'true'
-            - 'false'
           output:
             help: |-
               The form of the answer: text, or json — one JSON
@@ -905,7 +897,7 @@ commands:
       host, label, kind, state and owner.
 
       The VMs and containers of every platform and engine the estate
-      inventory holds (aoex invt list workloads) in one listing: kind,
+      inventory holds (aoex estm list workloads) in one listing: kind,
       name, state, host, platform, class and owner. `--host` keeps the
       workloads of one host, `--label` those that carry the label,
       `--kind` vm, container or a container engine's type (oci ·
@@ -986,10 +978,10 @@ commands:
           A host is a machine under management — bare metal or itself a
           VM — with its connections and labels. One host commonly runs a
           hypervisor and an OCI engine at once; both members name it
-          host:<name>. The host is an asset in uasm; vift holds its
-          management binding: --asset binds the host to its uasm asset (by
+          host:<name>. The host is an asset in asum; vift holds its
+          management binding: --asset binds the host to its asum asset (by
           its id, code or serial; kept by its id), `show host` reads the
-          asset's name, class and gaps from uasm, `list hosts` shows the
+          asset's name, class and gaps from asum, `list hosts` shows the
           binding.
         parameters:
           label:
@@ -1178,7 +1170,7 @@ commands:
       Find VMs and containers by name, label, image, port or node, in
       one list.
 
-      The estate inventory's search (aoex invt list workloads).
+      The estate inventory's search (aoex estm list workloads).
     compiled: true
     parameters:
       text:
@@ -1566,10 +1558,10 @@ commands:
           A host is a machine under management — bare metal or itself a
           VM — with its connections and labels. One host commonly runs a
           hypervisor and an OCI engine at once; both members name it
-          host:<name>. The host is an asset in uasm; vift holds its
-          management binding: --asset binds the host to its uasm asset (by
+          host:<name>. The host is an asset in asum; vift holds its
+          management binding: --asset binds the host to its asum asset (by
           its id, code or serial; kept by its id), `show host` reads the
-          asset's name, class and gaps from uasm, `list hosts` shows the
+          asset's name, class and gaps from asum, `list hosts` shows the
           binding.
         parameters:
           name:
@@ -1674,9 +1666,9 @@ commands:
             repeatable: true
           asset:
             help: |-
-              the host's asset in uasm: id:<hex>,
+              the host's asset in asum: id:<hex>,
               code:<namespace>:<code> or serial:<maker>:<serial> —
-              found by `aoex uasm show`, kept by its id; another
+              found by `aoex asum show`, kept by its id; another
               host's asset is refused; none (update) takes the binding
               away
             type: string

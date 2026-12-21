@@ -16,7 +16,7 @@ variables:
   NAME: ''  # the host's name — how the hosts under management call it (host:<name>)
   ADDRESS: ''  # where the host is reached (a name, an ssh destination, an address)
   CONNECTION: ''  # a connection of the host (a provider connection by name; secrets by reference only); repeatable
-  ASSET: ''  # the host's asset in uasm: id:<hex>, code:<namespace>:<code> or serial:<maker>:<serial> — found by `aoex uasm show`, kept by its id; another host's asset is refused; none (update) takes the binding away
+  ASSET: ''  # the host's asset in asum: id:<hex>, code:<namespace>:<code> or serial:<maker>:<serial> — found by `aoex asum show`, kept by its id; another host's asset is refused; none (update) takes the binding away
   LABEL: ''  # a label k=v (env=prod, site=fra1); repeatable
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
