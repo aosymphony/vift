@@ -242,7 +242,7 @@ pub fn aoex() -> Vec<String> {
 fn inventory(what: &str) -> Result<Value, String> {
     let via = aoex();
     let (prog, pre) = via.split_first().ok_or("no program")?;
-    let done = fndn_prim::call::Call::program(prog).args(pre).args(["estm", "list", what, "--json"]).timeout(Duration::from_secs(600)).run();
+    let done = fndn_prim::call::Call::program(prog).args(pre).args(["estm", "list", what, "--output", "json"]).timeout(Duration::from_secs(600)).run();
     let e = done.exit().ok_or_else(|| format!("{prog}: {done:?}"))?;
     if !e.success() {
         let why = e.stderr_text();

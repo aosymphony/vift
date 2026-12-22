@@ -57,7 +57,7 @@ tasks:
     aoex vift show platform --platform podman:///user --output json > "${WORK}/platform.json";
     aoex util assert --file "${WORK}/platform.json" --path member --eq vcft; aoex util assert --file "${WORK}/platform.json" --path host --eq host:kvm1; aoex util assert --file "${WORK}/platform.json" --path connected --eq false;
     aoex util check command --exit 1 --contains 'aoex vift list platforms' -- aoex vift show platform --platform hyperv://nowhere;
-    aoex util check text --file "${WORK}/calls" --contains 'estm list platforms --json'
+    aoex util check text --file "${WORK}/calls" --contains 'estm list platforms --output json'
 - name: the-combined-inventory
   depends_on: [register-and-change]
   command: >-

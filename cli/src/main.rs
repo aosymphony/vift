@@ -488,7 +488,7 @@ fn inventory(list: &str, flag: &str, value: &str, output: &str) -> bool {
         args.extend([flag, value]);
     }
     if output == "json" {
-        args.push("--json");
+        args.extend(["--output", "json"]);
     }
     let done = fndn_prim::call::Call::program(fndn_prim::call::program_of("ao")).args(args).run();
     match done.exit() {
