@@ -16,6 +16,7 @@ kind: overview
 - vcft manages OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, and the images and registries they come from.
 - The suite holds what both members share: the hosts under management, the object vocabulary and the endpoint URIs, the clients of platforms that serve both members (Incus, Proxmox VE, OCI distribution), the combined estate view and the cross-member commands.
 - The suite installs both members (`DEP_FAMILIES="vvft vcft"`).
+- Virtualisation is included in every product and suite installation: AO uses it itself, for its labs and its providers.
 
 | classification | suite (vm and container) · members vvft (vm), vcft (container) |
 |---|---|

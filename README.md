@@ -2,6 +2,8 @@
 
 **The customer's virtual machines and containers, across the platforms they run on, from one command, one REST API and one GUI — and the members that hold them.** FT is fault-tolerant: a VM or a container keeps running without interruption when its host fails. VIFT is a suite: the VMs are vvft's, the containers vcft's; the suite holds what both share.
 
+- Virtualisation is included in every product and suite installation: AO uses it itself, for its labs and its providers.
+
 > **suite (vm and container)** · members **vvft** (vm), **vcft** (container) · surfaces: **CLI** (`aoex vift`) · **REST** (`aoex vift serve`, `/api/v1/vift`) · **GUI** (group Estate operations)
 
 | member | what it holds | the command |
