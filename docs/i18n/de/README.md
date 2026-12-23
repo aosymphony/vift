@@ -1,10 +1,12 @@
 ---
-translated_from: {source: ../README.md, sha256: e2d9a761c47f1f5c1895e7045848ef92b10fcdc967cf983dcdafc64f26464008, lang: de}
+translated_from: {source: ../README.md, sha256: ee871a0863c00ebdd581433c08a7df5e18081d3527e4c932ce33cdba5a472b8d, lang: de}
 ---
 
 # vift — FT-Virtualisierung, die Suite
 
 **Die virtuellen Maschinen und Container des Kunden, über die Plattformen hinweg, auf denen sie laufen, aus einem Kommando, einer REST-API und einer GUI — und die Mitglieder, die sie halten.** FT heißt fehlertolerant: Eine VM oder ein Container läuft ohne Unterbrechung weiter, wenn ihr Host ausfällt. VIFT ist eine Suite: Die VMs gehören vvft, die Container vcft; die Suite hält, was beide teilen.
+
+- Virtualisierung ist in jeder Produkt- und Suite-Installation enthalten: AO nutzt sie selbst, für seine Labs und seine Provider.
 
 > **Suite (VM und Container)** · Mitglieder **vvft** (VM), **vcft** (Container) · Oberflächen: **CLI** (`aoex vift`) · **REST** (`aoex vift serve`, `/api/v1/vift`) · **GUI** (Gruppe Estate operations)
 
@@ -45,10 +47,10 @@ aoex vift set|get policy
 aoex vift serve
 ```
 
-## Die Editionen
+## Open Source und Closed Source
 
 - Open Source: Hosts, Inventar, die gemeinsame Bestandsansicht, Ereignisse, die Kapazitätsauskunft, die gemeinsamen Clients (Incus, Proxmox, OCI Distribution).
-- Enterprise (`vift.enterprise`): Leeren und Außerbetriebnahme von Hosts über die Mitglieder hinweg, Platzierungsregeln, Lastausgleich, Suche und Berichte über einen Bestand hinaus, Platzierungsempfehlungen.
+- Closed Source (`vift.enterprise`): Leeren und Außerbetriebnahme von Hosts über die Mitglieder hinweg, Platzierungsregeln, Lastausgleich, Suche und Berichte über einen Bestand hinaus, Platzierungsempfehlungen.
 - Die Lizenzen: [`LICENSE`](LICENSE).
 
 ## Bauen und Testen
