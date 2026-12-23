@@ -107,7 +107,7 @@ static HANDLER: std::sync::OnceLock<Handler> = std::sync::OnceLock::new();
 
 /// The refusal without the add-on.
 pub fn not_in_edition(path: &str) -> String {
-    format!("E501 not_in_edition: `{path}` comes with the add-on vift.enterprise (edition Enterprise), which is not installed here")
+    format!("E501 not_in_edition: `{path}` comes with the closed source add-on vift.enterprise, which is not installed here")
 }
 
 /// A command of the add-on: its answer printed, or the refusal.
@@ -646,7 +646,7 @@ mod tests {
             assert_eq!(path, *p);
             assert!(!enterprise(&path, sm), "{p} is refused without the add-on");
         }
-        assert!(not_in_edition("drain host").starts_with("E501 not_in_edition: `drain host` comes with the add-on vift.enterprise"));
+        assert!(not_in_edition("drain host").starts_with("E501 not_in_edition: `drain host` comes with the closed source add-on vift.enterprise"));
     }
 
     // tests: drain host, retire host, balance hosts
