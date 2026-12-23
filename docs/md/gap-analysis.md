@@ -6,7 +6,7 @@ kind: analysis
 
 ## AO fault-tolerant virtualisation against 9 products
 
-*Consumers: product management and sales engineering for vift, the authors of vift's why-we-win.md, vift's engineering roadmap*
+*Consumers: product management and sales engineering for vift, the authors of vift's why-we-win.md*
 
 ## 1. Scope and method
 
@@ -21,8 +21,8 @@ kind: analysis
 ### 1.2 How the cells are filled
 
 - Grades: full, full†, partial, missing, to verify.
-- The vift column says what is built; a row that a later phase builds is graded missing and names its phase.
-- The competitor cells are to verify: the research with sources per product is part of the documentation phase; a cell is filled only with a source.
+- The vift column says what is built; a row not built is graded missing.
+- The competitor cells are to verify: the research with sources per product is not done; a cell is filled only with a source.
 - The licence tier a cell depends on is named in the cell (a community or business edition).
 
 ## 2. Feature matrix
@@ -37,11 +37,11 @@ kind: analysis
 | V4 | Capacity per host, VMs and containers together | **partial** — `capacity`: the estate's nodes; hypervisors reached only over their API are not in it | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V5 | Merged live event stream across platforms and engines | **partial** — `events`: the event records of both members (what each did, refused, and heard of a libvirt platform vvft follows) in one order of time, each with its member, by host; `--follow` asks both again every two seconds; a platform's or an engine's own events are in it only where a member follows them (vvft A2, vcft C18) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V6 | Search across VMs and containers by name, label, image, address | **partial** — `search`: name, label, image, port, node; a VM's address is not collected | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V7 | Host onboarding as one workflow (register, check, discover, ingest, probe, monitor) | **missing** — P4 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V7 | Host onboarding as one workflow (register, check, discover, ingest, probe, monitor) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V8 | Host drain and retire with an approval gate | **full** — `drain host`, `undrain host`, `retire host` (vift.enterprise): the VMs move through vvft, the containers and pods through vcft, what stays is named with the reason, the host takes nothing new; a host labelled env=prod with an approval only | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V9 | AO's own workloads marked, not hidden (owner column) | **partial** — `inventory`: the class and owner columns, `--owner ao | customer` by the class (infra, service = AO's) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V10 | Rights per operation and scope, the same on CLI, REST and GUI | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V11 | Desired-state apply with a dry-run diff | **missing** — P5 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V10 | Rights per operation and scope, the same on CLI, REST and GUI | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V11 | Desired-state apply with a dry-run diff | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V12 | Placement advice with its reasons | **full** — `advise placement` (vift.enterprise): every host ranked from the inventory's capacity and the placement rules, each with its reasons | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V13 | Search and report over several estates | **full** — `search estates`, `report estates` (vift.enterprise): each row with its estate, an estate that does not answer named | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V14 | Placement rules: workloads apart or together, on or off hosts, must or should | **partial** — `create placement-rule`, `delete placement-rule`, `list placement-rules`, `check placement` (vift.enterprise): kept by the drain, the balance and the advice; a failover and a create by hand do not ask them | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -51,9 +51,9 @@ kind: analysis
 
 - The groups and their ids: [`ao/docs/md/gap-analysis-standard-rows.md`](../../../ao/docs/md/gap-analysis-standard-rows.md).
 - Notification destinations (N1–N26): vift raises no events of its own yet, so its only notice is a run's — partial where the notifier ntfr has the destination, missing where ntfr lacks it.
-- User exits (UX1–UX9): the shared parser's exit points; the commands not built yet do nothing for an exit to wrap.
+- User exits (UX1–UX9): the shared parser's exit points; every command is built; the exit points wrap each of them.
 - Run constraints (RC1–RC6): every command runs under wlen like every family's; graded as the fleet's shared layer.
-- Event correlation (EC1–EC6): missing until vift raises events (P1).
+- Event correlation (EC1–EC6): missing — `events` merges the members' event records, it does not correlate them.
 - Learning and fulfilment (LF): values, not grades; to fill when the activities are built.
 
 | Row | Capability | vift | VMware vCenter / Aria | Nutanix Prism | Proxmox VE | Cockpit | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
@@ -99,26 +99,25 @@ kind: analysis
 | RC4 | One enforcer for workflow steps and commands run on their own | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | RC5 | The limits visible with the work | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | RC6 | The end reason per step | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC1 | Deduplication: repeated events of the same source/key become one event, with a count / first / last seen | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC2 | Rule-based grouping across sources and assets (match, key, time window) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC3 | Topology-aware root / symptom: a dependent's events grouped under the root cause | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC4 | Standing correlation over the live stream (not only a one-shot command) | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC5 | One notification / ticket per correlated event, not per member | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC6 | Correlated events visible with their members: CLI and GUI view, drill-down to members | **missing** — P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC1 | Deduplication: repeated events of the same source/key become one event, with a count / first / last seen | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC2 | Rule-based grouping across sources and assets (match, key, time window) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC3 | Topology-aware root / symptom: a dependent's events grouped under the root cause | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC4 | Standing correlation over the live stream (not only a one-shot command) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC5 | One notification / ticket per correlated event, not per member | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC6 | Correlated events visible with their members: CLI and GUI view, drill-down to members | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | | **Learning and fulfilment** (values, not grades) | |  |  |  |  |  |  |  |  |  |
 | LF1 | Concepts before a first run | **2** (the activity, its parameters) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| LF2.1 | GUI: list every VM and container of one host | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF2.1 | GUI: list every VM and container of one host | not measured | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF3.1 | CLI: list every VM and container of one host | `aoex vift inventory --host host:<name>` | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF4 | Time to learn: official training to operator (administrator) level | no course yet (acds) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| LF5 | Errors prevented before the run (E1–E8), checked after it (V) | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF5 | Errors prevented before the run (E1–E8), checked after it (V) | not measured | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF6 | Same activity on every surface (CLI · GUI · workflow step · REST) | **4 of 4** for the built commands — one table, one card | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| LF7.1 | Side steps for the first run | P1 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF7.1 | Side steps for the first run | not measured | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 
 ## 3. Gaps — where vift is behind
 
-- vift's own rows: 15 — 5 full (V2, V8, V12, V13, V15), 7 partial (V1, V3–V6, V9, V14), 3 missing (V7 P4, V10 P1, V11 P5).
+- vift's own rows: 15 — 5 full (V2, V8, V12, V13, V15), 7 partial (V1, V3–V6, V9, V14), 3 missing (V7, V10, V11).
 - Behind: the stream of events is the members' records asked again, not the platforms' own streams (V5); rights per operation and scope are the fleet's access gate alone (V10); host onboarding as one workflow (V7) and desired-state apply (V11) are not built.
-- The order the gaps close in is the phase plan: P1 the first live slice, P2 the open breadth, P3 the commercial breadth, P4 the integration, P5 the GUI depth.
 
 ## 4. Outstanding features (target)
 

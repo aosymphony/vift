@@ -10,9 +10,9 @@ kind: architecture
 
 ## A call today (built)
 
-1. `aoex vift serve …` starts the REST API (ao-clap `command_spec::rest`) and nothing else.
+1. `aoex vift serve …` starts the REST API (clap `command_spec::rest`) and nothing else.
 2. A call whose words name a command of a later phase (and asks for no help) is answered at once: message `VIFT1001E` with the phase, exit 2; nothing is parsed further, nothing runs, no workload is handed to wlen.
-3. Every other call goes through the shared parser of ao-clap: the policies (`set | get policy`, `--policy`), the empty values, the access gate, the dry run, the hand-over to wlen of a command that changes state.
+3. Every other call goes through the shared parser of clap: the policies (`set | get policy`, `--policy`), the empty values, the access gate, the dry run, the hand-over to wlen of a command that changes state.
 4. The built commands run: `info`, `docs`, `config`, `check`, `members`.
 5. A command answers one catalogued message (`VIFT<NNNN>`, stderr and the family's message file) and its result on stdout (`--output text|json`).
 
