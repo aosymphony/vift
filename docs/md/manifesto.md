@@ -11,7 +11,7 @@ area: common
 
 - **One estate of workloads** over a console per platform
 - **The host as the common ground** over two inventories of the same machine
-- **The same verbs for a VM and a container** over a dialect for each
+- **The same commands for a VM and a container** over a dialect for each
 - **Honest phases** over a command that pretends
 
 ## Propositions
