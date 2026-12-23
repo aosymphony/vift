@@ -43,10 +43,10 @@ aoex vift set|get policy
 aoex vift serve
 ```
 
-## The editions
+## Open source and closed source
 
-- Community: hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution).
-- Enterprise (`vift.enterprise`): host drain and retire across the members, placement rules, load balancing, search and reporting beyond one estate, placement advice.
+- Open source: hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution).
+- Closed source (`vift.enterprise`): host drain and retire across the members, placement rules, load balancing, search and reporting beyond one estate, placement advice.
 - The licences: [`LICENSE`](LICENSE).
 
 ## Build and test
