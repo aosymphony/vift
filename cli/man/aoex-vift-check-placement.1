@@ -8,7 +8,7 @@ aoex\-vift\-check\-placement \- Check that every placement rule holds where ever
 .SH DESCRIPTION
 Check that every placement rule holds where everything runs now; exit 1 when a must rule does not.
 .PP
-A placement rule says which workloads stay on different hosts (apart), which stay on one host (together), which run only on some hosts (on) and which never run on some (off). A must rule is never broken by a move of this suite: `drain host`, `balance hosts` and `advise placement` keep it. A should rule is kept where another host does. A rule moves nothing by itself: `check placement` names what breaks it now, `balance hosts` mends it. Comes with the add\-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.
+A placement rule says which workloads stay on different hosts (apart), which stay on one host (together), which run only on some hosts (on) and which never run on some (off). A must rule is never broken by a move of this suite: `drain host`, `balance hosts` and `advise placement` keep it. A should rule is kept where another host does. A rule moves nothing by itself: `check placement` names what breaks it now, `balance hosts` mends it. Comes with the closed source add\-on vift.enterprise; without it the command answers E501 not_in_edition.
 .SH OPTIONS
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
