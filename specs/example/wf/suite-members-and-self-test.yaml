@@ -14,7 +14,7 @@ kind: complex
 group: execute
 card: members
 description: |-
-  The suite's members (vvft, vcft) and their editions, which commands are built, the settings, the self-test, the documents — and the members' own info.
+  The suite's members (vvft, vcft), the open and the closed source part of each, which commands are built, the settings, the self-test, the documents — and the members' own info.
 runner: shell
 variables:
   OUTPUT: 'text'   # --output: text for a person, json for a program

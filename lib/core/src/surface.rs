@@ -46,7 +46,7 @@ const VIA: Flag = Flag { long: "via", value: "VIA", takes: Takes::Must, help: "h
 const ESTATE_TEXT: Flag = Flag { long: "text", value: "TEXT", takes: Takes::Must, help: "words of a name, a label (name=value), an image, a port, a node or a state; each must be found" };
 
 /// What the add-on is (the long help of its commands).
-const ENTERPRISE_LONG: &str = "Comes with the add-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.";
+const ENTERPRISE_LONG: &str = "Comes with the closed source add-on vift.enterprise; without it the command answers E501 not_in_edition.";
 
 const DOC: Flag = Flag { long: "name", value: "NAME", takes: Takes::One, help: "one document by its name (architecture, commands …); empty = the list" };
 
@@ -91,7 +91,7 @@ const REMOVE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Take a host out of man
 const DRAIN_SUBS: &[Cmd] = &[Cmd {
     name: "host",
     about: "Empty a host: its VMs, containers and pods move to other hosts, what cannot move is listed with the reason, and it takes nothing new",
-    long: "The host is held first: vvft keeps it in maintenance, and no placement goes there. Then each workload that runs there moves, the largest first: a VM through `aoex vvft migrate vm` (live where the platform can), a container or a pod through `aoex vcft migrate container | pod` (made on the other host, stopped here, started there). It goes to the host with the most room that the placement rules allow and whose checks it passes; `--to` names the one host instead. A workload that passes on no host stays where it runs and is listed with every host's reason; so are AO's own, and those that do not run (`--stopped` moves them too). The host stays draining until `retire host` or `undrain host`. A host labelled env=prod is drained with an approval only. Comes with the add-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.",
+    long: "The host is held first: vvft keeps it in maintenance, and no placement goes there. Then each workload that runs there moves, the largest first: a VM through `aoex vvft migrate vm` (live where the platform can), a container or a pod through `aoex vcft migrate container | pod` (made on the other host, stopped here, started there). It goes to the host with the most room that the placement rules allow and whose checks it passes; `--to` names the one host instead. A workload that passes on no host stays where it runs and is listed with every host's reason; so are AO's own, and those that do not run (`--stopped` moves them too). The host stays draining until `retire host` or `undrain host`. A host labelled env=prod is drained with an approval only. Comes with the closed source add-on vift.enterprise; without it the command answers E501 not_in_edition.",
     phase: 0,
     flags: &[NAME, TO, COPY_STORAGE, DISCARD_CHANGES, STOPPED, DRY, OUTPUT],
     subs: &[],
@@ -111,7 +111,7 @@ const RETIRE_SUBS: &[Cmd] = &[Cmd {
 const ADVISE_SUBS: &[Cmd] = &[Cmd {
     name: "placement",
     about: "Where a new VM or container fits best: every host ranked, each with its reasons",
-    long: "From the estate inventory's capacity (`aoex estm list capacity`): a host fits when its free vCPUs and memory hold the workload; the fitting hosts are ranked by the memory left after it, then the vCPUs; a draining or retired host, a host whose inventory is stale and a host that does not fit are listed with the reason. `--name` and `--label` say what the workload will be called: the placement rules about it are then kept too. Comes with the add-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.",
+    long: "From the estate inventory's capacity (`aoex estm list capacity`): a host fits when its free vCPUs and memory hold the workload; the fitting hosts are ranked by the memory left after it, then the vCPUs; a draining or retired host, a host whose inventory is stale and a host that does not fit are listed with the reason. `--name` and `--label` say what the workload will be called: the placement rules about it are then kept too. Comes with the closed source add-on vift.enterprise; without it the command answers E501 not_in_edition.",
     phase: 0,
     flags: &[CPUS, MEMORY, PLACE_KIND, NEW_NAME, NEW_LABEL, OUTPUT],
     subs: &[],
@@ -124,12 +124,12 @@ const REPORT_SUBS: &[Cmd] = &[Cmd { name: "estates", about: "Per estate and host
 const DEFINE_SUBS: &[Cmd] = &[Cmd { name: "estate", about: "Name another estate and how its aoex is reached, for search and report across estates", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_NAME, VIA, DRY, OUTPUT], subs: &[] }];
 
 /// What a placement rule is (the long help of its commands).
-const RULE_LONG: &str = "A placement rule says which workloads stay on different hosts (apart), which stay on one host (together), which run only on some hosts (on) and which never run on some (off). A must rule is never broken by a move of this suite: `drain host`, `balance hosts` and `advise placement` keep it. A should rule is kept where another host does. A rule moves nothing by itself: `check placement` names what breaks it now, `balance hosts` mends it. Comes with the add-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.";
+const RULE_LONG: &str = "A placement rule says which workloads stay on different hosts (apart), which stay on one host (together), which run only on some hosts (on) and which never run on some (off). A must rule is never broken by a move of this suite: `drain host`, `balance hosts` and `advise placement` keep it. A should rule is kept where another host does. A rule moves nothing by itself: `check placement` names what breaks it now, `balance hosts` mends it. Comes with the closed source add-on vift.enterprise; without it the command answers E501 not_in_edition.";
 
 const BALANCE_SUBS: &[Cmd] = &[Cmd {
     name: "hosts",
     about: "Move workloads until the placement rules hold and no host is much more loaded than another",
-    long: "A host's load is the fuller of its vCPUs and its memory, from the estate inventory's capacity. First the moves that mend a broken placement rule; then, while the most and the least loaded host lie further apart than the threshold, the one move that evens them most. Each move is asked of its member first (its own dry run); one it refuses is listed with the reason and another is looked for. A workload moves once in a run, a run makes at most `--limit` moves, and one that fails ends it. VMs only, unless `--kind` says more: they move live, a container is stopped and started. AO's own, draining and retired hosts and hosts whose inventory is stale are left alone. With one host labelled env=prod it runs with an approval only; `--dry-run` shows the moves and needs none. Comes with the add-on vift.enterprise (edition Enterprise); without it the command answers E501 not_in_edition.",
+    long: "A host's load is the fuller of its vCPUs and its memory, from the estate inventory's capacity. First the moves that mend a broken placement rule; then, while the most and the least loaded host lie further apart than the threshold, the one move that evens them most. Each move is asked of its member first (its own dry run); one it refuses is listed with the reason and another is looked for. A workload moves once in a run, a run makes at most `--limit` moves, and one that fails ends it. VMs only, unless `--kind` says more: they move live, a container is stopped and started. AO's own, draining and retired hosts and hosts whose inventory is stale are left alone. With one host labelled env=prod it runs with an approval only; `--dry-run` shows the moves and needs none. Comes with the closed source add-on vift.enterprise; without it the command answers E501 not_in_edition.",
     phase: 0,
     flags: &[BALANCE_HOST, BALANCE_KIND, LIMIT, THRESHOLD, COPY_STORAGE, DRY, OUTPUT],
     subs: &[],
@@ -170,7 +170,7 @@ const COMMANDS: &[Cmd] = &[
     Cmd { name: "report", about: "Reports over several estates — `report estates`", long: "", phase: 0, flags: &[], subs: REPORT_SUBS },
     Cmd { name: "define", about: "Name another estate — `define estate`", long: "", phase: 0, flags: &[], subs: DEFINE_SUBS },
     Cmd { name: "delete", about: "Delete an estate or a placement rule — `delete estate`, `delete placement-rule`", long: "", phase: 0, flags: &[], subs: DELETE_SUBS },
-    Cmd { name: "members", about: "The members of the suite, their editions, and whether each is installed here", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
+    Cmd { name: "members", about: "The members of the suite, the open and the closed source part of each, and whether each is installed here", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "info", about: "What vift is, and which of its commands are built", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "docs", about: "The documents of vift, or one of them", long: "", phase: 0, flags: &[DOC, OUTPUT], subs: &[] },
     Cmd { name: "config", about: "The settings of vift and the value each has here", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },

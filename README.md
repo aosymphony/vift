@@ -2,6 +2,8 @@
 
 **The customer's virtual machines and containers, across the platforms they run on, from one command, one REST API and one GUI — and the members that hold them.** FT is fault-tolerant: a VM or a container keeps running without interruption when its host fails. VIFT is a suite: the VMs are vvft's, the containers vcft's; the suite holds what both share.
 
+- Virtualisation is included in every product and suite installation: AO uses it itself, for its labs and its providers.
+
 > **suite (vm and container)** · members **vvft** (vm), **vcft** (container) · surfaces: **CLI** (`aoex vift`) · **REST** (`aoex vift serve`, `/api/v1/vift`) · **GUI** (group Estate operations)
 
 | member | what it holds | the command |
@@ -41,10 +43,10 @@ aoex vift set|get policy
 aoex vift serve
 ```
 
-## The editions
+## Open source and closed source
 
-- Community: hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution).
-- Enterprise (`vift.enterprise`): host drain and retire across the members, placement rules, load balancing, search and reporting beyond one estate, placement advice.
+- Open source: hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution).
+- Closed source (`vift.enterprise`): host drain and retire across the members, placement rules, load balancing, search and reporting beyond one estate, placement advice.
 - The licences: [`LICENSE`](LICENSE).
 
 ## Build and test
