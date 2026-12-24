@@ -107,8 +107,8 @@ commands:
           inventory is stale and a host that does not fit are listed with
           the reason. `--name` and `--label` say what the workload will be
           called: the placement rules about it are then kept too. Comes
-          with the add-on vift.enterprise (edition Enterprise); without it
-          the command answers E501 not_in_edition.
+          with the closed source add-on vift.enterprise; without it the
+          command answers E501 not_in_edition.
         parameters:
           cpus:
             help: |-
@@ -175,9 +175,9 @@ commands:
           stopped and started. AO's own, draining and retired hosts and
           hosts whose inventory is stale are left alone. With one host
           labelled env=prod it runs with an approval only; `--dry-run`
-          shows the moves and needs none. Comes with the add-on
-          vift.enterprise (edition Enterprise); without it the command
-          answers E501 not_in_edition.
+          shows the moves and needs none. Comes with the closed source
+          add-on vift.enterprise; without it the command answers E501
+          not_in_edition.
         parameters:
           host:
             help: |-
@@ -310,8 +310,8 @@ commands:
           hosts` and `advise placement` keep it. A should rule is kept
           where another host does. A rule moves nothing by itself: `check
           placement` names what breaks it now, `balance hosts` mends it.
-          Comes with the add-on vift.enterprise (edition Enterprise);
-          without it the command answers E501 not_in_edition.
+          Comes with the closed source add-on vift.enterprise; without it
+          the command answers E501 not_in_edition.
         parameters:
           output:
             help: |-
@@ -397,8 +397,8 @@ commands:
           hosts` and `advise placement` keep it. A should rule is kept
           where another host does. A rule moves nothing by itself: `check
           placement` names what breaks it now, `balance hosts` mends it.
-          Comes with the add-on vift.enterprise (edition Enterprise);
-          without it the command answers E501 not_in_edition.
+          Comes with the closed source add-on vift.enterprise; without it
+          the command answers E501 not_in_edition.
         parameters:
           name:
             help: |-
@@ -512,8 +512,8 @@ commands:
           Name another estate and how its aoex is reached, for search and
           report across estates.
 
-          Comes with the add-on vift.enterprise (edition Enterprise);
-          without it the command answers E501 not_in_edition.
+          Comes with the closed source add-on vift.enterprise; without it
+          the command answers E501 not_in_edition.
         parameters:
           name:
             help: |-
@@ -561,8 +561,8 @@ commands:
           Delete an estate: it is taken out of search and report across
           estates.
 
-          Comes with the add-on vift.enterprise (edition Enterprise);
-          without it the command answers E501 not_in_edition.
+          Comes with the closed source add-on vift.enterprise; without it
+          the command answers E501 not_in_edition.
         parameters:
           name:
             help: |-
@@ -601,8 +601,8 @@ commands:
           hosts` and `advise placement` keep it. A should rule is kept
           where another host does. A rule moves nothing by itself: `check
           placement` names what breaks it now, `balance hosts` mends it.
-          Comes with the add-on vift.enterprise (edition Enterprise);
-          without it the command answers E501 not_in_edition.
+          Comes with the closed source add-on vift.enterprise; without it
+          the command answers E501 not_in_edition.
         parameters:
           name:
             help: |-
@@ -712,8 +712,8 @@ commands:
           AO's own, and those that do not run (`--stopped` moves them
           too). The host stays draining until `retire host` or `undrain
           host`. A host labelled env=prod is drained with an approval
-          only. Comes with the add-on vift.enterprise (edition
-          Enterprise); without it the command answers E501 not_in_edition.
+          only. Comes with the closed source add-on vift.enterprise;
+          without it the command answers E501 not_in_edition.
         parameters:
           name:
             help: |-
@@ -958,8 +958,8 @@ commands:
           List the estates search and report reach, and the hosts drained
           or retired here.
 
-          Comes with the add-on vift.enterprise (edition Enterprise);
-          without it the command answers E501 not_in_edition.
+          Comes with the closed source add-on vift.enterprise; without it
+          the command answers E501 not_in_edition.
         parameters:
           output:
             help: |-
@@ -1011,8 +1011,8 @@ commands:
           hosts` and `advise placement` keep it. A should rule is kept
           where another host does. A rule moves nothing by itself: `check
           placement` names what breaks it now, `balance hosts` mends it.
-          Comes with the add-on vift.enterprise (edition Enterprise);
-          without it the command answers E501 not_in_edition.
+          Comes with the closed source add-on vift.enterprise; without it
+          the command answers E501 not_in_edition.
         parameters:
           output:
             help: |-
@@ -1042,8 +1042,8 @@ commands:
             - json
   members:
     about: |-
-      The members of the suite, their editions, and whether each is
-      installed here
+      The members of the suite, the open and the closed source part of
+      each, and whether each is installed here
     parameters:
       output:
         help: |-
@@ -1102,8 +1102,8 @@ commands:
           Per estate and host: the VMs, the containers, the capacity given
           and free, the hosts draining or retired.
 
-          Comes with the add-on vift.enterprise (edition Enterprise);
-          without it the command answers E501 not_in_edition.
+          Comes with the closed source add-on vift.enterprise; without it
+          the command answers E501 not_in_edition.
         parameters:
           estate:
             help: |-
@@ -1133,8 +1133,8 @@ commands:
           Retire a drained host: refused while the inventory lists a
           workload on it; then it takes nothing new for good.
 
-          Comes with the add-on vift.enterprise (edition Enterprise);
-          without it the command answers E501 not_in_edition.
+          Comes with the closed source add-on vift.enterprise; without it
+          the command answers E501 not_in_edition.
         parameters:
           name:
             help: |-
@@ -1198,8 +1198,8 @@ commands:
           Find VMs and containers in several estates at once, each row
           with its estate.
 
-          Comes with the add-on vift.enterprise (edition Enterprise);
-          without it the command answers E501 not_in_edition.
+          Comes with the closed source add-on vift.enterprise; without it
+          the command answers E501 not_in_edition.
         parameters:
           text:
             help: |-
@@ -1478,8 +1478,8 @@ commands:
             - output
           members:
             about: |-
-              The members of the suite, their editions, and whether each is
-              installed here
+              The members of the suite, the open and the closed source part of
+              each, and whether each is installed here
             parameters:
             - output
           remove host:
@@ -1608,8 +1608,8 @@ commands:
         about_long: |-
           Take a drained host back: it takes workloads again.
 
-          Comes with the add-on vift.enterprise (edition Enterprise);
-          without it the command answers E501 not_in_edition.
+          Comes with the closed source add-on vift.enterprise; without it
+          the command answers E501 not_in_edition.
         parameters:
           name:
             help: |-
