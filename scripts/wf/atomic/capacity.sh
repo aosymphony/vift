@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # capacity.sh — standalone shell form of ../../../specs/run/wf/atomic/capacity.yaml.
-# CPU, memory and storage per node: what it has, what its VMs are
+# CPU, memory and storage per host: what it has, what its VMs are
 # given, what is free — VMs and containers together
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,

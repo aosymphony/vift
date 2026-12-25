@@ -238,13 +238,27 @@ commands:
             - json
   capacity:
     about: |-
-      CPU, memory and storage per node: what it has, what its VMs are
+      CPU, memory and storage per host: what it has, what its VMs are
       given, what is free — VMs and containers together
     about_long: |-
-      CPU, memory and storage per node: what it has, what its VMs are
+      CPU, memory and storage per host: what it has, what its VMs are
       given, what is free — VMs and containers together.
 
-      The estate inventory's view (aoex estm list capacity).
+      The estate inventory's view (`aoex estm list capacity`), one row
+      per host. An own node of the estate is measured by its
+      collection: free CPUs are all less the load of the last 15
+      minutes, free memory is what programs can still have, storage is
+      libvirt's pools and the containers' file systems. A host a
+      member reaches only over its platform's API (Proxmox VE,
+      vSphere, Nutanix …) is listed too, marked `*` and with its
+      platform in the column WHERE (`measured: false` in the JSON):
+      what it has is what the platform says, free is what its running
+      VMs are not given — nothing is measured there. These rows come
+      from the inventory's hypervisor collector (the setting
+      estm.collect.hypervisors) or an import of `aoex vvft list
+      hosts`. --host: one host — an own node by its name, a host
+      over an API by its name, by the address it is registered with
+      (`add host --address`) or by the host its platform's URI names.
     parameters:
       host:
         help: |-
@@ -1344,7 +1358,7 @@ commands:
             - output
           capacity:
             about: |-
-              CPU, memory and storage per node: what it has, what its VMs are
+              CPU, memory and storage per host: what it has, what its VMs are
               given, what is free — VMs and containers together
             parameters:
             - host
