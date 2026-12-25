@@ -54,7 +54,7 @@ kind: analysis
 - User exits (UX1–UX9): the shared parser's exit points; every command is built; the exit points wrap each of them.
 - Run constraints (RC1–RC6): every command runs under wlen like every family's; graded as the fleet's shared layer.
 - Event correlation (EC1–EC6): missing — `events` merges the members' event records, it does not correlate them.
-- Learning and fulfilment (LF): values, not grades; to fill when the activities are built.
+- Learning and fulfilment (LF): values, not grades; LF4, LF5 and LF7.1 with their evidence in §2.3.
 
 | Row | Capability | vift | VMware vCenter / Aria | Nutanix Prism | Proxmox VE | Cockpit | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -109,10 +109,47 @@ kind: analysis
 | LF1 | Concepts before a first run | **2** (the activity, its parameters) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF2.1 | GUI: list every VM and container of one host | not measured | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF3.1 | CLI: list every VM and container of one host | `aoex vift inventory --host host:<name>` | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| LF4 | Time to learn: official training to operator (administrator) level | no course yet (acds) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| LF5 | Errors prevented before the run (E1–E8), checked after it (V) | not measured | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF4 | Time to learn: official training to operator (administrator) level | operator: no virtualisation course of that level — the platform's operator courses AO101 1 h 43 min + AO121 1 h 52 min + AO122 1 h 13 min = 4 h 48 min (GUI and command line; AO Academy); administrator: no course of its own | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF5 | Errors prevented before the run (E1–E8), checked after it (V) | **7 of 8** (E1–E5, E7, E8) and V — §2.3; E6 does not apply: no vift command takes a secret | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF6 | Same activity on every surface (CLI · GUI · workflow step · REST) | **4 of 4** for the built commands — one table, one card | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| LF7.1 | Side steps for the first run | not measured | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| LF7.1 | Side steps for the first run | a 2 · b 1 · c 0, risky 0 — §2.3 | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+
+### 2.3 The learning values
+
+- The method and the eight error classes: [`ao/docs/md/learning-and-fulfilment.md`](../../../ao/docs/md/learning-and-fulfilment.md).
+- The activity measured (LF2.1, LF3.1, LF5, LF7.1): list every VM and container of one host.
+
+**LF4 — time to learn.**
+
+- AO Academy has no course on virtual machines and containers at operator or administrator level.
+- What an operator of vift takes today is the platform's: AO101 (1 h 43 min), AO121 Operating AO from the GUI (1 h 52 min), AO122 The aoex command line for operators (1 h 13 min) — 4 h 48 min.
+- The course catalogue: [`acds/docs/md/curriculum.md`](../../../acds/docs/md/curriculum.md).
+
+**LF5 — errors prevented before the run, checked after it.**
+
+| Class | What vift refuses or offers | Where |
+|---|---|---|
+| E1 a missing must | a command without its must (`show host` without `--name`, `search` without `--text`, `advise placement` without `--memory`) never starts | the command table's `Takes::Must` (`lib/core/src/surface.rs`), the shared parser's 8002E |
+| E2 an unknown parameter | a flag the command does not have is refused, exit 2 | `lib/core/src/surface.rs` test helper `built` (`--no-such-flag` refused for every built command) |
+| E3 a wrong value | `--output` outside text and json, `--owner` outside customer and ao, a host name with other characters, `--limit 0`, `--duration soon`, a label that is no k=v, an asset reference that is no id, code or serial | `cli/src/hosts.rs` (`host_name`, `labels`, `asset_ref`, `passes`), `cli/src/events.rs` (`limit_of`, `duration_of`) |
+| E4 a wrong endpoint or pair | a container engine as the platform of `create vm`, a VM platform in `create container`: refused by name before the member is called | `cli/src/main.rs` (`handover`) |
+| E5 a target that cannot take the change | a host registered twice, an asset bound to another host, `remove host` while the inventory lists workloads on it or does not answer, `retire host` while a workload is left | `cli/src/hosts.rs` (`add`, `bind`, `remove`); `hosts-and-estates.md` |
+| E6 a secret given as a value | does not apply: no command of vift takes a secret; a host's connections are names of platforms registered with the members | `lib/core/src/surface.rs` (`CONNECTION`) |
+| E7 a check without running | `--dry-run true` on every change (`add`, `update`, `remove host`, `create vm`, `create container`, drain, undrain, retire, balance, the placement rules, the estates): the calls to the members and the state now, nothing changed; `advise placement` and `check placement` change nothing | the dry-run registry's records of vift; `cli/tests/dry_run_latch.rs` |
+| E8 four eyes | drain, retire and balance of a host labelled env=prod run with a second person's approval only (vift.enterprise) | `cli/src/main.rs` (`needs_approval`) |
+| V after the run | `check host` (the address and every connection answer), `check placement` (every rule holds where everything runs now), the drain's list of what stayed with each reason | `cli/src/hosts.rs` (`check`); `hosts-and-estates.md` |
+
+**LF7.1 — side steps for the first run.**
+
+| # | Side step | Class |
+|---|---|---|
+| 1 | `aoex install --family vift` — one command | b |
+| 2 | the members vvft and vcft and the inventory estm come with it (`repo.conf` `DEP_FAMILIES`) | a |
+| 3 | the node's collection: estm's schedule `estm-collect` reads every node every 5 minutes; a node not collected yet is read at the call | a |
+
+- No host has to be registered for the activity: `--host` takes a node of the estate by its name.
+- No file is written by hand and no other tool is needed: 0 of class c, 0 risky.
+- A platform beyond the own nodes adds one command of class b (`aoex vift vvft add platform`).
 
 ## 3. Gaps — where vift is behind
 
