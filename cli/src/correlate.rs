@@ -340,7 +340,7 @@ mod tests {
         assert_eq!(all.len(), 2, "{all:?}");
         let c = all.iter().find(|c| c.rule == "refused").unwrap();
         assert_eq!((c.count, stamp(&c.first_seen), stamp(&c.last_seen)), (3, "2026-12-12T10:00:00Z".to_string(), "2026-12-12T10:04:00Z".to_string()));
-        assert_eq!(c.id, "refused:vvft/start vm/libvirt+ssh://kvm1/system/web01@20261212T100000Z");
+        assert_eq!(c.id, "refused:start vm/vvft/libvirt+ssh://kvm1/system/web01@20261212T100000Z");
         // what no rule takes passes through as one event; `folded` leaves it out
         assert_eq!(all.iter().filter(|c| c.rule == "unmatched").count(), 1);
         assert_eq!(fold(&events, &shipped(), &estate(), None, true).len(), 1);
