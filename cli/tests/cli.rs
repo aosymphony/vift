@@ -108,10 +108,10 @@ fn the_events_correlated_are_one_per_cause_with_one_notice() {
     let e = Estate::new();
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(dir.path().join("platforms.json"), r#"{"platforms":[{"uri":"libvirt+ssh://kvm1/system","name":"kvm1-libvirt","kind":"vm","node":""},{"uri":"podman:///user","name":"kvm1-podman","kind":"container","node":""}]}"#).unwrap();
-    // vvft: a start refused three times, the platform of kvm1 lost and a VM on it stopped unexpectedly; vcft: a container on kvm1 failed, one started
+    // vvft: a start refused three times, the host kvm1 not recovered and a VM on it stopped unexpectedly; vcft: a container on kvm1 failed, one started
     std::fs::write(
         dir.path().join("vvft-events.json"),
-        r#"{"events":[{"at":"2026-12-12T10:06:00Z","command":"watch events","target":"libvirt+ssh://kvm1/system/web01","outcome":"unexpected","detail":"lifecycle: Stopped Failed","user":"aoadm","source":"platform"},{"at":"2026-12-12T10:05:00Z","command":"watch events","target":"libvirt+ssh://kvm1/system","outcome":"lost","detail":"the stream ended","user":"aoadm","source":"platform"},{"at":"2026-12-12T10:04:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"},{"at":"2026-12-12T10:02:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"},{"at":"2026-12-12T10:00:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"}]}"#,
+        r#"{"events":[{"at":"2026-12-12T10:06:00Z","command":"watch events","target":"libvirt+ssh://kvm1/system/web01","outcome":"unexpected","detail":"lifecycle: Stopped Failed","user":"aoadm","source":"platform"},{"at":"2026-12-12T10:05:00Z","command":"recover host","target":"host:kvm1","outcome":"failed","detail":"not fenced: the BMC does not answer","user":"aoadm"},{"at":"2026-12-12T10:04:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"},{"at":"2026-12-12T10:02:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"},{"at":"2026-12-12T10:00:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"}]}"#,
     )
     .unwrap();
     std::fs::write(dir.path().join("vcft-events.json"), r#"{"events":[{"at":"2026-12-12T10:07:00Z","command":"start container","target":"podman:///user/web","outcome":"failed","detail":"the engine does not answer","user":"bob"},{"at":"2026-12-12T10:01:00Z","command":"start container","target":"podman:///user/cache","outcome":"ok","detail":"","user":"bob"}]}"#).unwrap();
@@ -132,7 +132,8 @@ fn the_events_correlated_are_one_per_cause_with_one_notice() {
     assert_eq!((refused["count"].as_u64(), refused["first_seen"].as_str(), refused["last_seen"].as_str()), (Some(3), Some("2026-12-12T10:00:00Z"), Some("2026-12-12T10:04:00Z")));
     let failure = all.iter().find(|c| c["rule"] == "failure").unwrap();
     assert_eq!(failure["count"], 3);
-    assert_eq!(failure["root"], "libvirt+ssh://kvm1/system", "the lost platform is the root of what failed on its host's platforms: {failure}");
+    assert_eq!(failure["root"], "host:kvm1", "the host that failed is the root of what failed on its platform and its engine: {failure}");
+    assert_eq!(failure["symptoms"], serde_json::json!(["libvirt+ssh://kvm1/system/web01", "podman:///user/web"]));
     let members: Vec<&str> = failure["events"].as_array().unwrap().iter().map(|r| r["member"].as_str().unwrap()).collect();
     assert_eq!(members, ["vvft", "vvft", "vcft"], "the members' events with it, of both members");
     assert!(told.metadata().is_err(), "nobody is told without --notify true");
@@ -156,7 +157,7 @@ fn the_events_correlated_are_one_per_cause_with_one_notice() {
     let v = json(&run(&["events", "--correlate", "true", "--rules", rules.to_str().unwrap(), "--output", "json"]));
     assert_eq!(v["correlated"].as_array().unwrap().iter().map(|c| (c["key"]["member"].as_str().unwrap(), c["count"].as_u64().unwrap())).collect::<Vec<_>>(), [("vcft", 2), ("vvft", 5)], "{v}");
     let v = json(&run(&["events", "--correlate", "true", "--window", "30s", "--output", "json"]));
-    assert_eq!(v["folded"], 1, "30 seconds: the refusals two minutes apart are three, the failures a minute apart stay under their root only where one follows within it: {v}");
+    assert_eq!(v["folded"], 0, "30 seconds: the refusals two minutes apart are three, the failures a minute apart each their own: {v}");
     // the standing form (EC4): what is there opens, then the stream ends with its time
     let o = run(&["events", "--correlate", "true", "--follow", "true", "--duration", "1s"]);
     assert!(o.status.success(), "{}", text(&o));
