@@ -80,10 +80,6 @@ fn last_line(text: &str) -> String {
     text.lines().rev().map(str::trim).find(|l| !l.is_empty()).unwrap_or("no reason given").to_string()
 }
 
-fn switch(m: &ArgMatches, k: &str) -> bool {
-    m.try_get_one::<bool>(k).ok().flatten().copied().unwrap_or(false)
-}
-
 /// `watch events`.
 pub fn run(m: &ArgMatches, output: &str) -> Result<bool, String> {
     let duration = m.try_get_one::<String>("duration").ok().flatten().cloned().unwrap_or_default();
@@ -95,12 +91,6 @@ pub fn run(m: &ArgMatches, output: &str) -> Result<bool, String> {
         return Err(if on.is_some() { "the inventory lists no platform or engine on this host — `aoex vift list platforms` shows them".to_string() } else { "the inventory lists no platform or engine — `aoex vift list platforms` shows them".to_string() });
     }
     let row = |w: &Watcher| json!({ "member": w.member, "platform": w.uri, "name": w.name, "call": format!("aoex {}", w.call.join(" ")) });
-    if switch(m, "dry-run") {
-        let v = json!({ "dry_run": true, "watchers": watchers.iter().map(row).collect::<Vec<_>>() });
-        let lines: Vec<String> = watchers.iter().map(|w| format!("would follow {}  ({})  aoex {}", w.uri, w.member, w.call.join(" "))).collect();
-        vift_lib_core::report(output, &v, &format!("DRY RUN — nothing is followed\n{}", lines.join("\n")));
-        return Ok(true);
-    }
     let via = hosts::aoex();
     let text = output != "json";
     let mut running: Vec<(usize, Child, std::thread::JoinHandle<String>, std::time::Instant)> = Vec::new();

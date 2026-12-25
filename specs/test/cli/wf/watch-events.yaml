@@ -3,8 +3,7 @@
 # EVERY PLATFORM'S OWN EVENTS FOLLOWED AT ONCE, against a stand-in `aoex`
 # (fixtures/stand-in-aoex.sh: the inventory's platforms from a file, the
 # members' watchers that end after a second, a Proxmox VE platform whose
-# event log the member does not read) — never a platform. A dry run lists
-# one watcher per platform and engine and starts none; the watch starts
+# event log the member does not read) — never a platform. The watch starts
 # vvft's watcher for a VM platform and vcft's for an engine, names the
 # platform that is not followed with the member's reason and exits 0 while
 # one is followed; a host whose only platform is not followed is a failure;
@@ -30,18 +29,8 @@ tasks:
     aoex util write file --file "${WORK}/platforms.json" --text '{"platforms":[{"uri":"libvirt+ssh://kvm1/system","name":"kvm1-libvirt","kind":"vm","node":""},{"uri":"podman+ssh://kvm1/user","name":"kvm1-podman","kind":"container","node":""},{"uri":"pve://pve1:8006","name":"pve1","kind":"vm","node":""}]}'
     && aoex util write file --file "${WORK}/vvft-events.json" --text '{"events":[{"at":"2026-12-12T10:00:05Z","command":"watch events","target":"libvirt+ssh://kvm1/system/web01","outcome":"unexpected","detail":"lifecycle: Stopped Failed","user":"aoadm","source":"platform"},{"at":"2026-12-12T10:00:01Z","command":"start vm","target":"libvirt+ssh://kvm1/system/web01","outcome":"ok","detail":"","user":"ada"}]}'
     && aoex util write file --file "${WORK}/vcft-events.json" --text '{"events":[{"at":"2026-12-12T10:00:03Z","command":"watch events","target":"podman+ssh://kvm1/user/web","outcome":"event","detail":"died","user":"aoadm","source":"platform"}]}'
-- name: a-dry-run-starts-no-watcher
-  depends_on: [the-stand-in]
-  command: >-
-    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
-    aoex vift watch events --duration 1s --dry-run true --output json > "${WORK}/dry.json";
-    aoex util assert --file "${WORK}/dry.json" --path dry_run --eq true;
-    aoex util assert --file "${WORK}/dry.json" --path watchers --len 3;
-    aoex util assert --file "${WORK}/dry.json" --path watchers.0.call --eq 'aoex vvft watch events --platform libvirt+ssh://kvm1/system --duration 1s';
-    aoex util assert --file "${WORK}/dry.json" --path watchers.1.call --eq 'aoex vcft watch events --engine podman+ssh://kvm1/user --duration 1s';
-    if grep -q 'watch events' "${WORK}/calls"; then cat "${WORK}/calls"; exit 1; fi
 - name: every-platform-is-followed
-  depends_on: [a-dry-run-starts-no-watcher]
+  depends_on: [the-stand-in]
   command: >-
     set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
     aoex vift watch events --duration 1s --output json > "${WORK}/watch.json";
@@ -71,8 +60,6 @@ tasks:
     aoex util check command --exit 1 --contains 'source elsewhere' -- aoex vift events --source elsewhere
 edges:
 - from: the-stand-in
-  to: a-dry-run-starts-no-watcher
-- from: a-dry-run-starts-no-watcher
   to: every-platform-is-followed
 - from: every-platform-is-followed
   to: what-a-platform-said-is-marked

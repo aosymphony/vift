@@ -175,13 +175,6 @@ fn watch_events_follows_every_platform_and_names_what_is_not_followed() {
     let e = Estate::new();
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(dir.path().join("platforms.json"), r#"{"platforms":[{"uri":"libvirt+ssh://kvm1/system","name":"kvm1-libvirt","kind":"vm","node":""},{"uri":"podman+ssh://kvm1/user","name":"kvm1-podman","kind":"container","node":""},{"uri":"pve://pve1:8006","name":"pve1","kind":"vm","node":""}]}"#).unwrap();
-    // a dry run lists the watchers and starts none
-    let o = stand_in(&e, &["watch", "events", "--duration", "1s", "--dry-run", "true", "--output", "json"], dir.path());
-    assert!(o.status.success(), "{}", text(&o));
-    let v = json(&o);
-    assert_eq!(v["watchers"].as_array().unwrap().iter().map(|w| w["call"].as_str().unwrap()).collect::<Vec<_>>(), ["aoex vvft watch events --platform libvirt+ssh://kvm1/system --duration 1s", "aoex vcft watch events --engine podman+ssh://kvm1/user --duration 1s", "aoex vvft watch events --platform pve://pve1:8006 --duration 1s"]);
-    let calls = std::fs::read_to_string(dir.path().join("calls")).unwrap();
-    assert!(!calls.contains("watch events"), "a dry run starts no watcher: {calls}");
     // two are followed to their end, the one its member does not follow is named with the member's reason
     let o = stand_in(&e, &["watch", "events", "--duration", "1s", "--output", "json"], dir.path());
     assert!(o.status.success(), "{}", text(&o));
