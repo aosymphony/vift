@@ -23,6 +23,9 @@ path = "src/bin.rs"
 # the fleet's roots (fndn_prim::place)
 fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.74" }
 vift-lib-core = { path = "../lib/core" }
+# the fleet's correlator (`events --correlate true`)
+crlt-lib = { git = "https://github.com/aosymphony/crlt.git", tag = "v1.1.74" }
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 # THE FLEET POLICY (policy set | get, --policy P) and the REST API
 # (`aoex vift serve`, the shared activity API of ao-clap)
 command-spec = { workspace = true, features = ["rest"] }

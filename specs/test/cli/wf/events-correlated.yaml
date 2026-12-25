@@ -1,0 +1,117 @@
+# AO workflow — scenario: events-correlated
+#
+# THE EVENTS OF BOTH MEMBERS CORRELATED, against a stand-in `aoex`
+# (fixtures/stand-in-aoex.sh) and a stand-in of the notifier
+# (fixtures/stand-in-ntfr.sh) — never a platform. A refusal repeated is one
+# correlated event with its count, its first and its last time; a lost
+# platform is the root of what fails on it and on its host, across both
+# members; an event no rule takes passes through; --id shows one correlated
+# event with every event in it; --notify true tells the notifier once per
+# correlated event; a rules file of one's own and --window change the
+# folding; with --follow true a correlated event opens and is updated when
+# an event joins it; flags without --correlate true, a window that is no
+# time and a rules file that is not there are refused.
+# tests: events
+name: events-correlated
+description: |-
+  Scenario: vift events --correlate true folds the events of vvft and vcft with the fleet's correlator — one event per repeated refusal, one per lost platform with its symptoms, one notice each, a standing form — against stand-ins of the members and the notifier.
+runner: shell
+variables:
+  WORK: ''      # the stand-in's files and the answers. Required.
+  FIXTURES: ''  # the committed fixtures dir. Required.
+sandbox:
+  env:
+    AO_HOME: $CASE_TMP/ao-home
+    AO_DATA: $CASE_TMP/ao-data
+    STAND_IN: $CASE_TMP/work
+  dirs: ['$WORK', '$CASE_TMP/ao-home', '$CASE_TMP/ao-data']
+tier: single
+tasks:
+- name: the-stand-in
+  command: >-
+    aoex util write file --file "${WORK}/platforms.json" --text '{"platforms":[{"uri":"libvirt+ssh://kvm1/system","name":"kvm1-libvirt","kind":"vm","node":""},{"uri":"podman:///user","name":"kvm1-podman","kind":"container","node":""}]}'
+    && aoex util write file --file "${WORK}/vvft-events.json" --text '{"events":[{"at":"2026-12-12T10:06:00Z","command":"watch events","target":"libvirt+ssh://kvm1/system/web01","outcome":"unexpected","detail":"lifecycle: Stopped Failed","user":"aoadm","source":"platform"},{"at":"2026-12-12T10:05:00Z","command":"watch events","target":"libvirt+ssh://kvm1/system","outcome":"lost","detail":"the stream ended","user":"aoadm","source":"platform"},{"at":"2026-12-12T10:04:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"},{"at":"2026-12-12T10:02:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"},{"at":"2026-12-12T10:00:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"}]}'
+    && aoex util write file --file "${WORK}/vcft-events.json" --text '{"events":[{"at":"2026-12-12T10:07:00Z","command":"start container","target":"podman:///user/web","outcome":"failed","detail":"the engine does not answer","user":"bob"},{"at":"2026-12-12T10:01:00Z","command":"start container","target":"podman:///user/cache","outcome":"ok","detail":"","user":"bob"}]}'
+- name: many-events-are-one
+  depends_on: [the-stand-in]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh" AO_NOTIFY_BIN="${FIXTURES}/stand-in-ntfr.sh";
+    aoex vift add host --name kvm1 --connection kvm1-podman > /dev/null;
+    aoex vift events --correlate true --output json > "${WORK}/c.json";
+    aoex util assert --file "${WORK}/c.json" --path events --eq 7;
+    aoex util assert --file "${WORK}/c.json" --path correlated --len 3;
+    aoex util assert --file "${WORK}/c.json" --path folded --eq 2;
+    aoex util assert --file "${WORK}/c.json" --path rules --eq shipped;
+    aoex util assert --file "${WORK}/c.json" --path correlated.0.rule --eq failure;
+    aoex util assert --file "${WORK}/c.json" --path correlated.0.count --eq 3;
+    aoex util assert --file "${WORK}/c.json" --path correlated.0.root --eq 'libvirt+ssh://kvm1/system';
+    aoex util assert --file "${WORK}/c.json" --path correlated.0.events --len 3;
+    aoex util assert --file "${WORK}/c.json" --path correlated.0.events.2.member --eq vcft;
+    aoex util assert --file "${WORK}/c.json" --path correlated.1.rule --eq refused;
+    aoex util assert --file "${WORK}/c.json" --path correlated.1.count --eq 3;
+    aoex util assert --file "${WORK}/c.json" --path correlated.1.first_seen --eq '2026-12-12T10:00:00Z';
+    aoex util assert --file "${WORK}/c.json" --path correlated.1.last_seen --eq '2026-12-12T10:04:00Z';
+    aoex util assert --file "${WORK}/c.json" --path correlated.2.rule --eq unmatched;
+    test ! -e "${WORK}/told";
+    aoex vift events --correlate true > "${WORK}/c.txt";
+    aoex util check text --file "${WORK}/c.txt" --contains '7 event(s) in 3 correlated event(s), 2 of them of more than one event — rules: shipped';
+    aoex util check text --file "${WORK}/c.txt" --contains 'libvirt+ssh://kvm1/system ← libvirt+ssh://kvm1/system/web01, podman:///user/web'
+- name: one-correlated-event-with-its-events
+  depends_on: [many-events-are-one]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh" AO_NOTIFY_BIN="${FIXTURES}/stand-in-ntfr.sh";
+    aoex vift events --correlate true --id 'refused:vvft/start vm/libvirt+ssh://kvm2/system/db01@20261212T100000Z' > "${WORK}/one.txt";
+    test "$(grep -c '^    2026-12-12T10:0.*start vm' "${WORK}/one.txt")" -eq 3 || { cat "${WORK}/one.txt"; exit 1; };
+    aoex util check command --exit 1 --contains 'no correlated event of this id' -- aoex vift events --correlate true --id nothing
+- name: one-notice-per-correlated-event
+  depends_on: [one-correlated-event-with-its-events]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh" AO_NOTIFY_BIN="${FIXTURES}/stand-in-ntfr.sh";
+    aoex vift events --correlate true --notify true --output json > "${WORK}/n.json";
+    aoex util assert --file "${WORK}/n.json" --path notified --eq 2;
+    test "$(wc -l < "${WORK}/told")" -eq 2 || { cat "${WORK}/told"; exit 1; };
+    aoex util check text --file "${WORK}/told" --contains 'vift.events.correlated';
+    aoex util check text --file "${WORK}/told" --contains 'vift.events:failure:libvirt+ssh://kvm1/system@'
+- name: rules-of-ones-own
+  depends_on: [one-notice-per-correlated-event]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh" AO_NOTIFY_BIN="${FIXTURES}/stand-in-ntfr.sh";
+    printf 'rules:\n  - name: by-member\n    key: [member]\n    window: 1h\n' > "${WORK}/rules.yaml";
+    aoex vift events --correlate true --rules "${WORK}/rules.yaml" --output json > "${WORK}/r.json";
+    aoex util assert --file "${WORK}/r.json" --path correlated --len 2;
+    aoex util assert --file "${WORK}/r.json" --path correlated.1.count --eq 5;
+    AO_VIFT_EVENTS_CORRELATION="${WORK}/rules.yaml" aoex vift events --correlate true --output json > "${WORK}/s.json";
+    aoex util assert --file "${WORK}/s.json" --path correlated --len 2;
+    aoex vift events --correlate true --window 30s --output json > "${WORK}/w.json";
+    aoex util assert --file "${WORK}/w.json" --path folded --eq 0
+- name: the-correlation-stands-over-the-stream
+  depends_on: [rules-of-ones-own]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh" AO_NOTIFY_BIN="${FIXTURES}/stand-in-ntfr.sh";
+    aoex vift events --correlate true --follow true --duration 7s > "${WORK}/follow.txt" 2> "${WORK}/follow.err" & follow=$!;
+    sleep 3;
+    aoex util write file --file "${WORK}/vcft-events.json" --text '{"events":[{"at":"2026-12-12T10:08:00Z","command":"stop container","target":"podman:///user/web","outcome":"failed","detail":"the engine does not answer","user":"bob"},{"at":"2026-12-12T10:07:00Z","command":"start container","target":"podman:///user/web","outcome":"failed","detail":"the engine does not answer","user":"bob"},{"at":"2026-12-12T10:01:00Z","command":"start container","target":"podman:///user/cache","outcome":"ok","detail":"","user":"bob"}]}';
+    wait "$follow";
+    aoex util check text --file "${WORK}/follow.txt" --contains 'opened ';
+    test "$(tail -n 1 "${WORK}/follow.txt" | cut -c1-7)" = 'updated' || { cat "${WORK}/follow.txt"; exit 1; };
+    aoex util check text --file "${WORK}/follow.txt" --contains '×4'
+- name: refused-before-a-member-is-asked
+  depends_on: [the-correlation-stands-over-the-stream]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex util check command --exit 1 --contains 'give --correlate true with them' -- aoex vift events --notify true;
+    aoex util check command --exit 1 --contains 'window soon' -- aoex vift events --correlate true --window soon;
+    aoex util check command --exit 1 --contains 'the rules /nowhere/rules.yaml' -- aoex vift events --correlate true --rules /nowhere/rules.yaml
+edges:
+- from: the-stand-in
+  to: many-events-are-one
+- from: many-events-are-one
+  to: one-correlated-event-with-its-events
+- from: one-correlated-event-with-its-events
+  to: one-notice-per-correlated-event
+- from: one-notice-per-correlated-event
+  to: rules-of-ones-own
+- from: rules-of-ones-own
+  to: the-correlation-stands-over-the-stream
+- from: the-correlation-stands-over-the-stream
+  to: refused-before-a-member-is-asked

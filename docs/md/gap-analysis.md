@@ -53,7 +53,7 @@ kind: analysis
 - Notification destinations (N1–N26): vift raises no events of its own yet, so its only notice is a run's — partial where the notifier ntfr has the destination, missing where ntfr lacks it.
 - User exits (UX1–UX9): the shared parser's exit points; every command is built; the exit points wrap each of them.
 - Run constraints (RC1–RC6): every command runs under wlen like every family's; graded as the fleet's shared layer.
-- Event correlation (EC1–EC6): missing — `events` merges the members' event records, it does not correlate them.
+- Event correlation (EC1–EC6): EC1–EC5 full, EC6 partial — `events --correlate true` folds the members' events with the fleet's correlator (rules, topology, a standing form, one notice per correlated event); a GUI view of the correlated events is not built.
 - Learning and fulfilment (LF): values, not grades; LF4, LF5 and LF7.1 with their evidence in §2.3.
 
 | Row | Capability | vift | VMware vCenter / Aria | Nutanix Prism | Proxmox VE | Cockpit | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
@@ -99,12 +99,12 @@ kind: analysis
 | RC4 | One enforcer for workflow steps and commands run on their own | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | RC5 | The limits visible with the work | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | RC6 | The end reason per step | **full** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC1 | Deduplication: repeated events of the same source/key become one event, with a count / first / last seen | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC2 | Rule-based grouping across sources and assets (match, key, time window) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC3 | Topology-aware root / symptom: a dependent's events grouped under the root cause | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC4 | Standing correlation over the live stream (not only a one-shot command) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC5 | One notification / ticket per correlated event, not per member | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| EC6 | Correlated events visible with their members: CLI and GUI view, drill-down to members | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC1 | Deduplication: repeated events of the same source/key become one event, with a count / first / last seen | **full** — `events --correlate true`: the same event repeated within its rule's window is one, with count, first and last seen | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC2 | Rule-based grouping across sources and assets (match, key, time window) | **full** — rules of the fleet's correlator (match, key, window) over both members' events and every asset; shipped rules, the setting `vift.events.correlation`, `--rules`, `--window` | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC3 | Topology-aware root / symptom: a dependent's events grouped under the root cause | **full** — a workload's events stand under its platform's, a platform's under its host's (root and symptoms), from the host register and the URIs | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC4 | Standing correlation over the live stream (not only a one-shot command) | **full** — `events --correlate true --follow true`: opened, updated, closed over the stream | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC5 | One notification / ticket per correlated event, not per member | **full** — `--notify true`: one notice `vift.events.correlated` per correlated event through ntfr, one dedup key, triggered, updated, resolved | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| EC6 | Correlated events visible with their members: CLI and GUI view, drill-down to members | **partial** — CLI: the correlated events with their members (`--id`, `--output json`); a GUI view is not built | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | | **Learning and fulfilment** (values, not grades) | |  |  |  |  |  |  |  |  |  |
 | LF1 | Concepts before a first run | **2** (the activity, its parameters) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | LF2.1 | GUI: list every VM and container of one host | not measured | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |

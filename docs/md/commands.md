@@ -132,6 +132,7 @@ aoex vift capacity --host host:pve9 --output json
 aoex vift add host --name kvm1 --address root@kvm1.example --asset serial:Supermicro:S123456 --label env=prod
 aoex vift show host --name kvm1
 aoex vift events --limit 20 --host host:kvm1
+aoex vift events --correlate true --notify true
 aoex vift search --text 'nginx ao02'
 aoex vift search --text 192.168.122.47
 aoex vift inventory --owner ao
@@ -166,6 +167,13 @@ aoex vift create container --container podman:///user/web --image docker.io/libr
 - The suite keeps no record of events: it asks `aoex vvft list events` and `aoex vcft list events`; what a member recorded is what is shown — its own operations with who asked and how they ended, and a libvirt platform's own events where `aoex vvft watch events` follows it.
 - `aoex vift events --follow true` prints those events, the oldest first, then every new one as it comes; both members are asked again every two seconds, until the command is stopped or `--duration` (30s, 5m, 2h) is over; `--output json` is one event per line.
 - A member that does not answer is named on stderr and in the JSON (`members`); the other's events are shown; no member answering exits 1.
+- `aoex vift events --correlate true` shows the events correlated by the fleet's correlator (family crlt): many events that are the same are one correlated event with its count, its first and its last time, its rule and its id.
+- The shipped rules: `failure` — what failed, was lost or stopped unexpectedly is one event per asset within 10 minutes, and the events of what depends on it stand under the root as its symptoms; `refused` — the same refusal (member, command, target) repeated within 10 minutes is one.
+- What depends on what: a VM or container on its platform, a platform and its workloads on their host (`host:<name>` — the register's host, else the host the URI names).
+- The rules are a file of the correlator's form: `--rules <file>`, else the setting `vift.events.correlation`, else `$AO_HOME/config/vift/correlation.yaml`, else the shipped ones; `--window 30s` sets every rule's window; an event no rule takes is shown as it is (rule `unmatched`).
+- `--id <id>` shows one correlated event with every event in it; `--output json` gives each correlated event with its `events`.
+- `aoex vift events --correlate true --follow true` keeps the correlation over the stream: a line `opened` when a correlated event begins, `updated` when an event joins it, `closed` when its window has passed.
+- `--notify true` tells the notifier (ntfr) once per correlated event — the notice `vift.events.correlated`, its dedup key the correlated event's id: triggered when it opens, updated when an event joins, resolved when it closes; an estate without a notifier is told nothing.
 
 ## The suite's compound cards (not built)
 

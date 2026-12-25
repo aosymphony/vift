@@ -50,7 +50,7 @@ impl Event {
         v
     }
     /// The line of the stream: time, member, outcome, command, target, detail.
-    fn line(&self) -> String {
+    pub(crate) fn line(&self) -> String {
         let detail = self.cell("detail");
         let head = format!("{}  {:<4}  {:<10}  {}  {}", self.at(), self.member, self.cell("outcome"), self.cell("command"), self.cell("target"));
         if detail.is_empty() {
@@ -96,7 +96,7 @@ pub fn duration_of(given: &str) -> Result<Option<Duration>, String> {
 }
 
 /// One member's newest events (`aoex <member> list events --limit n --output json`).
-fn ask(member: &'static str, n: usize) -> Result<Vec<Event>, String> {
+pub(crate) fn ask(member: &'static str, n: usize) -> Result<Vec<Event>, String> {
     let via = hosts::aoex();
     let (prog, pre) = via.split_first().ok_or("no program")?;
     let n = n.to_string();
@@ -210,6 +210,87 @@ pub fn run(m: &ArgMatches, output: &str) -> Result<bool, String> {
         return Err("no member answers — `aoex vift members` says which are installed here".into());
     }
     let shown: Vec<Event> = merged(lists.iter().map(|l| l.iter().filter(|e| passes(e)).cloned().collect()).collect()).into_iter().take(limit).collect();
+
+    // CORRELATED: many events that are the same are one (module correlate)
+    let correlate = m.try_get_one::<bool>("correlate").ok().flatten().copied().unwrap_or(false);
+    let notify = m.try_get_one::<bool>("notify").ok().flatten().copied().unwrap_or(false);
+    let (rules_given, window, id) = (one(m, "rules"), one(m, "window"), one(m, "id"));
+    if !correlate {
+        if notify || !rules_given.is_empty() || !window.is_empty() || !id.is_empty() {
+            return Err("--notify, --rules, --window and --id belong to the correlated events — give --correlate true with them".into());
+        }
+    } else {
+        use crate::correlate as co;
+        let (rules, from) = co::rules(&rules_given, &window)?;
+        let estate = co::Estate::here();
+        let members: Vec<Value> = MEMBERS.iter().map(|m| json!({ "family": m, "answered": !silent.iter().any(|(s, _)| s == m), "why": silent.iter().find(|(s, _)| s == m).map(|(_, w)| w.clone()) })).collect();
+        if !follow {
+            let (events, rows, skipped) = co::events_of(&shown, &estate);
+            let all = co::fold(&events, &rules, &estate, Some(chrono::Utc::now()), false);
+            let found: Vec<&crlt_lib::correlate::Correlated> = all.iter().filter(|c| id.is_empty() || c.id == id).collect();
+            if !id.is_empty() && found.is_empty() {
+                return Err(format!("--id {id}: no correlated event of this id among the newest {limit} events — `aoex vift events --correlate true` lists them"));
+            }
+            let mut told = 0;
+            if notify {
+                // one notice per correlated event a rule made, whatever its members
+                for c in found.iter().filter(|c| c.rule != "unmatched") {
+                    match co::tell(c, if c.state == crlt_lib::correlate::CorrState::Open { "trigger" } else { "resolve" }) {
+                        (true, _) => told += 1,
+                        (false, Some(why)) => eprintln!("aoex vift events: {} not notified: {why}", c.id),
+                        (false, None) => {}
+                    }
+                }
+            }
+            let folded = found.iter().filter(|c| c.count > 1).count();
+            let v = json!({ "correlated": found.iter().map(|c| co::json_of(c, &rows)).collect::<Vec<_>>(), "events": events.len(), "folded": folded, "skipped": skipped, "notified": told, "rules": from, "members": members });
+            let mut lines: Vec<String> = Vec::new();
+            for c in &found {
+                lines.push(co::line(c));
+                // one correlated event asked for: its members under it
+                if !id.is_empty() {
+                    lines.extend(c.members.iter().filter_map(|m| rows.get(m)).map(|r| format!("    {}", Event { member: MEMBERS.iter().copied().find(|x| r["member"] == *x).unwrap_or("vvft"), row: r.clone() }.line())));
+                }
+            }
+            let text = if found.is_empty() { "no event".to_string() } else { format!("{}\n{} event(s) in {} correlated event(s), {} of them of more than one event — rules: {from}", lines.join("\n"), events.len(), found.len(), folded) };
+            vift_lib_core::report(output, &v, &text);
+            return Ok(true);
+        }
+        // the standing form: the correlator kept over the stream
+        let mut standing = co::Standing::new(rules, estate, notify);
+        let say = |u: &crlt_lib::correlate::Update, rows: &std::collections::BTreeMap<String, Value>| {
+            if output == "json" {
+                println!("{}", json!({ "update": co::action_of(u).1, "event": co::json_of(u.event(), rows) }));
+            } else {
+                println!("{:<7}  {}", co::action_of(u).1, co::line(u.event()));
+            }
+        };
+        for u in standing.round(&shown, chrono::Utc::now()) {
+            say(&u, &standing.rows);
+        }
+        let mut seen: Vec<Seen> = lists.iter().map(|l| fresh(l, &Seen::default()).1).collect();
+        let until = stay.map(|d| Instant::now() + d);
+        loop {
+            use std::io::Write;
+            let _ = std::io::stdout().flush();
+            let left = until.map(|u| u.saturating_duration_since(Instant::now()));
+            if left.is_some_and(|l| l.is_zero()) {
+                return Ok(true);
+            }
+            std::thread::sleep(left.map_or(PAUSE, |l| l.min(PAUSE)));
+            let mut round: Vec<Vec<Event>> = Vec::new();
+            for (i, member) in MEMBERS.iter().enumerate() {
+                if let Ok(l) = ask(member, WINDOW) {
+                    let (new, after) = fresh(&l, &seen[i]);
+                    seen[i] = after;
+                    round.push(new.into_iter().filter(|e| passes(e)).collect());
+                }
+            }
+            for u in standing.round(&merged(round), chrono::Utc::now()) {
+                say(&u, &standing.rows);
+            }
+        }
+    }
 
     if !follow {
         let members: Vec<Value> = MEMBERS.iter().map(|m| json!({ "family": m, "answered": !silent.iter().any(|(s, _)| s == m), "why": silent.iter().find(|(s, _)| s == m).map(|(_, w)| w.clone()) })).collect();

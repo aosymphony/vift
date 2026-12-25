@@ -102,6 +102,73 @@ fn the_events_of_both_members_stand_in_one_stream() {
     }
 }
 
+// tests: events
+#[test]
+fn the_events_correlated_are_one_per_cause_with_one_notice() {
+    let e = Estate::new();
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("platforms.json"), r#"{"platforms":[{"uri":"libvirt+ssh://kvm1/system","name":"kvm1-libvirt","kind":"vm","node":""},{"uri":"podman:///user","name":"kvm1-podman","kind":"container","node":""}]}"#).unwrap();
+    // vvft: a start refused three times, the platform of kvm1 lost and a VM on it stopped unexpectedly; vcft: a container on kvm1 failed, one started
+    std::fs::write(
+        dir.path().join("vvft-events.json"),
+        r#"{"events":[{"at":"2026-12-12T10:06:00Z","command":"watch events","target":"libvirt+ssh://kvm1/system/web01","outcome":"unexpected","detail":"lifecycle: Stopped Failed","user":"aoadm","source":"platform"},{"at":"2026-12-12T10:05:00Z","command":"watch events","target":"libvirt+ssh://kvm1/system","outcome":"lost","detail":"the stream ended","user":"aoadm","source":"platform"},{"at":"2026-12-12T10:04:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"},{"at":"2026-12-12T10:02:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"},{"at":"2026-12-12T10:00:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"}]}"#,
+    )
+    .unwrap();
+    std::fs::write(dir.path().join("vcft-events.json"), r#"{"events":[{"at":"2026-12-12T10:07:00Z","command":"start container","target":"podman:///user/web","outcome":"failed","detail":"the engine does not answer","user":"bob"},{"at":"2026-12-12T10:01:00Z","command":"start container","target":"podman:///user/cache","outcome":"ok","detail":"","user":"bob"}]}"#).unwrap();
+    assert!(stand_in(&e, &["add", "host", "--name", "kvm1", "--connection", "kvm1-podman"], dir.path()).status.success());
+    // a stand-in of the notifier: every notice a line of its file
+    let told = dir.path().join("told");
+    let ntfr = dir.path().join("ntfr.sh");
+    std::fs::write(&ntfr, format!("#!/bin/sh\necho \"$*\" >> {}\necho '{{\"delivered\":[]}}'\n", told.display())).unwrap();
+    std::fs::set_permissions(&ntfr, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    let run = |args: &[&str]| e.cmd(args).env("AO_VIFT_AOEX", concat!(env!("CARGO_MANIFEST_DIR"), "/../specs/test/cli/fixtures/stand-in-aoex.sh")).env("STAND_IN", dir.path()).env("AO_NOTIFY_BIN", &ntfr).output().unwrap();
+    // seven events, three correlated events: the refusal ×3 (EC1), the host's failure with its three members across both members (EC2, EC3), the start that no rule takes
+    let o = run(&["events", "--correlate", "true", "--output", "json"]);
+    assert!(o.status.success(), "{}", text(&o));
+    let v = json(&o);
+    let all = v["correlated"].as_array().unwrap();
+    assert_eq!((v["events"].as_u64(), all.len(), v["folded"].as_u64(), v["rules"].as_str()), (Some(7), 3, Some(2), Some("shipped")), "{v}");
+    let refused = all.iter().find(|c| c["rule"] == "refused").unwrap();
+    assert_eq!((refused["count"].as_u64(), refused["first_seen"].as_str(), refused["last_seen"].as_str()), (Some(3), Some("2026-12-12T10:00:00Z"), Some("2026-12-12T10:04:00Z")));
+    let failure = all.iter().find(|c| c["rule"] == "failure").unwrap();
+    assert_eq!(failure["count"], 3);
+    assert_eq!(failure["root"], "libvirt+ssh://kvm1/system", "the lost platform is the root of what failed on its host's platforms: {failure}");
+    let members: Vec<&str> = failure["events"].as_array().unwrap().iter().map(|r| r["member"].as_str().unwrap()).collect();
+    assert_eq!(members, ["vvft", "vvft", "vcft"], "the members' events with it, of both members");
+    assert!(told.metadata().is_err(), "nobody is told without --notify true");
+    // for a person, and one correlated event with every event in it (EC6)
+    let t = text(&run(&["events", "--correlate", "true"]));
+    assert!(t.contains("×3") && t.contains("7 event(s) in 3 correlated event(s), 2 of them of more than one event — rules: shipped"), "{t}");
+    let id = refused["id"].as_str().unwrap();
+    let t = text(&run(&["events", "--correlate", "true", "--id", id]));
+    assert_eq!(t.lines().filter(|l| l.starts_with("    2026-12-12T10:0") && l.contains("start vm")).count(), 3, "{t}");
+    let o = run(&["events", "--correlate", "true", "--id", "no-such-id"]);
+    assert!(o.status.code() == Some(1) && text(&o).contains("no correlated event of this id"), "{}", text(&o));
+    // one notice per correlated event a rule made — two, not seven (EC5)
+    let o = run(&["events", "--correlate", "true", "--notify", "true", "--output", "json"]);
+    assert_eq!(json(&o)["notified"], 2, "{}", text(&o));
+    let lines = std::fs::read_to_string(&told).unwrap();
+    assert_eq!(lines.lines().count(), 2, "{lines}");
+    assert!(lines.lines().all(|l| l.starts_with("send ") && l.contains("vift.events.correlated") && l.contains("vift.events:")), "{lines}");
+    // a rule of one's own and a window for every rule
+    let rules = dir.path().join("rules.yaml");
+    std::fs::write(&rules, "rules:\n  - name: by-member\n    key: [member]\n    window: 1h\n").unwrap();
+    let v = json(&run(&["events", "--correlate", "true", "--rules", rules.to_str().unwrap(), "--output", "json"]));
+    assert_eq!(v["correlated"].as_array().unwrap().iter().map(|c| (c["key"]["member"].as_str().unwrap(), c["count"].as_u64().unwrap())).collect::<Vec<_>>(), [("vcft", 2), ("vvft", 5)], "{v}");
+    let v = json(&run(&["events", "--correlate", "true", "--window", "30s", "--output", "json"]));
+    assert_eq!(v["folded"], 1, "30 seconds: the refusals two minutes apart are three, the failures a minute apart stay under their root only where one follows within it: {v}");
+    // the standing form (EC4): what is there opens, then the stream ends with its time
+    let o = run(&["events", "--correlate", "true", "--follow", "true", "--duration", "1s"]);
+    assert!(o.status.success(), "{}", text(&o));
+    assert!(String::from_utf8_lossy(&o.stdout).lines().filter(|l| l.starts_with("opened ") || l.starts_with("updated") || l.starts_with("closed ")).count() >= 2, "{}", text(&o));
+    // refused before anything is asked
+    for (argv, why) in [(vec!["events", "--notify", "true"], "give --correlate true with them"), (vec!["events", "--correlate", "true", "--window", "soon"], "--window soon"), (vec!["events", "--correlate", "true", "--rules", "/nowhere/rules.yaml"], "the rules /nowhere/rules.yaml")] {
+        let o = run(&argv);
+        assert_eq!(o.status.code(), Some(1), "{argv:?}: {}", text(&o));
+        assert!(text(&o).contains(why), "{argv:?}: {}", text(&o));
+    }
+}
+
 #[test]
 fn info_lists_every_command_with_its_phase() {
     let e = Estate::new();

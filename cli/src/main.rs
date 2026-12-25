@@ -18,6 +18,7 @@
 use std::path::Path;
 use std::process::ExitCode;
 
+pub mod correlate;
 pub mod events;
 pub mod hosts;
 
