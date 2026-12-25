@@ -7,7 +7,7 @@
 //! |---|---|
 //! | list, show, check, inventory, capacity, events, search, advise, report, members, info, docs, config, get | read |
 //! | drain host, undrain host, balance hosts, watch events | operate |
-//! | create vm, create container (the member checks its own again), create placement-rule, delete placement-rule, set policy, delete policy | change |
+//! | create placement-rule, delete placement-rule, set policy, delete policy; create vm, create container are handed to the member, which checks its own command | change |
 //! | add host, update host, remove host, onboard host, retire host, define estate, delete estate | configure |
 //!
 //! FOUR EYES (an approval by a second person, `--approval <id>`): emptying,
