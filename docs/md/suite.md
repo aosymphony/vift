@@ -32,7 +32,7 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 | vvft | product | a product of the suite (vm) | 117 |
 | vcft | product | a product of the suite (container) | 138 |
 | vift | own | the suite's own commands | 34 |
-| estm | substrate | the estate inventory vift's search and capacity answer from, and vvft and vcft write their VMs and containers into | 13 |
+| estm | substrate | the estate inventory vift's search and capacity answer from, and vvft and vcft write their VMs and containers into | 20 |
 
 ## Commands by task
 
