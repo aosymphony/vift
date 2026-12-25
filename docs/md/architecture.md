@@ -46,6 +46,11 @@ kind: architecture
 
 - Every operation is gated by one permission, the same on CLI, REST and GUI: read, change, operate, configure, provider-admin, provider-operator, approve, and console for interactive access (operate until the console permission exists).
 - The scope of a grant is `ao:vift:<object-kind>:<uri>`, so a grant can be narrowed to a host, a platform or a label.
+- The suite's own commands need: read — `list`, `show`, `check`, `inventory`, `capacity`, `events`, `search`, `advise`, `report`, `members`, `info`, `docs`, `config`, `get`.
+- operate — `drain host`, `undrain host`, `balance hosts`, `watch events`.
+- change — `create vm`, `create container` (the member checks its own command again), `create placement-rule`, `delete placement-rule`, `set policy`, `delete policy`.
+- configure — `add host`, `update host`, `remove host`, `onboard host`, `retire host`, `define estate`, `delete estate`.
+- Both syntax orders need the same (`host add` is `add host`); a command a member runs is checked again by the member with its own table.
 - Destructive operations on workloads labelled env=prod need an approval by a second person.
 - Append-only records (events, the audit of power operations, runs) have no update and no delete.
 

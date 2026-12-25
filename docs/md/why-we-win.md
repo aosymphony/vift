@@ -32,7 +32,7 @@ Each claim with the rows of [gap-analysis.md](./gap-analysis.md) that carry it, 
 | The suite composes AO's other products | S5 of the suite's analysis | backup through prot, the BMC client of prvd, the inventory of estm, the asset of asum | not a row of the comparison |
 
 - Where vift leads: an approval by a second person on a production host in the product itself (V8), and AO's own workloads listed with their owner (V9).
-- Where vift is behind: host onboarding as one workflow (V7), rights per operation and scope for the suite's own commands (V10), desired-state apply (V11).
+- Where vift is behind: host onboarding is proven against a stand-in only (V7), grants narrowed to a host, a platform or a label are not proven for the suite's own commands (V10), desired-state apply (V11).
 - A grade with ‡ rests on the vendor's documented scope and was not checked again; no product was installed or tried.
 
 ## Where it stands

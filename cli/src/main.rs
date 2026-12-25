@@ -22,6 +22,7 @@ pub mod correlate;
 pub mod events;
 pub mod hosts;
 pub mod onboard;
+pub mod rights;
 pub mod watch;
 
 use clap::{Arg, ArgMatches, Command};
@@ -276,12 +277,13 @@ pub fn main() -> ExitCode {
             core::refuse_unbuilt(&FAMILY, &path, c);
         }
     }
-    // FOUR EYES on a production host (the add-on's commands): checked here,
-    // the shared parser's own check then has nothing left to do
-    if HANDLER.get().is_some() && needs_approval(&argv, &hosts::read().unwrap_or_default()) {
-        let card = |_: &[String], _: &[String]| Some("permission: run\nfour-eyes: true\n".to_string());
-        command_spec::access::gate_shaped("vift", &card, &command_spec::command_path::ClapShape(&tree()));
-    }
+    // THE COMMAND LINE IS CHECKED with what each operation needs (its
+    // permission, module rights; four eyes for the add-on's commands on a
+    // production host) — here, with the command as vift's own parser reads
+    // it; the shared parser's own check then has nothing left to do
+    let four_eyes = HANDLER.get().is_some() && needs_approval(&argv, &hosts::read().unwrap_or_default());
+    let card = |words: &[String], _: &[String]| Some(rights::card(words, four_eyes));
+    command_spec::access::gate_shaped("vift", &card, &command_spec::command_path::ClapShape(&tree()));
     let cli = command_spec::clap_bridge::parse_nested_help::<Cli>();
     if run(&cli.0) {
         ExitCode::SUCCESS
