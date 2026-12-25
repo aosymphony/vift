@@ -143,6 +143,8 @@ const REPORT_SUBS: &[Cmd] = &[Cmd { name: "estates", about: "Per estate and host
 const DEFINE_SUBS: &[Cmd] = &[Cmd { name: "estate", about: "Name another estate and how its aoex is reached, for search and report across estates", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_NAME, VIA, DRY, OUTPUT], subs: &[] }];
 
 /// What a placement rule is (the long help of its commands).
+/// What `check placement` is (its long help).
+const CHECK_PLACEMENT_LONG: &str = "Without --workload: every placement rule is held against where everything runs now (the inventory's workloads); a must rule that does not hold is exit 1, `aoex vift balance hosts` mends it. With --workload <name> --host host:<name> (and --kind, --label): a workload that is not there yet is held to the rules on the host it would run on — a must rule that forbids it is exit 1 with its words, a should rule is said and does not forbid, a rule that is not about it is not asked. `aoex vift create vm` and `aoex vift create container` ask this before they hand the call to the member: a new VM or container a must rule forbids on its platform's host is refused and nothing is made; `aoex vift advise placement` ranks the hosts where it may run. Enterprise edition (vift.enterprise).";
 const RULE_LONG: &str = "A placement rule says which workloads stay on different hosts (apart), which stay on one host (together), which run only on some hosts (on) and which never run on some (off). A must rule is never broken by a move of this suite: `drain host`, `balance hosts` and `advise placement` keep it. A should rule is kept where another host does. A rule moves nothing by itself: `check placement` names what breaks it now, `balance hosts` mends it. Comes with the closed source add-on vift.enterprise; without it the command answers E501 not_in_edition.";
 
 const BALANCE_SUBS: &[Cmd] = &[Cmd {
@@ -156,7 +158,11 @@ const BALANCE_SUBS: &[Cmd] = &[Cmd {
 
 const DELETE_SUBS: &[Cmd] = &[Cmd { name: "placement-rule", about: "Delete a placement rule; nothing moves", long: RULE_LONG, phase: 0, flags: &[RULE_NAME, DRY, OUTPUT], subs: &[] }, Cmd { name: "estate", about: "Delete an estate: it is taken out of search and report across estates", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_NAME, DRY, OUTPUT], subs: &[] }];
 
-const CHECK_SUBS: &[Cmd] = &[Cmd { name: "placement", about: "Check that every placement rule holds where everything runs now; exit 1 when a must rule does not", long: RULE_LONG, phase: 0, flags: &[OUTPUT], subs: &[] }, Cmd { name: "host", about: "Check that a host answers on each of its connections", long: "", phase: 0, flags: &[NAME, OUTPUT], subs: &[] }];
+const WOULD_WORKLOAD: Flag = Flag { long: "workload", value: "WORKLOAD", takes: Takes::One, help: "a workload that is not there yet, by the name it would get: would it hold the rules on --host; empty = every rule where everything runs now" };
+const WOULD_KIND: Flag = Flag { long: "kind", value: "KIND", takes: Takes::One, help: "with --workload: vm, container or pod; empty = vm" };
+const WOULD_HOST: Flag = Flag { long: "host", value: "HOST", takes: Takes::One, help: "with --workload: the host it would run on (host:<name>)" };
+const WOULD_LABEL: Flag = Flag { long: "label", value: "LABEL", takes: Takes::Many, help: "with --workload: a label it would carry (k=v), for the rules that name workloads by label; repeatable" };
+const CHECK_SUBS: &[Cmd] = &[Cmd { name: "placement", about: "Check that every placement rule holds where everything runs now — or would hold for a new workload on a host; exit 1 when a must rule does not", long: CHECK_PLACEMENT_LONG, phase: 0, flags: &[WOULD_WORKLOAD, WOULD_KIND, WOULD_HOST, WOULD_LABEL, OUTPUT], subs: &[] }, Cmd { name: "host", about: "Check that a host answers on each of its connections", long: "", phase: 0, flags: &[NAME, OUTPUT], subs: &[] }];
 
 const MEMBERS: &[Member] = &[
     Member { code: "vvft", title: "FT VM virtualisation", discipline: "vm" },
@@ -273,6 +279,12 @@ mod tests {
             &[("name", Takes::Must), ("address", Takes::One), ("connection", Takes::Many), ("asset", Takes::One), ("label", Takes::Many), ("platform", Takes::Many), ("engine", Takes::Many), ("steps", Takes::One), ("dry-run", Takes::Switch), ("output", Takes::One)],
             &["--name", "kvm1", "--address", "root@kvm1.example", "--platform", "libvirt+ssh://kvm1/system", "--platform", "libvirt+ssh://kvm1/session", "--engine", "podman://kvm1", "--steps", "register,check", "--dry-run", "true"],
         );
+    }
+
+    // tests: check placement
+    #[test]
+    fn check_placement_takes_a_workload_that_is_not_there_yet() {
+        built("check placement", &[("workload", Takes::One), ("kind", Takes::One), ("host", Takes::One), ("label", Takes::Many), ("output", Takes::One)], &["--workload", "web3", "--kind", "vm", "--host", "host:kvm2", "--label", "tier=web"]);
     }
 
     #[test]

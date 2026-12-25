@@ -386,6 +386,18 @@ fn create(argv: &[String]) -> Option<ExitCode> {
             return Some(ExitCode::from(2));
         }
     };
+    // THE PLACEMENT RULES ARE ASKED FIRST (the add-on): a must rule that
+    // forbids the new workload on its platform's host refuses it — nothing
+    // is handed over; a should rule is said and the call goes on
+    if let Some(h) = HANDLER.get() {
+        match would_hold(*h, kind, &target) {
+            Ok(said) => said.iter().for_each(|l| eprintln!("aoex vift create {kind}: {l}")),
+            Err(why) => {
+                eprintln!("aoex vift create {kind}: {why}");
+                return Some(ExitCode::from(1));
+            }
+        }
+    }
     // the member names the new object by its own word: <platform-uri>/<name> (vvft --vm, vcft --container)
     let mut a = vec![member.to_string(), "create".into(), object.into(), format!("--{object}"), target];
     a.extend(rest);
@@ -397,6 +409,44 @@ fn create(argv: &[String]) -> Option<ExitCode> {
             ExitCode::from(1)
         }
     })
+}
+
+/// The host a new workload would run on: the register's host that holds
+/// its platform (by a connection, its name or its address), else the host
+/// the platform's URI names; empty where it names none (`podman:///user`).
+pub fn host_of_platform(platform: &str, registered: &[hosts::Host], platforms: &[serde_json::Value]) -> String {
+    let row = platforms.iter().find(|p| p["uri"].as_str() == Some(platform));
+    let at = hosts::host_part(platform);
+    for h in registered {
+        let address = hosts::host_part(&h.address);
+        if row.is_some_and(|p| hosts::on_host(p, h)) || (!at.is_empty() && (at == h.name || (!address.is_empty() && at == address))) {
+            return h.name.clone();
+        }
+    }
+    row.and_then(|p| p["node"].as_str()).filter(|n| !n.is_empty()).map(str::to_string).unwrap_or(at)
+}
+
+/// WOULD THE NEW WORKLOAD HOLD THE PLACEMENT RULES where it is made: the
+/// add-on's `check placement --workload … --host …`. Ok: what the should
+/// rules say against it (the call goes on); Err: a must rule forbids it.
+/// A platform whose host is not known is not judged — no rule names it.
+fn would_hold(h: Handler, kind: &str, target: &str) -> Result<Vec<String>, String> {
+    let Some((platform, name)) = target.rsplit_once('/').filter(|(p, n)| !n.is_empty() && p.contains("://")) else {
+        return Ok(Vec::new());
+    };
+    let host = host_of_platform(platform, &hosts::read().unwrap_or_default(), &hosts::platform_rows().unwrap_or_default());
+    if host.is_empty() {
+        return Ok(Vec::new());
+    }
+    let argv = ["aoex-vift", "check", "placement", "--workload", name, "--kind", kind, "--host", host.as_str()];
+    let m = tree().try_get_matches_from(argv).map_err(|e| format!("the placement rules could not be asked: {e}"))?;
+    let (path, sm) = chosen(&m);
+    let a = h(&path, sm).map_err(|e| format!("the placement rules could not be asked: {e}"))?;
+    let words = |k: &str| a.json[k].as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(str::to_string).collect::<Vec<_>>();
+    if !a.ok {
+        return Err(format!("{name} may not be made on host:{host} — {} — `aoex vift advise placement --name {name}` ranks the hosts where it may run", words("must").join("; ")));
+    }
+    Ok(words("should").into_iter().map(|w| format!("{name} on host:{host}: {w} (a should rule — it is made)")).collect())
 }
 
 fn output(m: &ArgMatches) -> String {
@@ -606,6 +656,19 @@ fn gen_specs_cli(out: &Path) -> bool {
 
 #[cfg(test)]
 mod tests {
+    // tests: create vm, create container
+    #[test]
+    fn a_new_workloads_host_is_the_registers_or_the_uris() {
+        let kvm1 = hosts::Host { name: "kvm1".into(), address: "root@kvm1.example".into(), connections: vec!["kvm1-podman".into()], ..hosts::Host::default() };
+        let rows = [serde_json::json!({ "uri": "podman:///user", "name": "kvm1-podman", "node": "" }), serde_json::json!({ "uri": "pve://pve1:8006", "name": "pve1", "node": "pve-node-a" })];
+        let reg = [kvm1];
+        assert_eq!(host_of_platform("podman:///user", &reg, &rows), "kvm1", "by the host's connection");
+        assert_eq!(host_of_platform("libvirt+ssh://kvm1.example/system", &reg, &rows), "kvm1", "by its address");
+        assert_eq!(host_of_platform("libvirt+ssh://kvm2/system", &reg, &rows), "kvm2", "the host the URI names");
+        assert_eq!(host_of_platform("pve://pve1:8006", &reg, &rows), "pve-node-a", "the inventory's node");
+        assert_eq!(host_of_platform("podman:///system", &[], &[]), "", "no host named: not judged");
+    }
+
     use super::*;
 
     // tests: create vm, create container

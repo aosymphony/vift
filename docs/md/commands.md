@@ -109,7 +109,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `create` | `placement-rule` | execute | Say which workloads stay apart or together, or which hosts they run on or keep off (vift.enterprise) | built |
 | `delete` | `placement-rule` | execute | Delete a placement rule; nothing moves (vift.enterprise) | built |
 | `list` | `placement-rules` | execute | List the placement rules (vift.enterprise) | built |
-| `check` | `placement` | execute | Check that every placement rule holds where everything runs now (vift.enterprise) | built |
+| `check` | `placement` | execute | Check that every placement rule holds where everything runs now — or would hold for a new workload on a host (vift.enterprise) | built |
 | `list` | `estates` | execute | List the estates search and report reach, and the hosts drained or retired here (vift.enterprise) | built |
 | `search` | `estates` | execute | Find VMs and containers in several estates at once, each row with its estate (vift.enterprise) | built |
 | `report` | `estates` | execute | Per estate and host: the VMs, the containers, the capacity given and free, the hosts draining or retired (vift.enterprise) | built |
@@ -168,6 +168,8 @@ aoex vift create container --container podman:///user/web --image docker.io/libr
 - Whose a workload is, its owner field says: the label `ao.owner=<family>` or the owner `ao` (`aoex estm set owner --owner ao`) is AO's; every other owner is a customer's, whatever the class; a row that names no owner is AO's by its class (infra, service).
 - Every row of `inventory` carries `owned_by` (ao, customer), `owner_shown` and `owner_from` (label, owner, class); the table's columns OWNER and WHOSE show them; the JSON counts both (`owners`).
 - `search --text` finds a VM by an address it has inside: a running libvirt VM's addresses are collected with its node (the network's leases, else the host's ARP table), a family's row carries its own (`addresses` in the JSON).
+- `aoex vift check placement --workload web3 --kind vm --host host:kvm2` holds a workload that is not there yet to the placement rules on the host it would run on: a must rule that forbids it is exit 1 with its words, a should rule is said, a rule that is not about it is not asked (`--label k=v` for the rules that name workloads by label).
+- `aoex vift create vm` and `aoex vift create container` ask this before they hand the call to the member (with vift.enterprise): the host is the register's host that holds the platform, else the host the platform's URI names; a new VM or container a must rule forbids there is refused with exit 1 and nothing is made; a should rule is said and it is made; a platform that names no host is not judged.
 - `aoex vift onboard host --name kvm1 --address root@kvm1.example --platform libvirt+ssh://kvm1/system --engine podman://kvm1` takes a host under management in one run, six steps in their order, each a command that exists on its own.
 - register: `aoex vift add host` with the address, labels and asset given; a host under management already is passed over.
 - check: `aoex vift check host` — its address answers.
