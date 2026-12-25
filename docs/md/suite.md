@@ -61,7 +61,7 @@ The tasks are the suite's one grouping: `aoex vift`, the view Commands by task a
 | Find and report | vvft | docs · info |
 | Find and report | vcft | docs · info |
 | Find and report | vift | define estate · delete estate · docs · events · info · inventory · list estates · members · report estates · search estates |
-| Find and report | estm | check classes · import findings · import registry · list containers · list security · list vms · list workloads |
+| Find and report | estm | check classes · import findings · import registry · list changes · list containers · list coverage · list security · list vms · list workloads · set label · set owner · show container · show history · show vm |
 | Configure | vvft | check · config · delete policy · get policy · set policy |
 | Configure | vcft | check · config · delete policy · get policy · set policy |
 | Configure | vift | config · delete policy · get policy · set policy |
