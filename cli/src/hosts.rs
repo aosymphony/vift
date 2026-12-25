@@ -226,6 +226,24 @@ fn change<T>(f: impl FnOnce(&mut Vec<Host>) -> Result<T, String>) -> Result<T, S
     Ok(out)
 }
 
+/// Bind connections (platforms and engines by their names) to a host: the
+/// ones it does not hold yet are added; how many it holds then.
+pub fn connect(name: &str, connections: &[String]) -> Result<usize, String> {
+    change(|hosts| {
+        let h = hosts.iter_mut().find(|h| h.name == name).ok_or_else(|| unknown(name))?;
+        let before = h.connections.len();
+        for c in connections {
+            if !h.connections.contains(c) {
+                h.connections.push(c.clone());
+            }
+        }
+        if h.connections.len() != before {
+            h.updated = now();
+        }
+        Ok(h.connections.len())
+    })
+}
+
 fn now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
@@ -367,6 +385,7 @@ pub fn run(path: &str, m: &ArgMatches) -> Option<Result<Done, String>> {
         "list hosts" => list(m),
         "show host" => show(m),
         "check host" => check(m),
+        "onboard host" => crate::onboard::run(m),
         "list platforms" => platforms(m),
         "show platform" => platform(m),
         "inventory" => workloads(m),

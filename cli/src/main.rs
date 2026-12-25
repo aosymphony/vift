@@ -21,6 +21,7 @@ use std::process::ExitCode;
 pub mod correlate;
 pub mod events;
 pub mod hosts;
+pub mod onboard;
 pub mod watch;
 
 use clap::{Arg, ArgMatches, Command};

@@ -218,6 +218,67 @@ fn what_a_platform_said_is_marked_and_filtered_by_its_source() {
     assert!(o.status.code() == Some(1) && text(&o).contains("--source elsewhere"), "{}", text(&o));
 }
 
+// tests: onboard host
+#[test]
+fn onboard_host_runs_the_six_steps_and_stops_at_the_one_that_fails() {
+    let e = Estate::new();
+    let dir = tempfile::tempdir().unwrap();
+    // something that answers at the host's address
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("127.0.0.1:{}", listener.local_addr().unwrap().port());
+    std::fs::write(dir.path().join("platforms.json"), r#"{"platforms":[{"uri":"podman://kvm1","name":"kvm1-engine","kind":"container","connected":true,"node":""}]}"#).unwrap();
+    let call = ["onboard", "host", "--name", "kvm1", "--address", &address, "--label", "env=test", "--platform", "libvirt+ssh://kvm1/system", "--engine", "podman://kvm1", "--output", "json"];
+    // a dry run says every step and its commands, and changes nothing
+    let dry: Vec<&str> = call.iter().copied().chain(["--dry-run", "true"]).collect();
+    let o = stand_in(&e, &dry, dir.path());
+    assert!(o.status.success(), "{}", text(&o));
+    let v = json(&o);
+    assert_eq!(v["steps"].as_array().unwrap().iter().map(|s| (s["step"].as_str().unwrap(), s["outcome"].as_str().unwrap())).collect::<Vec<_>>(), [("register", "would"), ("check", "would"), ("discover", "would"), ("ingest", "would"), ("probe", "would"), ("monitor", "would")]);
+    assert_eq!(v["steps"][3]["calls"][0], "aoex vvft add platform --platform libvirt+ssh://kvm1/system --name kvm1-libvirt --label env=test");
+    assert!(dir.path().join("calls").metadata().is_err(), "a dry run calls nobody");
+    assert!(text(&stand_in(&e, &["list", "hosts"], dir.path())).contains("no host"), "and registers nothing");
+    // a step that fails ends the run: the discovery is refused, the rest is not run, the host stays registered
+    std::fs::write(dir.path().join("discover-fails"), "").unwrap();
+    let o = stand_in(&e, &call, dir.path());
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    let v = json(&o);
+    assert_eq!(v["steps"].as_array().unwrap().iter().map(|s| s["outcome"].as_str().unwrap()).collect::<Vec<_>>(), ["ok", "ok", "failed", "not run", "not run", "not run"], "{v}");
+    assert!(v["steps"][2]["detail"].as_str().unwrap().contains("the host does not take the key"));
+    // the same call again: the host is passed over, the platform is registered, the engine the inventory lists keeps its name, both are bound and probed, monitoring is told
+    std::fs::remove_file(dir.path().join("discover-fails")).unwrap();
+    std::fs::remove_file(dir.path().join("calls")).unwrap();
+    let o = stand_in(&e, &call, dir.path());
+    assert!(o.status.success(), "{}", text(&o));
+    let v = json(&o);
+    assert_eq!(v["ok"], true);
+    assert_eq!(v["steps"].as_array().unwrap().iter().map(|s| s["outcome"].as_str().unwrap()).collect::<Vec<_>>(), ["ok"; 6], "{v}");
+    assert!(v["steps"][0]["detail"].as_str().unwrap().contains("under management already"));
+    assert!(v["steps"][3]["detail"].as_str().unwrap().contains("podman://kvm1 is in the inventory already (kvm1-engine)"), "{v}");
+    let calls = std::fs::read_to_string(dir.path().join("calls")).unwrap();
+    for c in ["disc discover connections ssh --host 127.0.0.1 --apply true --output json", "vvft add platform --platform libvirt+ssh://kvm1/system --name kvm1-libvirt --label env=test", "vvft probe platform --platform libvirt+ssh://kvm1/system --output json", "vcft probe engine --engine podman://kvm1 --output json"] {
+        assert!(calls.lines().any(|l| l == c), "{c}: {calls}");
+    }
+    assert!(calls.lines().any(|l| l.starts_with("disc export moni --output-file ") && l.ends_with("/moni/assets.json")), "{calls}");
+    assert!(!calls.contains("vcft add engine"), "an engine of the inventory is not registered again: {calls}");
+    let shown = json(&stand_in(&e, &["show", "host", "--name", "kvm1", "--output", "json"], dir.path()));
+    assert_eq!(shown["connections"], serde_json::json!(["kvm1-libvirt", "kvm1-engine"]), "{shown}");
+    // a platform that does not run fails the probe; monitoring is not told
+    std::fs::write(dir.path().join("vm-platform-state"), "stopped").unwrap();
+    let o = stand_in(&e, &["onboard", "host", "--name", "kvm1", "--platform", "libvirt+ssh://kvm1/system", "--steps", "probe,monitor", "--output", "json"], dir.path());
+    assert_eq!(o.status.code(), Some(1));
+    let v = json(&o);
+    assert_eq!(v["steps"].as_array().unwrap().iter().map(|s| s["outcome"].as_str().unwrap()).collect::<Vec<_>>(), ["skipped", "skipped", "skipped", "skipped", "failed", "not run"], "{v}");
+    assert!(v["steps"][4]["detail"].as_str().unwrap().contains("libvirt+ssh://kvm1/system: stopped"));
+    // for a person; refused before anything is done
+    let t = text(&stand_in(&e, &["onboard", "host", "--name", "kvm2", "--dry-run", "true"], dir.path()));
+    assert!(t.contains("DRY RUN — host:kvm2 would be taken under management") && t.contains("discover  skipped  host:kvm2 has no address to discover over") && t.contains("ingest    skipped  no --platform and no --engine named"), "{t}");
+    for (argv, why) in [(vec!["onboard", "host", "--name", "kvm3", "--steps", "fly"], "--steps fly"), (vec!["onboard", "host", "--name", "kvm3", "--platform", "kvm3"], "an endpoint URI")] {
+        let o = stand_in(&e, &argv, dir.path());
+        assert!(o.status.code() == Some(1) && text(&o).contains(why), "{argv:?}: {}", text(&o));
+    }
+    assert!(!text(&stand_in(&e, &["list", "hosts"], dir.path())).contains("kvm3"));
+}
+
 #[test]
 fn info_lists_every_command_with_its_phase() {
     let e = Estate::new();

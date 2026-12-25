@@ -13,6 +13,12 @@ case "$*" in
   'vvft update host'*) echo '{"ok": true}' ;;
   'vvft watch events --platform pve://'*) echo 'VVFT1042E only a libvirt platform is followed; the event log of pve is not read' >&2; exit 1 ;;
   v[vc]ft' watch events '*) sleep 1 ;;
+  # onboarding: the discovery, the members' registration and probe, monitoring's register
+  'disc discover connections ssh'*) [ -e "$STAND_IN/discover-fails" ] && { echo 'DISC1203E ssh: the host does not take the key' >&2; exit 1; }; echo '{"host": "kvm1", "services": 3, "applied": true}' ;;
+  'vvft add platform'*|'vcft add engine'*) echo '{"ok": true}' ;;
+  'vvft probe platform'*) echo "{\"platforms\": [{\"platform\": \"$5\", \"state\": \"$(cat "$STAND_IN/vm-platform-state" 2> /dev/null || echo running)\"}]}" ;;
+  'vcft probe engine'*) echo "{\"engines\": [{\"engine\": \"$5\", \"state\": \"running\"}]}" ;;
+  'disc export moni'*) echo '4 row(s) written' ;;
   'vvft list events'*) cat "$STAND_IN/vvft-events.json" 2> /dev/null || { echo 'vvft is not installed here' >&2; exit 1; } ;;
   'vcft list events'*) cat "$STAND_IN/vcft-events.json" 2> /dev/null || { echo 'vcft is not installed here' >&2; exit 1; } ;;
   'asum show --code dc:kvm1-u12 '*|'asum show --serial Supermicro:S1 '*|'asum show --id 7f3a9c2e1b4d '*|'asum show --id 7f3a9c2e1b4d5e6f '*) cat "$STAND_IN/asset.json" ;;

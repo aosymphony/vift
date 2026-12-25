@@ -82,6 +82,13 @@ const HOST_WRITE: &[Flag] = &[NAME, ADDRESS, CONNECTION, ASSET, LABEL, OUTPUT];
 /// What a host is (the long help of the host commands).
 const HOST_LONG: &str = "A host is a machine under management — bare metal or itself a VM — with its connections and labels. One host commonly runs a hypervisor and an OCI engine at once; both members name it host:<name>. The host is an asset in asum; vift holds its management binding: --asset binds the host to its asum asset (by its id, code or serial; kept by its id), `show host` reads the asset's name, class and gaps from asum, `list hosts` shows the binding.";
 
+const ONBOARD_PLATFORM: Flag = Flag { long: "platform", value: "PLATFORM", takes: Takes::Many, help: "a VM platform on the host — its endpoint URI (libvirt+ssh://kvm1/system, pve://pve1:8006): registered with vvft as <host>-<provider>, bound to the host and probed; repeatable" };
+const ONBOARD_ENGINE: Flag = Flag { long: "engine", value: "ENGINE", takes: Takes::Many, help: "a container engine on the host — its endpoint URI (podman://kvm1): registered with vcft as <host>-<provider>, bound to the host and probed; repeatable" };
+const ONBOARD_STEPS: Flag = Flag { long: "steps", value: "STEPS", takes: Takes::One, help: "some of the steps, with commas: register, check, discover, ingest, probe, monitor; empty = all, in this order" };
+const ONBOARD_DRY: Flag = Flag { long: "dry-run", value: "DRY_RUN", takes: Takes::Switch, help: "change nothing: say every step and the command behind it" };
+/// What `onboard host` is (its long help).
+const ONBOARD_LONG: &str = "A host taken under management in one run — six steps in their order, each a command that exists on its own: register (aoex vift add host: the host enters the suite's register with its address, labels and asset; a host under management already is passed over), check (aoex vift check host: its address answers), discover (aoex disc discover connections ssh --apply true: what the host serves and talks to becomes assets of the discovery), ingest (aoex vvft add platform for every --platform, aoex vcft add engine for every --engine: they enter the estate inventory as <host>-<provider> and are bound to the host as its connections; one the inventory lists already keeps its row), probe (aoex vvft probe platform, aoex vcft probe engine: each must run) and monitor (aoex disc export moni: monitoring's asset register is written anew, the watch derives the host's checks). A step that fails ends the run with exit 1: the steps after it are named as not run, what was done stays done, and the same call can be given again. --steps runs some of the steps; a step with nothing to do (no address to discover over, no platform or engine named) is skipped and says so. --dry-run true runs nothing and lists every step with its commands.";
+const ONBOARD_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Take a host under management in one run: register, check, discover, ingest, probe, monitor", long: ONBOARD_LONG, phase: 0, flags: &[NAME, ADDRESS, CONNECTION, ASSET, LABEL, ONBOARD_PLATFORM, ONBOARD_ENGINE, ONBOARD_STEPS, ONBOARD_DRY, OUTPUT], subs: &[] }];
 const ADD_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Register a host under management: its address, its connections, its labels", long: HOST_LONG, phase: 0, flags: HOST_WRITE, subs: &[] }];
 
 const LIST_SUBS: &[Cmd] = &[
@@ -158,6 +165,7 @@ const MEMBERS: &[Member] = &[
 
 const COMMANDS: &[Cmd] = &[
     Cmd { name: "add", about: "Register a host under management — `add host`", long: "", phase: 0, flags: &[], subs: ADD_SUBS },
+    Cmd { name: "onboard", about: "Take a host under management in one run — `onboard host`", long: "", phase: 0, flags: &[], subs: ONBOARD_SUBS },
     Cmd { name: "list", about: "List the hosts under management, or the platforms and engines on them — `list hosts`, `list platforms`", long: "", phase: 0, flags: &[], subs: LIST_SUBS },
     Cmd { name: "create", about: "Create a VM or a container — `create vm`, `create container`: handed to vvft or vcft; or a placement rule — `create placement-rule`", long: "", phase: 0, flags: &[], subs: CREATE_SUBS },
     Cmd { name: "show", about: "Show one host, or one platform or engine — `show host`, `show platform`", long: "", phase: 0, flags: &[], subs: SHOW_SUBS },
@@ -257,6 +265,16 @@ mod tests {
         built("watch events", &[("host", Takes::One), ("duration", Takes::One), ("output", Takes::One)], &["--host", "host:kvm1", "--duration", "8h"]);
     }
 
+    // tests: onboard host
+    #[test]
+    fn onboard_host_takes_the_host_its_platforms_and_the_steps() {
+        built(
+            "onboard host",
+            &[("name", Takes::Must), ("address", Takes::One), ("connection", Takes::Many), ("asset", Takes::One), ("label", Takes::Many), ("platform", Takes::Many), ("engine", Takes::Many), ("steps", Takes::One), ("dry-run", Takes::Switch), ("output", Takes::One)],
+            &["--name", "kvm1", "--address", "root@kvm1.example", "--platform", "libvirt+ssh://kvm1/system", "--platform", "libvirt+ssh://kvm1/session", "--engine", "podman://kvm1", "--steps", "register,check", "--dry-run", "true"],
+        );
+    }
+
     #[test]
     fn update_host_takes_what_add_host_takes() {
         built("update host", HOST_WRITE, &["--name", "kvm1", "--address", "kvm1b.example"]);
@@ -322,7 +340,7 @@ mod tests {
         assert_eq!(
             built,
             [
-                "add host", "list hosts", "list platforms", "list placement-rules", "list estates", "create vm", "create placement-rule", "create container", "show host", "show platform", "update host", "remove host", "inventory", "capacity", "events", "watch events", "search", "search estates", "drain host", "balance hosts", "undrain host", "retire host",
+                "add host", "onboard host", "list hosts", "list platforms", "list placement-rules", "list estates", "create vm", "create placement-rule", "create container", "show host", "show platform", "update host", "remove host", "inventory", "capacity", "events", "watch events", "search", "search estates", "drain host", "balance hosts", "undrain host", "retire host",
                 "advise placement", "report estates", "define estate", "delete placement-rule", "delete estate", "members", "info", "docs", "config", "check", "check placement", "check host"
             ]
         );
