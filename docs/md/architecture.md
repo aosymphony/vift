@@ -65,7 +65,7 @@ kind: architecture
 | delivery of notices | ntfr |
 | workflows and schedules | wfen |
 | Kubernetes cluster management | nobody — Kubernetes is a provider only; a node's pods are read through CRI |
-| archive containers inside packages | ctnr |
+| archive containers inside packages | pkct |
 
 ## Diagrams
 
