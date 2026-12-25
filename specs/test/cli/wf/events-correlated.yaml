@@ -60,7 +60,7 @@ tasks:
   depends_on: [many-events-are-one]
   command: >-
     set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh" AO_NOTIFY_BIN="${FIXTURES}/stand-in-ntfr.sh";
-    aoex vift events --correlate true --id 'refused:vvft/start vm/libvirt+ssh://kvm2/system/db01@20261212T100000Z' > "${WORK}/one.txt";
+    aoex vift events --correlate true --id 'refused:start vm/vvft/libvirt+ssh://kvm2/system/db01@20261212T100000Z' > "${WORK}/one.txt";
     test "$(grep -c '^    2026-12-12T10:0.*start vm' "${WORK}/one.txt")" -eq 3 || { cat "${WORK}/one.txt"; exit 1; };
     aoex util check command --exit 1 --contains 'no correlated event of this id' -- aoex vift events --correlate true --id nothing
 - name: one-notice-per-correlated-event
