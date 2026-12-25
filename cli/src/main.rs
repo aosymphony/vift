@@ -21,6 +21,7 @@ use std::process::ExitCode;
 pub mod correlate;
 pub mod events;
 pub mod hosts;
+pub mod watch;
 
 use clap::{Arg, ArgMatches, Command};
 use serde_json::json;
@@ -434,6 +435,13 @@ fn run(m: &ArgMatches) -> bool {
             Ok(ok) => ok,
             Err(e) => {
                 eprintln!("aoex vift events: {e}");
+                false
+            }
+        },
+        "watch events" => match watch::run(sm, &output(sm)) {
+            Ok(ok) => ok,
+            Err(e) => {
+                eprintln!("aoex vift watch events: {e}");
                 false
             }
         },

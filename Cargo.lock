@@ -86,6 +86,7 @@ dependencies = [
  "command-spec",
  "crlt-lib",
  "fndn-prim",
+ "libc",
  "serde_json",
  "tempfile",
  "vift-lib-core",

@@ -169,6 +169,62 @@ fn the_events_correlated_are_one_per_cause_with_one_notice() {
     }
 }
 
+// tests: watch events
+#[test]
+fn watch_events_follows_every_platform_and_names_what_is_not_followed() {
+    let e = Estate::new();
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("platforms.json"), r#"{"platforms":[{"uri":"libvirt+ssh://kvm1/system","name":"kvm1-libvirt","kind":"vm","node":""},{"uri":"podman+ssh://kvm1/user","name":"kvm1-podman","kind":"container","node":""},{"uri":"pve://pve1:8006","name":"pve1","kind":"vm","node":""}]}"#).unwrap();
+    // a dry run lists the watchers and starts none
+    let o = stand_in(&e, &["watch", "events", "--duration", "1s", "--dry-run", "true", "--output", "json"], dir.path());
+    assert!(o.status.success(), "{}", text(&o));
+    let v = json(&o);
+    assert_eq!(v["watchers"].as_array().unwrap().iter().map(|w| w["call"].as_str().unwrap()).collect::<Vec<_>>(), ["aoex vvft watch events --platform libvirt+ssh://kvm1/system --duration 1s", "aoex vcft watch events --engine podman+ssh://kvm1/user --duration 1s", "aoex vvft watch events --platform pve://pve1:8006 --duration 1s"]);
+    let calls = std::fs::read_to_string(dir.path().join("calls")).unwrap();
+    assert!(!calls.contains("watch events"), "a dry run starts no watcher: {calls}");
+    // two are followed to their end, the one its member does not follow is named with the member's reason
+    let o = stand_in(&e, &["watch", "events", "--duration", "1s", "--output", "json"], dir.path());
+    assert!(o.status.success(), "{}", text(&o));
+    let v = json(&o);
+    assert_eq!((v["followed"].as_u64(), v["not_followed"].as_u64()), (Some(2), Some(1)), "{v}");
+    assert_eq!(v["watchers"][2]["followed"], false);
+    assert!(v["watchers"][2]["why"].as_str().unwrap().contains("only a libvirt platform is followed"), "{v}");
+    let calls = std::fs::read_to_string(dir.path().join("calls")).unwrap();
+    for c in ["vvft watch events --platform libvirt+ssh://kvm1/system --duration 1s", "vcft watch events --engine podman+ssh://kvm1/user --duration 1s", "vvft watch events --platform pve://pve1:8006 --duration 1s"] {
+        assert!(calls.lines().any(|l| l == c), "{c}: {calls}");
+    }
+    let t = text(&stand_in(&e, &["watch", "events", "--host", "host:pve1"], dir.path()));
+    assert!(t.contains("not followed  pve://pve1:8006  (vvft) — VVFT1042E") && t.contains("0 of 1 platform(s) and engine(s) followed"), "{t}");
+    assert_eq!(stand_in(&e, &["watch", "events", "--host", "host:pve1"], dir.path()).status.code(), Some(1), "nothing followed is a failure");
+    // refused: a host without a platform, a duration that is no time
+    let o = stand_in(&e, &["watch", "events", "--host", "host:nowhere"], dir.path());
+    assert!(o.status.code() == Some(1) && text(&o).contains("no platform or engine on this host"), "{}", text(&o));
+    let o = stand_in(&e, &["watch", "events", "--duration", "soon"], dir.path());
+    assert!(o.status.code() == Some(1) && text(&o).contains("a time like 30s"), "{}", text(&o));
+}
+
+// tests: events
+#[test]
+fn what_a_platform_said_is_marked_and_filtered_by_its_source() {
+    let e = Estate::new();
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("platforms.json"), r#"{"platforms":[]}"#).unwrap();
+    std::fs::write(dir.path().join("vvft-events.json"), r#"{"events":[{"at":"2026-12-12T10:00:05Z","command":"watch events","target":"libvirt+ssh://kvm1/system/web01","outcome":"unexpected","detail":"lifecycle: Stopped Failed","user":"aoadm","source":"platform"},{"at":"2026-12-12T10:00:01Z","command":"start vm","target":"libvirt+ssh://kvm1/system/web01","outcome":"ok","detail":"","user":"ada"}]}"#).unwrap();
+    std::fs::write(dir.path().join("vcft-events.json"), r#"{"events":[{"at":"2026-12-12T10:00:03Z","command":"watch events","target":"podman:///user/web","outcome":"event","detail":"died","user":"aoadm","source":"platform"}]}"#).unwrap();
+    let v = json(&stand_in(&e, &["events", "--output", "json"], dir.path()));
+    assert_eq!(v["events"].as_array().unwrap().iter().map(|r| r["source"].as_str().unwrap()).collect::<Vec<_>>(), ["platform", "platform", "member"]);
+    let v = json(&stand_in(&e, &["events", "--source", "platform", "--output", "json"], dir.path()));
+    assert_eq!(v["events"].as_array().unwrap().iter().map(|r| r["member"].as_str().unwrap()).collect::<Vec<_>>(), ["vvft", "vcft"]);
+    let v = json(&stand_in(&e, &["events", "--source", "member", "--output", "json"], dir.path()));
+    assert_eq!(v["events"].as_array().unwrap().len(), 1);
+    assert_eq!(v["events"][0]["command"], "start vm");
+    let t = text(&stand_in(&e, &["events"], dir.path()));
+    assert!(t.contains("2026-12-12T10:00:05Z  vvft  unexpected  watch events  libvirt+ssh://kvm1/system/web01  ← platform  — lifecycle: Stopped Failed"), "{t}");
+    assert!(t.contains("2026-12-12T10:00:01Z  vvft  ok          start vm  libvirt+ssh://kvm1/system/web01\n") || t.trim_end().ends_with("start vm  libvirt+ssh://kvm1/system/web01"), "{t}");
+    let o = stand_in(&e, &["events", "--source", "elsewhere"], dir.path());
+    assert!(o.status.code() == Some(1) && text(&o).contains("--source elsewhere"), "{}", text(&o));
+}
+
 #[test]
 fn info_lists_every_command_with_its_phase() {
     let e = Estate::new();

@@ -42,22 +42,47 @@ impl Event {
     fn cell(&self, k: &str) -> String {
         self.row[k].as_str().unwrap_or("").to_string()
     }
+    /// Where the event comes from: `member` — an operation of the member
+    /// itself; else what the member names (`platform`: heard in a
+    /// platform's or an engine's own stream).
+    pub fn source(&self) -> String {
+        let s = self.cell("source");
+        if s.is_empty() {
+            "member".to_string()
+        } else {
+            s
+        }
+    }
     fn json(&self) -> Value {
         let mut v = self.row.clone();
         if let Some(o) = v.as_object_mut() {
             o.insert("member".into(), json!(self.member));
+            o.insert("source".into(), json!(self.source()));
         }
         v
     }
     /// The line of the stream: time, member, outcome, command, target, detail.
     pub(crate) fn line(&self) -> String {
         let detail = self.cell("detail");
-        let head = format!("{}  {:<4}  {:<10}  {}  {}", self.at(), self.member, self.cell("outcome"), self.cell("command"), self.cell("target"));
+        // what a platform itself said is marked: nobody asked for it through AO
+        let source = self.source();
+        let heard = if source == "member" { String::new() } else { format!("  ← {source}") };
+        let head = format!("{}  {:<4}  {:<10}  {}  {}{heard}", self.at(), self.member, self.cell("outcome"), self.cell("command"), self.cell("target"));
         if detail.is_empty() {
             head.trim_end().to_string()
         } else {
             format!("{head}  — {detail}")
         }
+    }
+}
+
+/// `--source`: `member` (the members' own operations) or `platform` (what
+/// the platforms and engines themselves said); empty = both.
+pub fn source_of(given: &str) -> Result<Option<String>, String> {
+    match given.trim() {
+        "" | "all" => Ok(None),
+        s @ ("member" | "platform") => Ok(Some(s.to_string())),
+        other => Err(format!("--source {other}: member (the members' own operations), platform (what the platforms and engines themselves said) or empty for both")),
     }
 }
 
@@ -171,7 +196,7 @@ fn one(m: &ArgMatches, k: &str) -> String {
     m.try_get_one::<String>(k).ok().flatten().map(|v| v.trim().to_string()).unwrap_or_default()
 }
 
-fn filter(m: &ArgMatches) -> Result<Option<OnHost>, String> {
+pub(crate) fn filter(m: &ArgMatches) -> Result<Option<OnHost>, String> {
     let given = one(m, "host");
     if given.is_empty() {
         return Ok(None);
@@ -192,7 +217,8 @@ pub fn run(m: &ArgMatches, output: &str) -> Result<bool, String> {
         return Err("--duration: how long --follow stays — give --follow true with it".into());
     }
     let on = filter(m)?;
-    let passes = |e: &Event| on.as_ref().is_none_or(|o| o.passes(&e.cell("target")));
+    let source = source_of(&one(m, "source"))?;
+    let passes = |e: &Event| on.as_ref().is_none_or(|o| o.passes(&e.cell("target"))) && source.as_ref().is_none_or(|s| (e.source() == "member") == (s == "member"));
 
     let mut silent: Vec<(&str, String)> = Vec::new();
     let mut lists: Vec<Vec<Event>> = Vec::new();
