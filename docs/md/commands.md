@@ -98,7 +98,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `create` | `container` | execute | Create a container on an engine — handed to `aoex vcft create container` with the same parameters | built |
 | `capacity` |  | execute | CPU, memory and storage per host: what it has, what its VMs are given, what is free — the own nodes and the hosts reached only over a platform's API (the inventory's `aoex estm list capacity`) | built |
 | `events` |  | execute | The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time | built |
-| `search` |  | execute | Find VMs and containers by name, label, image, port or node, in one list (the inventory's `aoex estm list workloads`) | built |
+| `search` |  | execute | Find VMs and containers by name, label, image, port, address or node, in one list (the inventory's `aoex estm list workloads`) | built |
 | `drain` | `host` | execute | Empty a host: its VMs, containers and pods move to other hosts, and it takes nothing new (vift.enterprise) | built |
 | `undrain` | `host` | execute | Take a drained host back: it takes workloads again (vift.enterprise) | built |
 | `retire` | `host` | execute | Retire a drained host: refused while the inventory lists a workload on it (vift.enterprise) | built |
@@ -133,6 +133,8 @@ aoex vift add host --name kvm1 --address root@kvm1.example --asset serial:Superm
 aoex vift show host --name kvm1
 aoex vift events --limit 20 --host host:kvm1
 aoex vift search --text 'nginx ao02'
+aoex vift search --text 192.168.122.47
+aoex vift inventory --owner ao
 aoex vift create vm --platform libvirt:///system --name web-01 --image vmimage://libvirt:///system/default/rhel-10.qcow2 --cpus 2 --memory 4GiB --cpu-priority high
 aoex vift drain host --name kvm1 --dry-run true
 aoex vift create placement-rule --name web --rule apart --workload "web*"
@@ -156,7 +158,10 @@ aoex vift create container --container podman:///user/web --image docker.io/libr
 - `aoex vift show host --name kvm1` lists the platforms and engines on the host: those whose node is the host, whose URI names the host or its address, or that are one of its connections.
 - `aoex vift check host --name kvm1` opens one TCP connection to the host's address (settings `vift.hosts.check-port`, `vift.hosts.check-timeout`) and reads each connection's state from the inventory; it exits 1 and names what does not answer.
 - `aoex vift list platforms` and `show platform --platform <uri|name>` read the inventory's platforms of both members (`aoex estm list platforms`).
-- `aoex vift inventory --host host:kvm1 --kind vm --state running --owner customer` filters the inventory's workloads; `--owner ao` keeps the classes infra and service.
+- `aoex vift inventory --host host:kvm1 --kind vm --state running --owner customer` filters the inventory's workloads; `--owner ao` keeps AO's own.
+- Whose a workload is, its owner field says: the label `ao.owner=<family>` or the owner `ao` (`aoex estm set owner --owner ao`) is AO's; every other owner is a customer's, whatever the class; a row that names no owner is AO's by its class (infra, service).
+- Every row of `inventory` carries `owned_by` (ao, customer), `owner_shown` and `owner_from` (label, owner, class); the table's columns OWNER and WHOSE show them; the JSON counts both (`owners`).
+- `search --text` finds a VM by an address it has inside: a running libvirt VM's addresses are collected with its node (the network's leases, else the host's ARP table), a family's row carries its own (`addresses` in the JSON).
 - `aoex vift events` shows the events of both members in one order of time, the newest first, each with its member: `--limit` (100), `--host host:kvm1` (the events of the platforms and engines on that host, and the URIs that name it or its address).
 - The suite keeps no record of events: it asks `aoex vvft list events` and `aoex vcft list events`; what a member recorded is what is shown — its own operations with who asked and how they ended, and a libvirt platform's own events where `aoex vvft watch events` follows it.
 - `aoex vift events --follow true` prints those events, the oldest first, then every new one as it comes; both members are asked again every two seconds, until the command is stopped or `--duration` (30s, 5m, 2h) is over; `--output json` is one event per line.

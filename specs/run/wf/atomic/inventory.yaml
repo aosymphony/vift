@@ -15,7 +15,7 @@ variables:
   LABEL: ''  # a label k=v (env=prod, site=fra1); repeatable
   KIND: ''  # only workloads of this kind: vm · container · a container engine's type (oci · system · sandbox · hpc · wasm); empty = every kind
   STATE: ''  # only workloads in this state (running, stopped, paused …); empty = every state
-  OWNER: ''  # only the customer's workloads (customer) or AO's own (ao); empty = both
+  OWNER: ''  # only the customer's workloads (customer) or AO's own (ao) — by the row's owner, by its class where it names none; empty = both
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none

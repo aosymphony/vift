@@ -680,9 +680,35 @@ fn platform(m: &ArgMatches) -> Result<Done, String> {
     good(v, text)
 }
 
+/// WHOSE A WORKLOAD IS — its owner field first, its class only where the
+/// row names no owner: (`ao` | `customer`, the owner shown, what said it).
+///
+/// - the label `ao.owner=<family>` (what AO's families write on their own
+///   workloads): AO's, owner `ao:<family>`;
+/// - the row's `owner` (a lab's, a label's, or what `aoex estm set owner`
+///   wrote): `ao` or `ao:<family>` is AO's, every other owner a customer's
+///   — whatever the class says;
+/// - no owner on the row: the class decides (infra, service = AO's), and
+///   the owner shown is `ao` then.
+pub fn owned_by(r: &Value) -> (&'static str, String, &'static str) {
+    if let Some(f) = r["labels"]["ao.owner"].as_str().map(str::trim).filter(|f| !f.is_empty()) {
+        return ("ao", format!("ao:{f}"), "label");
+    }
+    let owner = s(r, "owner").trim().to_string();
+    if !owner.is_empty() {
+        let ao = owner.eq_ignore_ascii_case("ao") || owner.to_ascii_lowercase().starts_with("ao:");
+        return (if ao { "ao" } else { "customer" }, owner, "owner");
+    }
+    if matches!(r["class"].as_str().unwrap_or(""), "infra" | "service") {
+        ("ao", "ao".into(), "class")
+    } else {
+        ("customer", String::new(), "class")
+    }
+}
+
 /// Does a workload row pass the inventory's filters.
 pub fn passes(r: &Value, host: Option<&str>, labels: &[(String, String)], kind: &str, state: &str, owner: &str) -> Result<bool, String> {
-    let ao = matches!(r["class"].as_str().unwrap_or(""), "infra" | "service");
+    let ao = owned_by(r).0 == "ao";
     let by_owner = match owner {
         "" => true,
         "ao" => ao,
@@ -698,14 +724,20 @@ fn workloads(m: &ArgMatches) -> Result<Done, String> {
     let (want, kind, state, owner) = (labels(&many(m, "label"))?, one(m, "kind"), one(m, "state"), one(m, "owner"));
     let inv = inventory("workloads").map_err(|why| format!("the inventory does not answer ({why})"))?;
     let mut found = Vec::new();
-    for r in rows(&inv, "workloads") {
+    for mut r in rows(&inv, "workloads") {
         if passes(&r, host.as_deref(), &want, &kind, &state, &owner)? {
+            // the owner field of the listing: whose it is, and what said so
+            let (whose, shown, by) = owned_by(&r);
+            r["owned_by"] = json!(whose);
+            r["owner_shown"] = json!(shown);
+            r["owner_from"] = json!(by);
             found.push(r);
         }
     }
-    let body: Vec<Vec<String>> = found.iter().map(|r| vec![s(r, "kind"), s(r, "name"), dash(s(r, "state")), dash(s(r, "node")), dash(s(r, "platform_name")), dash(s(r, "class")), dash(s(r, "owner"))]).collect();
-    let text = if found.is_empty() { "no VM or container passes the filters".to_string() } else { table(&["KIND", "NAME", "STATE", "HOST", "PLATFORM", "CLASS", "OWNER"], &body) };
-    good(json!({ "workloads": found, "not_collected": inv["not_collected"] }), text)
+    let body: Vec<Vec<String>> = found.iter().map(|r| vec![s(r, "kind"), s(r, "name"), dash(s(r, "state")), dash(s(r, "node")), dash(s(r, "platform_name")), dash(s(r, "class")), dash(s(r, "owner_shown")), s(r, "owned_by")]).collect();
+    let text = if found.is_empty() { "no VM or container passes the filters".to_string() } else { table(&["KIND", "NAME", "STATE", "HOST", "PLATFORM", "CLASS", "OWNER", "WHOSE"], &body) };
+    let ao = found.iter().filter(|r| r["owned_by"] == "ao").count();
+    good(json!({ "workloads": found, "owners": { "ao": ao, "customer": found.len() - ao }, "not_collected": inv["not_collected"] }), text)
 }
 
 /// Is a capacity row of the inventory this host's: an own node of that
@@ -872,6 +904,29 @@ mod tests {
         assert!(!passes(&vm, None, &[], "", "stopped", "").unwrap());
         assert!(passes(&ct, None, &[], "", "", "ao").unwrap() && !passes(&ct, None, &[], "", "", "customer").unwrap() && !passes(&vm, None, &[], "", "", "ao").unwrap());
         assert!(passes(&vm, None, &[], "", "", "nobody").is_err());
+    }
+
+    // tests: inventory
+    #[test]
+    fn a_workload_is_aos_by_its_owner_field_and_by_its_class_only_without_one() {
+        let row = |owner: &str, class: &str, family: &str| json!({ "kind": "vm", "name": "x", "owner": owner, "class": class, "labels": if family.is_empty() { json!({}) } else { json!({ "ao.owner": family }) } });
+        // the owner field: `ao` (as `aoex estm set owner --owner ao` writes it) is AO's, whatever the class
+        assert_eq!(owned_by(&row("ao", "lab", "")), ("ao", "ao".to_string(), "owner"));
+        assert_eq!(owned_by(&row("AO:prot", "", "")), ("ao", "AO:prot".to_string(), "owner"));
+        // a customer's owner on a row of an AO class: the owner field wins
+        assert_eq!(owned_by(&row("ada", "service", "")), ("customer", "ada".to_string(), "owner"));
+        // the label AO's families write on their own workloads
+        assert_eq!(owned_by(&row("ada", "lab", "prot")), ("ao", "ao:prot".to_string(), "label"));
+        // no owner: the class says it, and the owner shown is ao
+        assert_eq!(owned_by(&row("", "infra", "")), ("ao", "ao".to_string(), "class"));
+        assert_eq!(owned_by(&row("", "lab", "")), ("customer", String::new(), "class"));
+        assert_eq!(owned_by(&json!({ "kind": "vm" })), ("customer", String::new(), "class"));
+        // an account whose name only begins like it is no AO owner
+        assert_eq!(owned_by(&row("aoife", "", "")).0, "customer");
+        // the filter follows the field
+        let p = |r: &Value, o: &str| passes(r, None, &[], "", "", o).unwrap();
+        assert!(p(&row("ao", "lab", ""), "ao") && !p(&row("ao", "lab", ""), "customer"));
+        assert!(p(&row("ada", "service", ""), "customer") && !p(&row("ada", "service", ""), "ao"));
     }
 
     // tests: check host

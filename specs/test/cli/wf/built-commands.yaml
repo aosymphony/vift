@@ -10,7 +10,7 @@
 # estate without them, installed once the member's tree is there.
 name: built-commands
 description: |-
-  Scenario: vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a container of the inventory.
+  Scenario: vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search (by a name, an image and a VM's address inside) and capacity over a VM and a container of the inventory.
 runner: shell
 variables:
   WORK: ''        # the answers. Required.
@@ -74,10 +74,14 @@ tasks:
   # a node's collection in an estate store of the case: one VM, one container, its capacity
   command: >-
     mkdir -p "${WORK}/store/estm/collected" && export AO_ESTM_ESTATE_STORE="${WORK}/store" AO_NODE=n1
-    && printf '%s\n' 'source: collect:n1' 'node: n1' "at: '$(date -u +%Y-%m-%dT%H:%M:%SZ)'" 'vms: [{uri: "libvirt+node://n1/system/web01", name: web01, node: n1, state: running, cpus: 2, memory_mib: 1024}]' 'containers: [{uri: "podman+node://n1/system/web-proxy", name: web-proxy, node: n1, state: running, image: "docker.io/library/nginx:1.27"}]' 'capacity: {cpus: 8, load: 1.0, memory: 8589934592, memory_free: 4294967296}' > "${WORK}/store/estm/collected/n1.yaml"
+    && printf '%s\n' 'source: collect:n1' 'node: n1' "at: '$(date -u +%Y-%m-%dT%H:%M:%SZ)'" 'vms: [{uri: "libvirt+node://n1/system/web01", name: web01, node: n1, state: running, cpus: 2, memory_mib: 1024, addresses: ["192.168.122.47", "fd00::47"]}]' 'containers: [{uri: "podman+node://n1/system/web-proxy", name: web-proxy, node: n1, state: running, image: "docker.io/library/nginx:1.27"}]' 'capacity: {cpus: 8, load: 1.0, memory: 8589934592, memory_free: 4294967296}' > "${WORK}/store/estm/collected/n1.yaml"
     && aoex vift search --text web --output json 2> /dev/null > "${WORK}/both.json"
     && python3 -c 'import json,sys; v=json.load(open(sys.argv[1]))["workloads"]; assert sorted(x["kind"] for x in v)==["container","vm"], v' "${WORK}/both.json"
     && aoex vift search --text nginx 2> /dev/null > "${WORK}/one.txt" && grep -q web-proxy "${WORK}/one.txt" && { ! grep -q web01 "${WORK}/one.txt" || exit 1; }
+    && aoex vift search --text 192.168.122.47 --output json 2> /dev/null > "${WORK}/by-address.json"
+    && python3 -c 'import json,sys; v=json.load(open(sys.argv[1]))["workloads"]; assert [(x["kind"], x["name"]) for x in v]==[("vm","web01")] and "fd00::47" in v[0]["addresses"], v' "${WORK}/by-address.json"
+    && aoex vift search --text 192.168.122.48 --output json 2> /dev/null > "${WORK}/no-address.json"
+    && python3 -c 'import json,sys; v=json.load(open(sys.argv[1]))["workloads"]; assert v==[], v' "${WORK}/no-address.json"
     && aoex vift capacity --host host:n1 --output json 2> /dev/null > "${WORK}/capacity.json"
     && python3 -c 'import json,sys; n=json.load(open(sys.argv[1]))["nodes"][0]; assert (n["node"], n["cpus_vms"], n["cpus_free"], n["containers"])==("n1", 2, 7, 1), n' "${WORK}/capacity.json"
 edges:
