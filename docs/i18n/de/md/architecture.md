@@ -66,7 +66,7 @@ translated_from: {source: md/architecture.md, sha256: e3a11fed2232fe42cef60949e7
 | Zustellung von Benachrichtigungen | ntfr |
 | Workflows und Zeitpläne | wfen |
 | Kubernetes-Clusterverwaltung | niemand — Kubernetes ist nur ein Provider; die Pods eines Knotens werden über CRI gelesen |
-| Archivcontainer in Paketen | ctnr |
+| Archivcontainer in Paketen | pkct |
 
 ## Diagramme
 
