@@ -219,15 +219,55 @@ fn served_port(child: &mut std::process::Child) -> u16 {
     }
 }
 
-// tests: capacity, search
+// tests: search
 #[test]
-fn search_and_capacity_ask_the_inventory() {
+fn search_asks_the_inventory() {
     let e = Estate::new();
     let asked = |args: &[&str]| text(&e.cmd(args).env("AOEX_AO_BIN", "/bin/echo").output().unwrap());
-    assert!(asked(&["capacity", "--host", "host:n1", "--output", "json"]).contains("estm list capacity --node n1 --output json"));
     assert!(asked(&["search", "--text", "web ao02"]).contains("estm list workloads --text web ao02"));
-    let gone = e.cmd(&["capacity"]).env("AOEX_AO_BIN", "/nowhere/aoex").output().unwrap();
+    let gone = e.cmd(&["search", "--text", "web"]).env("AOEX_AO_BIN", "/nowhere/aoex").output().unwrap();
     assert!(gone.status.code() == Some(1) && text(&gone).contains("VIFT1011E"), "{}", text(&gone));
+}
+
+// tests: capacity
+#[test]
+fn capacity_lists_the_own_nodes_and_the_hosts_reached_only_over_an_api() {
+    let e = Estate::new();
+    let d = e.0.path().join("stand-in");
+    std::fs::create_dir_all(&d).unwrap();
+    // the inventory's answer: an own node (measured) and a Proxmox VE host its manager names (not measured)
+    std::fs::write(
+        d.join("capacity.json"),
+        r#"{"nodes":[{"node":"ao01","cpus":8,"cpus_vms":2,"load":1.0,"cpus_free":7,"memory":8589934592,"memory_vms":1073741824,"memory_free":4294967296,"vms":1,"containers":3,"storage":[{"name":"default","kind":"vm","size":107374182400,"free":53687091200}],"where":"node","measured":true,"stale":false},{"node":"pve9","host":"proxmox://pve-mgr.example:8006/pve9","platform":"proxmox://pve-mgr.example:8006","cluster":"","cpus":32,"cpus_vms":12,"load":null,"cpus_free":20,"memory":137438953472,"memory_vms":34359738368,"memory_free":103079215104,"vms":6,"containers":0,"storage":[],"maintenance":false,"where":"platform","measured":false,"source":"collect:ao01","seen":"2026-12-24T10:00:00Z","stale":false}],"not_collected":[],"interval_s":300}"#,
+    )
+    .unwrap();
+    let all = json(&stand_in(&e, &["capacity", "--output", "json"], &d));
+    assert_eq!(all["nodes"].as_array().unwrap().iter().map(|r| (r["node"].as_str().unwrap(), r["measured"].as_bool().unwrap())).collect::<Vec<_>>(), [("ao01", true), ("pve9", false)]);
+    assert_eq!((all["over_api"].as_u64(), all["interval_s"].as_u64()), (Some(1), Some(300)), "the inventory's own fields are kept: {all}");
+    // for a person: the host over the API is marked, its platform named, and the mark explained
+    let t = text(&stand_in(&e, &["capacity"], &d));
+    assert!(t.lines().any(|l| l.starts_with("host:ao01 ") && l.contains("node") && l.contains("8.0 GiB") && l.contains("default 50.0 GiB of 100.0 GiB")), "{t}");
+    assert!(t.lines().any(|l| l.starts_with("host:pve9 *") && l.contains("proxmox://pve-mgr.example:8006") && l.contains("128.0 GiB")), "{t}");
+    assert!(t.contains("* reached only over its platform's API") && t.contains("nothing is measured there"), "{t}");
+    // one host: an own node by its name, the host over the API by its name and by the address it is registered with
+    let one = |host: &str| json(&stand_in(&e, &["capacity", "--host", host, "--output", "json"], &d))["nodes"].as_array().unwrap().iter().map(|r| r["node"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    assert_eq!(one("host:ao01"), ["ao01"]);
+    assert_eq!(one("pve9"), ["pve9"]);
+    assert!(stand_in(&e, &["add", "host", "--name", "rack7-u3", "--address", "root@pve9:22"], &d).status.success());
+    assert_eq!(one("host:rack7-u3"), ["pve9"]);
+    let own = text(&stand_in(&e, &["capacity", "--host", "ao01"], &d));
+    assert!(!own.contains("reached only over"), "no host over an API in it, no mark explained: {own}");
+    // a host the inventory has no capacity of: said with what brings it in, and no failure
+    let o = stand_in(&e, &["capacity", "--host", "host:nowhere"], &d);
+    assert!(o.status.success() && text(&o).contains("no capacity of host:nowhere") && text(&o).contains("estm.collect.hypervisors"), "{}", text(&o));
+    // the inventory asked once, as JSON, and never changed
+    let calls = std::fs::read_to_string(d.join("calls")).unwrap();
+    assert!(calls.lines().all(|l| l == "estm list capacity --output json"), "{calls}");
+    // the inventory does not answer: a failure that says so
+    std::fs::remove_file(d.join("capacity.json")).unwrap();
+    let o = stand_in(&e, &["capacity"], &d);
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(text(&o).contains("the inventory does not answer"), "{}", text(&o));
 }
 
 /// The stand-in of `aoex` (specs/test/cli/fixtures/stand-in-aoex.sh): the

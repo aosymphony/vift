@@ -1,6 +1,6 @@
 ---
 kind: positioning
-translated_from: {source: md/why-we-win.md, sha256: 10a825fbff9c6c1ee65bc8075039ab6ecc4d953d8d84c6d0590bf8b4221b0066, lang: de}
+translated_from: {source: md/why-we-win.md, sha256: 746bacdc6bfb1842cde8108877c614a79baeecc5b28de35108812052d7df5400, lang: de}
 ---
 
 # VIFT — Warum wir gewinnen
@@ -20,5 +20,5 @@ translated_from: {source: md/why-we-win.md, sha256: 10a825fbff9c6c1ee65bc8075039
 ## Wo es steht
 
 - Jedes vift-Kommando ist gebaut: die verwalteten Hosts, die Plattformen, das gemeinsame Inventar, die Suche, die Kapazität und die zusammengeführten Ereignisse beider Mitglieder ([`commands.md`](commands.md)).
-- Die Enterprise-Edition leert Hosts, nimmt sie außer Betrieb und balanciert sie über vvft und vcft, mit Platzierungsregeln und Empfehlungen, und sucht und berichtet über Bestände hinweg ([`hosts-and-estates.md`](hosts-and-estates.md)).
+- Der Closed-Source-Build leert Hosts, nimmt sie außer Betrieb und balanciert sie über vvft und vcft, mit Platzierungsregeln und Empfehlungen, und sucht und berichtet über Bestände hinweg ([`hosts-and-estates.md`](hosts-and-estates.md)).
 - vift erreicht selbst keine Plattform: Die Plattformen werden von seinen Mitgliedern vvft und vcft verwaltet.

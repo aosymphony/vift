@@ -96,7 +96,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `inventory` |  | execute | Every VM and container of the estate, in one list, filtered by host, label, kind, state and owner (the inventory's `aoex estm list workloads`) | built |
 | `create` | `vm` | execute | Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters | built |
 | `create` | `container` | execute | Create a container on an engine — handed to `aoex vcft create container` with the same parameters | built |
-| `capacity` |  | execute | CPU, memory and storage per node: what it has, what its VMs are given, what is free (the inventory's `aoex estm list capacity`) | built |
+| `capacity` |  | execute | CPU, memory and storage per host: what it has, what its VMs are given, what is free — the own nodes and the hosts reached only over a platform's API (the inventory's `aoex estm list capacity`) | built |
 | `events` |  | execute | The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time | built |
 | `search` |  | execute | Find VMs and containers by name, label, image, port or node, in one list (the inventory's `aoex estm list workloads`) | built |
 | `drain` | `host` | execute | Empty a host: its VMs, containers and pods move to other hosts, and it takes nothing new (vift.enterprise) | built |
@@ -128,6 +128,7 @@ aoex vift info
 aoex vift members
 aoex vift inventory --host host:kvm1 --kind vm
 aoex vift capacity
+aoex vift capacity --host host:pve9 --output json
 aoex vift add host --name kvm1 --address root@kvm1.example --asset serial:Supermicro:S123456 --label env=prod
 aoex vift show host --name kvm1
 aoex vift events --limit 20 --host host:kvm1
@@ -140,6 +141,10 @@ aoex vift create container --container podman:///user/web --image docker.io/libr
 ```
 
 - `aoex vift members`, `capacity` and `search` answer today.
+- `capacity` lists one row per host: an own node as its collection measured it, a host a member reaches only over its platform's API (Proxmox VE, vSphere, Nutanix …) marked `*` with its platform in the column WHERE.
+- A host over an API is not measured: what it has is what the platform says, free is what its running VMs are not given (`measured: false`, `where: platform` in the JSON; `over_api` counts these rows).
+- These rows come from the inventory's hypervisor collector (the setting `estm.collect.hypervisors`) or an import of `aoex vvft list hosts`.
+- `capacity --host host:<name>` finds an own node by its name, a host over an API by its name, by the address it is registered with (`add host --address`) or by the host its platform's URI names.
 - `drain host`, `balance hosts`, the placement rules and `advise placement` are described in [hosts-and-estates.md](hosts-and-estates.md).
 - `aoex vift create vm` asks for the platform and the name (`--platform <platform-uri> --name <name>`) and hands the call to vvft as `--vm <platform-uri>/<name>`, `create container` for the place (`--container <engine-uri>/<name>`) and hands it to vcft; every other flag as it was given: the same parameters, checks, refusals and dry run; a container engine for a VM, or a VM platform for a container, is refused by name.
 - The suite's window has the same entry: ✚ New VM and ✚ New container open the member's own form.

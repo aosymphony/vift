@@ -7,7 +7,8 @@
 # and engines on it — found by the URI's host and by a connection's name;
 # the platforms of both members stand in one list, one platform is shown
 # with its member and its host; the combined inventory is filtered by host,
-# kind, state, label and owner; the check of a host names what does not
+# kind, state, label and owner; the capacity lists the own nodes and a host reached only over its
+# platform's API, marked not measured; the check of a host names what does not
 # answer; a dry run registers nothing; a host with workloads is not removed
 # without --force; a host is bound to its asum asset (by code, kept by its id),
 # shown with what asum says of it, and unbound — one asset, one host.
@@ -85,8 +86,18 @@ tasks:
     aoex util check text --file "$AO_DATA/vift/hosts-audit.jsonl" --contains '"asset_after":"7f3a9c2e1b4d5e6f","asset_before":null';
     aoex util check text --file "$AO_DATA/vift/hosts-audit.jsonl" --contains '"asset_after":null,"asset_before":"7f3a9c2e1b4d5e6f"';
     aoex util check text --file "$AO_DATA/vift/hosts-audit.jsonl" --contains '"command":"update host"'
+- name: the-capacity-of-nodes-and-api-hosts
+  depends_on: [the-host-and-its-asset]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex util write file --file "${WORK}/capacity.json" --text '{"nodes":[{"node":"kvm1","cpus":8,"cpus_vms":2,"cpus_free":7,"memory":8589934592,"memory_vms":1073741824,"memory_free":4294967296,"vms":1,"containers":1,"storage":[],"where":"node","measured":true},{"node":"pve9","host":"proxmox://pve-mgr.example:8006/pve9","platform":"proxmox://pve-mgr.example:8006","cpus":32,"cpus_vms":12,"cpus_free":20,"memory":137438953472,"memory_vms":34359738368,"memory_free":103079215104,"vms":6,"containers":0,"storage":[],"where":"platform","measured":false}],"not_collected":[]}' > /dev/null;
+    aoex vift capacity --output json > "${WORK}/cap.json"; aoex util assert --file "${WORK}/cap.json" --path nodes --len 2; aoex util assert --file "${WORK}/cap.json" --path over_api --eq 1; aoex util assert --file "${WORK}/cap.json" --path nodes.1.measured --eq false;
+    aoex vift capacity > "${WORK}/cap.txt"; aoex util check text --file "${WORK}/cap.txt" --matches '^host:pve9 \* +proxmox://pve-mgr.example:8006'; aoex util check text --file "${WORK}/cap.txt" --contains 'nothing is measured there';
+    aoex vift capacity --host host:pve9 --output json > "${WORK}/cap-pve9.json"; aoex util assert --file "${WORK}/cap-pve9.json" --path nodes --len 1; aoex util assert --file "${WORK}/cap-pve9.json" --path nodes.0.where --eq platform;
+    aoex vift capacity --host host:kvm1 --output json > "${WORK}/cap-kvm1.json"; aoex util assert --file "${WORK}/cap-kvm1.json" --path nodes --len 1; aoex util assert --file "${WORK}/cap-kvm1.json" --path over_api --eq 0;
+    aoex vift capacity --host host:nowhere > "${WORK}/cap-none.txt"; aoex util check text --file "${WORK}/cap-none.txt" --contains 'no capacity of host:nowhere'
 - name: check-and-remove
-  depends_on: [the-platforms-on-a-host, the-combined-inventory, the-host-and-its-asset]
+  depends_on: [the-platforms-on-a-host, the-combined-inventory, the-host-and-its-asset, the-capacity-of-nodes-and-api-hosts]
   command: >-
     set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
     aoex vift update host --name kvm1 --address 127.0.0.1:1 --connection kvm1-libvirt --connection kvm1-podman > /dev/null;

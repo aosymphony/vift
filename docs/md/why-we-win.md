@@ -19,5 +19,5 @@ kind: positioning
 ## Where it stands
 
 - Every vift command is built: the hosts under management, the platforms, the combined inventory, search, capacity and the merged events of both members ([`commands.md`](commands.md)).
-- The enterprise edition drains, retires and balances hosts through vvft and vcft, with placement rules and advice, and searches and reports across estates ([`hosts-and-estates.md`](hosts-and-estates.md)).
+- The closed source build drains, retires and balances hosts through vvft and vcft, with placement rules and advice, and searches and reports across estates ([`hosts-and-estates.md`](hosts-and-estates.md)).
 - vift reaches no platform itself: the platforms are managed by its members vvft and vcft.

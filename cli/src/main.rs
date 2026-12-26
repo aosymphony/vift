@@ -5,8 +5,9 @@
 //! the phase that builds it.
 //!
 //! - built: the hosts under management (`add | update | remove | list | show
-//!   | check host`), `list platforms`, `show platform`, `inventory`
-//!   (module [`hosts`]); `capacity`, `search` (the estate inventory's, family
+//!   | check host`), `list platforms`, `show platform`, `inventory`,
+//!   `capacity` — the own nodes and the hosts reached only over a platform's
+//!   API (module [`hosts`]); `search` (the estate inventory's, family
 //!   estm), `events` (both members' events in one stream, module
 //!   [`events`]), `members`, `info`, `docs`, `config`, `check`; `set | get
 //!   policy` (the fleet's parameter policies, ao-clap) and `serve` (the
@@ -107,7 +108,7 @@ static HANDLER: std::sync::OnceLock<Handler> = std::sync::OnceLock::new();
 
 /// The refusal without the add-on.
 pub fn not_in_edition(path: &str) -> String {
-    format!("E501 not_in_edition: `{path}` comes with the add-on vift.enterprise (edition Enterprise), which is not installed here")
+    format!("E501 not_in_edition: `{path}` comes with the closed source add-on vift.enterprise, which is not installed here")
 }
 
 /// A command of the add-on: its answer printed, or the refusal.
@@ -435,10 +436,6 @@ fn run(m: &ArgMatches) -> bool {
                 false
             }
         },
-        "capacity" => {
-            let host = sm.get_one::<String>("host").map(|h| h.trim().trim_start_matches("host:").to_string()).unwrap_or_default();
-            inventory("capacity", "--node", &host, &output(sm))
-        }
         "create vm" => {
             eprintln!("aoex vift {path}: --platform and --name: the platform it is made on and its name");
             false
@@ -646,7 +643,7 @@ mod tests {
             assert_eq!(path, *p);
             assert!(!enterprise(&path, sm), "{p} is refused without the add-on");
         }
-        assert!(not_in_edition("drain host").starts_with("E501 not_in_edition: `drain host` comes with the add-on vift.enterprise"));
+        assert!(not_in_edition("drain host").starts_with("E501 not_in_edition: `drain host` comes with the closed source add-on vift.enterprise"));
     }
 
     // tests: drain host, retire host, balance hosts

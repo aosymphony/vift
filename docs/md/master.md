@@ -28,7 +28,7 @@ kind: overview
 
 ## Where it stands
 
-- Every vift command is built: the command, its catalogues, its REST API and its GUI; the host register is its own; `list platforms`, `inventory`, `search` and `capacity` read the estate's inventory; `events` merges the members' event records; the enterprise edition's drain, retire, balance and placement commands act through vvft and vcft; vift reaches no platform itself.
+- Every vift command is built: the command, its catalogues, its REST API and its GUI; the host register is its own; `list platforms`, `inventory`, `search` and `capacity` read the estate's inventory; `events` merges the members' event records; the closed source build's drain, retire, balance and placement commands act through vvft and vcft; vift reaches no platform itself.
 - A command not built would answer `VIFT1001E` "not built yet (phase Pn …)" and exit 2; it never pretends to have done something.
 - `aoex vift info` lists every command and whether it is built.
 
@@ -36,10 +36,10 @@ kind: overview
 |---|---|---|
 | built | every command of the table ([`commands.md`](commands.md)) | 33 |
 
-## The editions
+## Open source and closed source
 
-- Community: hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution).
-- Enterprise (`vift.enterprise`): host drain and retire across the members, placement rules, load balancing, search and reporting beyond one estate, placement advice.
+- Open source: hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution).
+- Closed source (`vift.enterprise`): host drain and retire across the members, placement rules, load balancing, search and reporting beyond one estate, placement advice.
 
 ## The documents
 

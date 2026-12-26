@@ -370,6 +370,7 @@ pub fn run(path: &str, m: &ArgMatches) -> Option<Result<Done, String>> {
         "list platforms" => platforms(m),
         "show platform" => platform(m),
         "inventory" => workloads(m),
+        "capacity" => capacity(m),
         _ => return None,
     })
 }
@@ -707,9 +708,106 @@ fn workloads(m: &ArgMatches) -> Result<Done, String> {
     good(json!({ "workloads": found, "not_collected": inv["not_collected"] }), text)
 }
 
+/// Is a capacity row of the inventory this host's: an own node of that
+/// name, or a host a platform reaches over its API (`where: platform`) —
+/// by its name, or by the host or the address its URI names.
+pub fn capacity_on(row: &Value, host: &Host) -> bool {
+    if s(row, "node") == host.name {
+        return true;
+    }
+    // `proxmox://pve9:8006/pve9`: the manager's address, then the host's own name
+    let uri = s(row, "host");
+    let (at, leaf) = (host_part(&uri), uri.rsplit('/').next().unwrap_or("").to_string());
+    let address = host_part(&host.address);
+    let names = |x: &str| !x.is_empty() && (x == host.name || (!address.is_empty() && x == address));
+    let single = uri.split_once("://").is_some_and(|(_, rest)| !rest.trim_end_matches('/').contains('/'));
+    names(&leaf) || (single && names(&at))
+}
+
+/// Bytes for a person: `7.5 GiB`.
+fn size(v: &Value) -> String {
+    let b = v.as_u64().unwrap_or(0) as f64;
+    const UNITS: [&str; 5] = ["B", "KiB", "MiB", "GiB", "TiB"];
+    let mut i = 0;
+    let mut x = b;
+    while x >= 1024.0 && i + 1 < UNITS.len() {
+        x /= 1024.0;
+        i += 1;
+    }
+    if i == 0 {
+        format!("{b:.0} B")
+    } else {
+        format!("{x:.1} {}", UNITS[i])
+    }
+}
+
+/// `capacity`: what every host has and what is free, VMs and containers
+/// together — the estate's own nodes as their collection measured them, and
+/// the hosts of the platforms a member reaches only over its API (Proxmox
+/// VE, vSphere, Nutanix …) as the platform says them: nothing is measured
+/// there, free is what the running VMs are not given.
+fn capacity(m: &ArgMatches) -> Result<Done, String> {
+    let host = filter_host(&one(m, "host"), &read()?)?;
+    let mut inv = inventory("capacity").map_err(|why| format!("the inventory does not answer ({why})"))?;
+    let found: Vec<Value> = rows(&inv, "nodes").into_iter().filter(|r| host.as_ref().is_none_or(|h| capacity_on(r, h))).collect();
+    let api = found.iter().filter(|r| r["measured"] == false).count();
+    let body: Vec<Vec<String>> = found
+        .iter()
+        .map(|r| {
+            let platform = r["measured"] == false;
+            let disks = r["storage"].as_array().into_iter().flatten().map(|d| format!("{} {} of {}", s(d, "name"), size(&d["free"]), size(&d["size"]))).collect::<Vec<_>>().join(", ");
+            vec![
+                format!("host:{}{}", s(r, "node"), if platform { " *" } else { "" }),
+                if platform { dash(s(r, "platform")) } else { "node".into() },
+                s(r, "cpus"),
+                s(r, "cpus_free"),
+                s(r, "cpus_vms"),
+                size(&r["memory"]),
+                size(&r["memory_free"]),
+                size(&r["memory_vms"]),
+                dash(s(r, "vms")),
+                dash(s(r, "containers")),
+                dash(disks),
+            ]
+        })
+        .collect();
+    let mut text = if found.is_empty() {
+        match &host {
+            Some(h) => format!("no capacity of host:{} in the inventory — an own node says it with its collection (`aoex estm collect node`), a host reached over its platform's API with the hypervisor collector (the setting estm.collect.hypervisors)", h.name),
+            None => "no capacity in the inventory — `aoex estm collect node` reads a node".to_string(),
+        }
+    } else {
+        table(&["HOST", "WHERE", "CPUS", "FREE", "GIVEN TO VMS", "MEMORY", "FREE", "GIVEN TO VMS", "VMS", "CONTAINERS", "STORAGE FREE"], &body)
+    };
+    if api > 0 {
+        text.push_str("\n* reached only over its platform's API: what it has as the platform says it, free = what its running VMs are not given; nothing is measured there");
+    }
+    if let Some(o) = inv.as_object_mut() {
+        o.insert("nodes".into(), json!(found));
+        o.insert("over_api".into(), json!(api));
+    }
+    good(inv, text)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // tests: capacity
+    #[test]
+    fn a_capacity_row_is_a_hosts_by_its_node_or_by_the_host_its_platform_names() {
+        let own = json!({ "node": "ao01", "where": "node", "measured": true });
+        let api = json!({ "node": "pve9", "host": "proxmox://pve-mgr.example:8006/pve9", "platform": "proxmox://pve-mgr.example:8006", "where": "platform", "measured": false });
+        let alone = json!({ "node": "esx7", "host": "vsphere://esx7.example", "platform": "vsphere://esx7.example", "where": "platform", "measured": false });
+        let h = |name: &str, address: &str| Host { name: name.into(), address: address.into(), ..Host::default() };
+        assert!(capacity_on(&own, &h("ao01", "")) && !capacity_on(&own, &h("ao02", "")));
+        assert!(capacity_on(&api, &h("pve9", "")), "by its name");
+        assert!(capacity_on(&api, &h("rack7-u3", "root@pve9:22")), "registered under another name: by its address");
+        assert!(!capacity_on(&api, &h("pve-mgr.example", "")), "the manager's address is not the host");
+        assert!(capacity_on(&alone, &h("hv7", "esx7.example")), "a platform of one host: the address its URI names");
+        assert!(!capacity_on(&api, &h("pve8", "pve8.example")));
+        assert_eq!((size(&json!(0)), size(&json!(8589934592u64)), size(&json!(1536))), ("0 B".to_string(), "8.0 GiB".to_string(), "1.5 KiB".to_string()));
+    }
 
     // tests: add host, update host, list hosts
     #[test]

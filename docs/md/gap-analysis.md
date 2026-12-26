@@ -34,7 +34,7 @@ kind: analysis
 | V1 | One pane over several VM platforms and container engines | **partial** — `list platforms`, `show platform`, `inventory`: one list of both members from the estate inventory; no shared platform client in the suite | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V2 | VMs and containers in one inventory, with kind, host, state, owner | **full** — `aoex estm list workloads` | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V3 | Hosts under management as objects (connections, labels, which platforms run there) | **partial** — `add | update | remove | list | show | check host`: the register, its labels, the platforms on a host; the host bound to its asum asset (`--asset` by id, code or serial, kept by its id; one asset, one host; `show host` reads its name, class and gaps from asum) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
-| V4 | Capacity per host, VMs and containers together | **partial** — `capacity`: the estate's nodes; hypervisors reached only over their API are not in it | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
+| V4 | Capacity per host, VMs and containers together | **full** — `capacity`: the estate's nodes as their collection measured them, and the hosts reached only over a platform's API (Proxmox VE, vSphere, Nutanix) as the platform says them, marked not measured; `--host` finds either | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V5 | Merged live event stream across platforms and engines | **partial** — `events`: the event records of both members (what each did, refused, and heard of a libvirt platform vvft follows) in one order of time, each with its member, by host; `--follow` asks both again every two seconds; a platform's or an engine's own events are in it only where a member follows them (vvft A2, vcft C18) | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V6 | Search across VMs and containers by name, label, image, address | **partial** — `search`: name, label, image, port, node; a VM's address is not collected | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V7 | Host onboarding as one workflow (register, check, discover, ingest, probe, monitor) | **missing** | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
@@ -116,7 +116,7 @@ kind: analysis
 
 ## 3. Gaps — where vift is behind
 
-- vift's own rows: 15 — 5 full (V2, V8, V12, V13, V15), 7 partial (V1, V3–V6, V9, V14), 3 missing (V7, V10, V11).
+- vift's own rows: 15 — 6 full (V2, V4, V8, V12, V13, V15), 6 partial (V1, V3, V5, V6, V9, V14), 3 missing (V7, V10, V11).
 - Behind: the stream of events is the members' records asked again, not the platforms' own streams (V5); rights per operation and scope are the fleet's access gate alone (V10); host onboarding as one workflow (V7) and desired-state apply (V11) are not built.
 
 ## 4. Outstanding features (target)

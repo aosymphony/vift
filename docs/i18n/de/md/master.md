@@ -1,6 +1,6 @@
 ---
 kind: overview
-translated_from: {source: md/master.md, sha256: 50b81e8742856501aae837b63f4b88701cffff87f8bcdc8eb866f9ab16f223ca, lang: de}
+translated_from: {source: md/master.md, sha256: 6cf63ed6ed197bdaa60a2f524650de0c4eed9edb0d47c8952097ec6fe1a621eb, lang: de}
 ---
 
 # VIFT-Master
@@ -17,6 +17,7 @@ translated_from: {source: md/master.md, sha256: 50b81e8742856501aae837b63f4b8870
 - vcft verwaltet OCI-Container und Pods, Systemcontainer, Sandbox- und HPC-Container, Wasm-Module und die Images und Registries, aus denen sie kommen.
 - Die Suite hält, was beide Mitglieder teilen: die verwalteten Hosts, das Objektvokabular und die Endpunkt-URIs, die Clients der Plattformen, die beide Mitglieder bedienen (Incus, Proxmox VE, OCI Distribution), die gemeinsame Bestandsansicht und die mitgliederübergreifenden Kommandos.
 - Die Suite installiert beide Mitglieder (`DEP_FAMILIES="vvft vcft"`).
+- Virtualisierung ist in jeder Produkt- und Suite-Installation enthalten: AO nutzt sie selbst, für seine Labs und seine Provider.
 
 | Einordnung | Suite (VM und Container) · Mitglieder vvft (VM), vcft (Container) |
 |---|---|
@@ -28,7 +29,7 @@ translated_from: {source: md/master.md, sha256: 50b81e8742856501aae837b63f4b8870
 
 ## Wo es steht
 
-- Jedes vift-Kommando ist gebaut: das Kommando, seine Kataloge, seine REST-API und seine GUI; das Host-Register ist sein eigenes; `list platforms`, `inventory`, `search` und `capacity` lesen das Inventar des Bestands; `events` führt die Ereignisdatensätze der Mitglieder zusammen; die Kommandos der Enterprise-Edition für Leeren, Außerbetriebnahme, Ausgleich und Platzierung handeln über vvft und vcft; vift erreicht selbst keine Plattform.
+- Jedes vift-Kommando ist gebaut: das Kommando, seine Kataloge, seine REST-API und seine GUI; das Host-Register ist sein eigenes; `list platforms`, `inventory`, `search` und `capacity` lesen das Inventar des Bestands; `events` führt die Ereignisdatensätze der Mitglieder zusammen; die Closed-Source-Kommandos für Leeren, Außerbetriebnahme, Ausgleich und Platzierung handeln über vvft und vcft; vift erreicht selbst keine Plattform.
 - Ein nicht gebautes Kommando würde `VIFT1001E` „not built yet (phase Pn …)“ antworten und mit 2 enden; es gibt nie vor, etwas getan zu haben.
 - `aoex vift info` listet jedes Kommando und ob es gebaut ist.
 
@@ -36,10 +37,10 @@ translated_from: {source: md/master.md, sha256: 50b81e8742856501aae837b63f4b8870
 |---|---|---|
 | gebaut | jedes Kommando der Tabelle ([`commands.md`](commands.md)) | 33 |
 
-## Die Editionen
+## Open Source und Closed Source
 
 - Open Source: Hosts, Inventar, die gemeinsame Bestandsansicht, Ereignisse, die Kapazitätsauskunft, die gemeinsamen Clients (Incus, Proxmox, OCI Distribution).
-- Enterprise (`vift.enterprise`): Leeren und Außerbetriebnahme von Hosts über die Mitglieder hinweg, Platzierungsregeln, Lastausgleich, Suche und Berichte über einen Bestand hinaus, Platzierungsempfehlungen.
+- Closed Source (`vift.enterprise`): Leeren und Außerbetriebnahme von Hosts über die Mitglieder hinweg, Platzierungsregeln, Lastausgleich, Suche und Berichte über einen Bestand hinaus, Platzierungsempfehlungen.
 
 ## Die Dokumente
 

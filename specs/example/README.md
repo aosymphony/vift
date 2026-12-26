@@ -12,7 +12,7 @@ Run one with `scripts/aoex.sh vift example <name>`, all of them with `scripts/ao
 |---|---|---|
 | `host-under-management` | `add host` | Register a host (address, labels, its asum asset where `ASSET` names one), list and show it with the platforms on it and what asum says of its asset, check that it answers, and take it out of management again. |
 | `events-of-both-members` | `events` | The events of vvft and vcft in one stream, the newest first; one host's events; a follow of the new ones for a few seconds. |
-| `suite-members-and-self-test` | `members` | The suite's members (vvft, vcft) and their editions, which commands are built, the settings, the self-test, the documents — and the members' own info. |
+| `suite-members-and-self-test` | `members` | The suite's members (vvft, vcft), the open and the closed source part of each, which commands are built, the settings, the self-test, the documents — and the members' own info. |
 
 ## govern
 
