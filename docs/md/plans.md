@@ -13,5 +13,5 @@ topic: plans
 
 ## Projects
 
-- Bringing a site under management is a project: its automated steps are `host-onboard` per host, its manual steps (access, credentials) are `work:` steps planned in proj.
+- Bringing a site under management is a project: its automated steps are `add host` and `check host` per host and the registration of its platforms and engines, its manual steps (access, credentials) are `work:` steps planned in proj.
 - A plan can name any vift command; every one is built.

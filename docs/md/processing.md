@@ -13,10 +13,10 @@ kind: architecture
 1. `aoex vift serve …` starts the REST API (clap `command_spec::rest`) and nothing else.
 2. A call whose words name a command of a later phase (and asks for no help) is answered at once: message `VIFT1001E` with the phase, exit 2; nothing is parsed further, nothing runs, no workload is handed to wlen.
 3. Every other call goes through the shared parser of clap: the policies (`set | get policy`, `--policy`), the empty values, the access gate, the dry run, the hand-over to wlen of a command that changes state.
-4. The built commands run: `info`, `docs`, `config`, `check`, `members`.
+4. The command runs; every vift command is built. A command of the closed part answers `E501 not_in_edition` in the open edition.
 5. A command answers one catalogued message (`VIFT<NNNN>`, stderr and the family's message file) and its result on stdout (`--output text|json`).
 
-## A management call (target, P1 onwards)
+## A management call (in the member vift hands it to)
 
 1. The target URI is resolved: its scheme names the provider, its host the connection.
 2. The caller's rights are checked for the operation and its scope; a destructive operation on env=prod waits for an approval.
@@ -25,7 +25,7 @@ kind: architecture
 5. The outcome is a catalogued message, a JSON result, an event (msgh, delivered by ntfr routes) and, for a create or delete of an asset, an asim ingest.
 6. Live state comes from the platforms' event streams where they have one, from polling where they have none.
 
-## The compound commands (target)
+## The compound commands (target, no card yet)
 
 | Card | Steps | Phase |
 |---|---|---|
