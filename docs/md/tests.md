@@ -16,15 +16,15 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios | `specs/test/cli/scenarios.tab` | 8 cases in 8 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 3 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 5 |
-| unit tests | `#[test]` in the crates' `src/` | 59 |
-| integration tests | `#[test]` in the crates' `tests/` | 15 |
+| unit tests | `#[test]` in the crates' `src/` | 61 |
+| integration tests | `#[test]` in the crates' `tests/` | 16 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 0 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vift` | 23 | 13 | 0 |
+| `aoex-vift` | 25 | 14 | 0 |
 | `aoex-vift-enterprise` | 0 | 2 | 0 |
 | `vift-enterprise` | 16 | 0 | 0 |
 | `vift-lib-core` | 20 | 0 | 0 |
@@ -65,12 +65,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `balance hosts` | stress | `vift-enterprise` `the_load_is_evened_and_then_it_rests` | test | the load is evened and then it rests |
 | `balance hosts` | stress | `vift-enterprise` `a_broken_rule_is_mended_first_and_no_rule_is_broken_for_the_load` | test | a broken rule is mended first and no rule is broken for the load |
 | `balance hosts` | stress | `vift-enterprise` `stress_random_estates_end_balanced` | test | stress random estates end balanced |
-| `capacity` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
+| `capacity` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search (by a name, an image and a VM's ad… |
+| `capacity` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
 | `capacity` | cli | `aoex:suites` (suites) | asserted | A SUITE IS THE UNION OF ITS MEMBERS (user 2026-12-04): `aoex mobs` and `aoex vift` show their members — installed or not, with the command that installs one — and their commands by task (the groups of suites.yaml) |
+| `capacity` | unit | `aoex-vift` `a_capacity_row_is_a_hosts_by_its_node_or_by_the_host_its_platform_names` | test | a capacity row is a hosts by its node or by the host its platform names |
 | `capacity` | unit | `vift-lib-core` `search_needs_its_text_and_capacity_takes_a_host` | test | search needs its text and capacity takes a host |
 | `capacity` | integration | `aoex:suites` (suites) | asserted | A SUITE IS THE UNION OF ITS MEMBERS (user 2026-12-04): `aoex mobs` and `aoex vift` show their members — installed or not, with the command that installs one — and their commands by task (the groups of suites.yaml) |
-| `capacity` | integration | `aoex-vift` `search_and_capacity_ask_the_inventory` | test | search and capacity ask the inventory |
-| `check` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
+| `capacity` | integration | `aoex-vift` `capacity_lists_the_own_nodes_and_the_hosts_reached_only_over_an_api` | test | capacity lists the own nodes and the hosts reached only over an api |
+| `check` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search (by a name, an image and a VM's ad… |
 | `check` | cli | `suite-skeleton` | asserted | the vift suite and its members in phase P0 — the built verbs answer, a command not built yet is refused with its message and exit 2. |
 | `check` | unit | `vift-lib-core` `check_host_takes_the_name_and_is_not_the_self_test` | test | check host takes the name and is not the self test |
 | `check` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
@@ -87,7 +89,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `check placement` | unit | `vift-enterprise` `the_rules_say_what_they_forbid` | test | the rules say what they forbid |
 | `check placement` | unit | `vift-enterprise` `placement_rules_are_kept_by_the_drain_the_advice_and_the_balance` | test | placement rules are kept by the drain the advice and the balance |
 | `check placement` | integration | `aoex-vift-enterprise` `a_placement_rule_is_made_checked_and_deleted` | test | a placement rule is made checked and deleted |
-| `config` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
+| `config` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search (by a name, an image and a VM's ad… |
 | `config` | unit | `vift-lib-core` `config_reads_every_setting_of_the_catalogue` | test | config reads every setting of the catalogue |
 | `config` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
 | `create container` | cli | `create-handover` | asserted | vift create vm and create container hand over to vvft and vcft with the same parameters |
@@ -123,7 +125,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `delete placement-rule` | unit | `vift-enterprise` `placement_rules_are_kept_by_the_drain_the_advice_and_the_balance` | test | placement rules are kept by the drain the advice and the balance |
 | `delete placement-rule` | integration | `aoex-vift-enterprise` `a_placement_rule_is_made_checked_and_deleted` | test | a placement rule is made checked and deleted |
 | `delete policy` | — | — | — | excluded by the test plan |
-| `docs` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
+| `docs` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search (by a name, an image and a VM's ad… |
 | `docs` | unit | `vift-lib-core` `docs_lists_the_documents_and_refuses_one_that_is_not_there` | test | docs lists the documents and refuses one that is not there |
 | `docs` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
 | `drain host` | cli | `hosts-and-estates` | asserted | drain, undrain and retire a host through vvft and vcft (stand-in), placement rules, the balance of the hosts, placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
@@ -151,6 +153,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `info` | integration | `aoex-vift` `info_lists_every_command_with_its_phase` | test | info lists every command with its phase |
 | `inventory` | cli | `hosts-and-platforms` | asserted | the hosts under management (add, update, list, show, check, remove), the platforms and engines of both members in one list, and the combined inventory with its filters — against a stand-in of the inventory, with the ref… |
 | `inventory` | unit | `aoex-vift` `the_inventory_filters_by_host_label_kind_state_and_owner` | test | the inventory filters by host label kind state and owner |
+| `inventory` | unit | `aoex-vift` `a_workload_is_aos_by_its_owner_field_and_by_its_class_only_without_one` | test | a workload is aos by its owner field and by its class only without one |
 | `inventory` | unit | `vift-lib-core` `inventory_filters_by_host_label_kind_state_and_owner` | test | inventory filters by host label kind state and owner |
 | `inventory` | integration | `aoex-vift` `the_platforms_the_inventory_and_the_check_of_a_host` | test | the platforms the inventory and the check of a host |
 | `list estates` | cli | `hosts-and-estates` | asserted | drain, undrain and retire a host through vvft and vcft (stand-in), placement rules, the balance of the hosts, placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
@@ -175,7 +178,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list platforms` | unit | `vift-lib-core` `list_platforms_filters_by_host` | test | list platforms filters by host |
 | `list platforms` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `list platforms` | integration | `aoex-vift` `the_platforms_the_inventory_and_the_check_of_a_host` | test | the platforms the inventory and the check of a host |
-| `members` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
+| `members` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search (by a name, an image and a VM's ad… |
 | `members` | cli | `suite-skeleton` | asserted | the vift suite and its members in phase P0 — the built verbs answer, a command not built yet is refused with its message and exit 2. |
 | `members` | unit | `aoex-vift` `members_are_vvft_and_vcft_and_a_member_nowhere_is_not_installed` | test | members are vvft and vcft and a member nowhere is not installed |
 | `members` | integration | `aoex-vift` `members_lists_vvft_and_vcft` | test | members lists vvft and vcft |
@@ -194,9 +197,9 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `retire host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `retire host` | unit | `vift-enterprise` `a_host_is_drained_through_the_members_and_retired_once_empty` | test | a host is drained through the members and retired once empty |
 | `retire host` | integration | `aoex-vift-enterprise` `a_production_host_is_emptied_with_an_approval_only` | test | a production host is emptied with an approval only |
-| `search` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search and capacity over a VM and a conta… |
+| `search` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search (by a name, an image and a VM's ad… |
 | `search` | unit | `vift-lib-core` `search_needs_its_text_and_capacity_takes_a_host` | test | search needs its text and capacity takes a host |
-| `search` | integration | `aoex-vift` `search_and_capacity_ask_the_inventory` | test | search and capacity ask the inventory |
+| `search` | integration | `aoex-vift` `search_asks_the_inventory` | test | search asks the inventory |
 | `search estates` | cli | `hosts-and-estates` | asserted | drain, undrain and retire a host through vvft and vcft (stand-in), placement rules, the balance of the hosts, placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
 | `search estates` | unit | `aoex-vift` `without_the_add_on_its_commands_are_refused_by_name` | test | without the add on its commands are refused by name |
 | `search estates` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |

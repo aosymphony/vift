@@ -6,7 +6,7 @@ name: members
 kind: atomic
 group: execute
 description: |-
-  The members of the suite, their editions, and whether each is installed here
+  The members of the suite, the open and the closed source part of each, and whether each is installed here
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card

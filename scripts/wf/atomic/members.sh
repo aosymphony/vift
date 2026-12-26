@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # members.sh — standalone shell form of ../../../specs/run/wf/atomic/members.yaml.
-# The members of the suite, their editions, and whether each is
-# installed here
+# The members of the suite, the open and the closed source part of
+# each, and whether each is installed here
 # 1 step(s).
 # Optional (--flag, or environment variable): --workflow, --workload,
 # --output, --time-limit, --memory-limit
