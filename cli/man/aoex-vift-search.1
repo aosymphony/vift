@@ -2,17 +2,17 @@
 .el .ds Aq '
 .TH aoex-vift-search 1  "aoex-vift-search " 
 .SH NAME
-aoex\-vift\-search \- Find VMs and containers by name, label, image, port or node, in one list
+aoex\-vift\-search \- Find VMs and containers by name, label, image, port, address or node, in one list
 .SH SYNOPSIS
 \fBaoex\-vift\-search\fR <\fB\-\-text\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fIsubcommands\fR]
 .SH DESCRIPTION
-Find VMs and containers by name, label, image, port or node, in one list.
+Find VMs and containers by name, label, image, port, address or node, in one list.
 .PP
-The estate inventory\*(Aqs search (aoex estm list workloads).
+The estate inventory\*(Aqs search (aoex estm list workloads): every word of \-\-text must be in the row — its name, a label, its image, a port, a disk, its node, platform, class, owner or state, or an address it has inside. A running libvirt VM\*(Aqs addresses are collected with the node (its network\*(Aqs leases, else the host\*(Aqs ARP table; read only), a row a family wrote carries its own; the JSON row names them as addresses.
 .SH OPTIONS
 .TP
 \fB\-\-text\fR \fI<TEXT>\fR
-words of a name, a label (name=value), an image, a port, a node or a state; each must be found
+words of a name, a label (name=value), an image, a port, an address inside (a VM\*(Aqs, as its network\*(Aqs leases or the host\*(Aqs ARP table name it), a node or a state; each must be found
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program

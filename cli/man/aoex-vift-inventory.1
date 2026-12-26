@@ -8,7 +8,7 @@ aoex\-vift\-inventory \- Every VM and container of the estate, in one list, filt
 .SH DESCRIPTION
 Every VM and container of the estate, in one list, filtered by host, label, kind, state and owner.
 .PP
-The VMs and containers of every platform and engine the estate inventory holds (aoex estm list workloads) in one listing: kind, name, state, host, platform, class and owner. `\-\-host` keeps the workloads of one host, `\-\-label` those that carry the label, `\-\-kind` vm, container or a container engine\*(Aqs type (oci · system · sandbox · hpc · wasm), `\-\-state` one state, `\-\-owner` the customer\*(Aqs workloads (customer) or AO\*(Aqs own (ao: the classes infra and service).
+The VMs and containers of every platform and engine the estate inventory holds (aoex estm list workloads) in one listing: kind, name, state, host, platform, class and owner. `\-\-host` keeps the workloads of one host, `\-\-label` those that carry the label, `\-\-kind` vm, container or a container engine\*(Aqs type (oci · system · sandbox · hpc · wasm), `\-\-state` one state, `\-\-owner` the customer\*(Aqs workloads (customer) or AO\*(Aqs own (ao). Whose a workload is, its owner field says: AO\*(Aqs own carry the label ao.owner=<family> or the owner ao (`aoex estm set owner \-\-owner ao`); every other owner is a customer\*(Aqs, whatever the class; a row that names no owner is AO\*(Aqs by its class (infra, service). The column WHOSE and the JSON\*(Aqs owned_by say it of every row, owner_from what said it (label, owner, class); AO\*(Aqs own are listed, never hidden.
 .SH OPTIONS
 .TP
 \fB\-\-host\fR \fI<HOST>\fR
@@ -24,7 +24,7 @@ only workloads of this kind: vm · container · a container engine\*(Aqs type (o
 only workloads in this state (running, stopped, paused …); empty = every state
 .TP
 \fB\-\-owner\fR \fI<OWNER>\fR
-only the customer\*(Aqs workloads (customer) or AO\*(Aqs own (ao); empty = both
+only the customer\*(Aqs workloads (customer) or AO\*(Aqs own (ao) — by the row\*(Aqs owner, by its class where it names none; empty = both
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program

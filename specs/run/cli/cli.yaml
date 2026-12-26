@@ -916,8 +916,14 @@ commands:
       workloads of one host, `--label` those that carry the label,
       `--kind` vm, container or a container engine's type (oci ·
       system · sandbox · hpc · wasm), `--state` one state,
-      `--owner` the customer's workloads (customer) or AO's own (ao:
-      the classes infra and service).
+      `--owner` the customer's workloads (customer) or AO's own (ao).
+      Whose a workload is, its owner field says: AO's own carry the
+      label ao.owner=<family> or the owner ao (`aoex estm set owner
+      --owner ao`); every other owner is a customer's, whatever the
+      class; a row that names no owner is AO's by its class (infra,
+      service). The column WHOSE and the JSON's owned_by say it of
+      every row, owner_from what said it (label, owner, class); AO's
+      own are listed, never hidden.
     parameters:
       host:
         help: |-
@@ -946,7 +952,8 @@ commands:
       owner:
         help: |-
           only the customer's workloads (customer) or AO's own
-          (ao); empty = both
+          (ao) — by the row's owner, by its class where it names
+          none; empty = both
         type: string
         value: OWNER
       output:
@@ -1178,19 +1185,27 @@ commands:
             - json
   search:
     about: |-
-      Find VMs and containers by name, label, image, port or node, in
-      one list
+      Find VMs and containers by name, label, image, port, address or
+      node, in one list
     about_long: |-
-      Find VMs and containers by name, label, image, port or node, in
-      one list.
+      Find VMs and containers by name, label, image, port, address or
+      node, in one list.
 
-      The estate inventory's search (aoex estm list workloads).
+      The estate inventory's search (aoex estm list workloads): every
+      word of --text must be in the row — its name, a label, its
+      image, a port, a disk, its node, platform, class, owner or
+      state, or an address it has inside. A running libvirt VM's
+      addresses are collected with the node (its network's leases,
+      else the host's ARP table; read only), a row a family wrote
+      carries its own; the JSON row names them as addresses.
     compiled: true
     parameters:
       text:
         help: |-
           words of a name, a label (name=value), an image, a port,
-          a node or a state; each must be found
+          an address inside (a VM's, as its network's leases or
+          the host's ARP table name it), a node or a state; each
+          must be found
         type: string
         value: TEXT
         required: true
@@ -1518,8 +1533,8 @@ commands:
             - output
           search:
             about: |-
-              Find VMs and containers by name, label, image, port or node, in
-              one list
+              Find VMs and containers by name, label, image, port, address or
+              node, in one list
             parameters:
             - text
             - output

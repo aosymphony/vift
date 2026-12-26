@@ -487,7 +487,13 @@ fn inventory(list: &str, flag: &str, value: &str, output: &str) -> bool {
     if output == "json" {
         args.extend(["--output", "json"]);
     }
-    let done = fndn_prim::call::Call::program(fndn_prim::call::program_of("ao")).args(args).run();
+    // the program that runs aoex here (a stand-in of it in tests, AO_VIFT_AOEX)
+    let via = hosts::aoex();
+    let Some((prog, pre)) = via.split_first() else {
+        core::msg(&FAMILY, MSG_NO_INVENTORY, &[("reason", "no program runs aoex here")]);
+        return false;
+    };
+    let done = fndn_prim::call::Call::program(prog).args(pre).args(args).run();
     match done.exit() {
         Some(e) => {
             eprint!("{}", e.stderr_text());

@@ -6,14 +6,14 @@ name: search
 kind: atomic
 group: execute
 description: |-
-  Find VMs and containers by name, label, image, port or node, in one list
+  Find VMs and containers by name, label, image, port, address or node, in one list
 runner: shell
 parameters:
   TEXT: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
-  TEXT: ''  # words of a name, a label (name=value), an image, a port, a node or a state; each must be found
+  TEXT: ''  # words of a name, a label (name=value), an image, a port, an address inside (a VM's, as its network's leases or the host's ARP table name it), a node or a state; each must be found
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
