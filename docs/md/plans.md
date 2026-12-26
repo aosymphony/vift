@@ -13,5 +13,5 @@ topic: plans
 
 ## Projects
 
-- Bringing a site under management is a project: its automated steps are `host-onboard` per host, its manual steps (access, credentials) are `work:` steps planned in ao-proj.
-- In phase P0 no command of the family changes anything; a plan can name them, and they answer "not built yet".
+- Bringing a site under management is a project: its automated steps are `host-onboard` per host, its manual steps (access, credentials) are `work:` steps planned in proj.
+- A plan can name any vift command; every one is built.

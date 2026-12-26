@@ -1,13 +1,15 @@
-# ao-vift — FT virtualisation, the suite
+# vift — FT virtualisation, the suite
 
 **The customer's virtual machines and containers, across the platforms they run on, from one command, one REST API and one GUI — and the members that hold them.** FT is fault-tolerant: a VM or a container keeps running without interruption when its host fails. VIFT is a suite: the VMs are vvft's, the containers vcft's; the suite holds what both share.
+
+- Virtualisation is included in every product and suite installation: AO uses it itself, for its labs and its providers.
 
 > **suite (vm and container)** · members **vvft** (vm), **vcft** (container) · surfaces: **CLI** (`aoex vift`) · **REST** (`aoex vift serve`, `/api/v1/vift`) · **GUI** (group Estate operations)
 
 | member | what it holds | the command |
 |---|---|---|
-| [ao-vvft](../vvft/README.md) — FT VM virtualisation | virtual machines on KVM/libvirt, VMware vSphere, Hyper-V, Proxmox VE and the other VM platforms | `aoex vvft` |
-| [ao-vcft](../vcft/README.md) — FT Container virtualisation | OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images, registries | `aoex vcft` |
+| [vvft](../vvft/README.md) — FT VM virtualisation | virtual machines on KVM/libvirt, VMware vSphere, Hyper-V, Proxmox VE and the other VM platforms | `aoex vvft` |
+| [vcft](../vcft/README.md) — FT Container virtualisation | OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, images, registries | `aoex vcft` |
 
 ## What the suite holds
 
@@ -19,9 +21,9 @@
 
 ## Where it stands
 
-- Phase P0, the skeleton: the command, its catalogues, its REST API and its GUI windows; the hosts under management, the platforms and the combined inventory over the estate's inventory; it reaches no platform itself.
-- All 28 commands are built; `events` shows the event records of both members in one stream.
-- `aoex vift info` lists every command with its phase; [`docs/md/commands.md`](docs/md/commands.md) is the same table.
+- The command, its catalogues, its REST API and its GUI windows; the hosts under management, the platforms and the combined inventory over the estate's inventory; it reaches no platform itself.
+- All 33 commands are built; `events` shows the event records of both members in one stream.
+- `aoex vift info` lists every command and whether it is built; [`docs/md/commands.md`](docs/md/commands.md) is the same table.
 
 ## The command
 

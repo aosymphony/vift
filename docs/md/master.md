@@ -16,6 +16,7 @@ kind: overview
 - vcft manages OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, and the images and registries they come from.
 - The suite holds what both members share: the hosts under management, the object vocabulary and the endpoint URIs, the clients of platforms that serve both members (Incus, Proxmox VE, OCI distribution), the combined estate view and the cross-member commands.
 - The suite installs both members (`DEP_FAMILIES="vvft vcft"`).
+- Virtualisation is included in every product and suite installation: AO uses it itself, for its labs and its providers.
 
 | classification | suite (vm and container) · members vvft (vm), vcft (container) |
 |---|---|
@@ -27,14 +28,13 @@ kind: overview
 
 ## Where it stands
 
-- vift is in phase P0, the skeleton: the command, its catalogues, its REST API and its GUI exist; the host register is its own; `list platforms`, `inventory`, `search` and `capacity` read the estate's inventory; it reaches no platform itself.
-- A command of a later phase answers `VIFT1001E` "not built yet (phase Pn …)" and exits 2; it never pretends to have done something.
-- `aoex vift info` lists every command with its phase.
+- Every vift command is built: the command, its catalogues, its REST API and its GUI; the host register is its own; `list platforms`, `inventory`, `search` and `capacity` read the estate's inventory; `events` merges the members' event records; the enterprise edition's drain, retire, balance and placement commands act through vvft and vcft; vift reaches no platform itself.
+- A command not built would answer `VIFT1001E` "not built yet (phase Pn …)" and exit 2; it never pretends to have done something.
+- `aoex vift info` lists every command and whether it is built.
 
-| Phase | What it brings | Commands |
+| State | What | Commands |
 |---|---|---|
-| P0 | the skeleton; the hosts under management, the platforms, the combined inventory, search and capacity over the estate's inventory — built | 27 |
-| P1 | the merged event stream of both members | 1 |
+| built | every command of the table ([`commands.md`](commands.md)) | 33 |
 
 ## The editions
 

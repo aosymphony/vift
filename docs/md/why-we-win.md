@@ -4,13 +4,13 @@ kind: positioning
 
 # VIFT — Why We Win
 
-*The VM and container management suite: the hosts under management, the combined estate of VMs and containers, and its members vvft and vcft. The positioning as it is planned; every claim below is a target until its phase lands, and the gap analysis says which.*
+*The VM and container management suite: the hosts under management, the combined estate of VMs and containers, and its members vvft and vcft. The positioning; the gap analysis says for each claim what is built and what is not.*
 
 *Companion to [gap-analysis.md](./gap-analysis.md).*
 
 - *Consumers: sales, sales engineering, partners, product management.*
 
-## The claims (targets)
+## The claims
 
 - VMs and containers of every platform in one estate view, per host, with capacity and live state.
 - Hosts under management as objects shared by both members: one host registered once.
@@ -18,4 +18,6 @@ kind: positioning
 
 ## Where it stands
 
-- Phase P0: the command, the REST API, the GUI windows and the catalogues; no platform is managed yet.
+- Every vift command is built: the hosts under management, the platforms, the combined inventory, search, capacity and the merged events of both members ([`commands.md`](commands.md)).
+- The enterprise edition drains, retires and balances hosts through vvft and vcft, with placement rules and advice, and searches and reports across estates ([`hosts-and-estates.md`](hosts-and-estates.md)).
+- vift reaches no platform itself: the platforms are managed by its members vvft and vcft.

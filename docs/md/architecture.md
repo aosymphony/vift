@@ -2,7 +2,7 @@
 kind: architecture
 ---
 
-# ao-vift architecture
+# vift architecture
 
 ## AO fault-tolerant virtualisation — the place in the suite, the crates, the objects, the boundaries
 
@@ -20,8 +20,8 @@ kind: architecture
 
 | Crate | Path | What |
 |---|---|---|
-| `vift-lib-core` | `lib/core` | the command table (`surface.rs`: every command, its help, flags and phase) and the verbs every VIFT family shares — `info`, `docs`, `config`, `check` and the catalogued answer of a command not built yet |
-| `aoex-vift` | `cli` | the command: its clap tree is built from the table; the shared parser of ao-clap (policies, empty values, the access gate); `serve` through ao-clap `command_spec::rest` |
+| `vift-lib-core` | `lib/core` | the command table (`surface.rs`: every command, its help, flags and phase) and the commands every VIFT family shares — `info`, `docs`, `config`, `check` and the catalogued answer of a command not built yet |
+| `aoex-vift` | `cli` | the command: its clap tree is built from the table; the shared parser of clap (policies, empty values, the access gate); `serve` through clap `command_spec::rest` |
 
 - The table is the one definition: the man pages (`cli/man`), the CLI spec (`specs/run/cli/cli.yaml`) and the atomic cards (`specs/run/wf/atomic`) are generated from it.
 

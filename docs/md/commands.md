@@ -74,47 +74,52 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 
 <!-- command-groups:end -->
 
-## Every vift command — its purpose and its phase
+## Every vift command — its purpose and whether it is built
 
 *Consumers: operators, engineers, workflow authors*
 
 - The table is generated from the command (`aoex vift info --output json`); `aoex vift <command> --help` gives each one's parameters.
-- Phase P0 = built; a command of a later phase answers `VIFT1001E` "not built yet" and exits 2.
+- built = it runs; every vift command is built (a command not built would answer `VIFT1001E` "not built yet" and exit 2).
 - Every command also takes `--policy <name>|none` (the fleet's parameter policies); `set | get policy` stores and reads them.
 - `aoex vift serve` is the family's REST API (`/api/v1/vift`).
 
-| Command | Sub-command | Group | Purpose | Phase |
+| Command | Sub-command | Group | Purpose | State |
 |---|---|---|---|---|
-| `add` | `host` | execute | Register a host under management: its address, its connections, its labels | P0 |
-| `list` | `hosts` | execute | List the hosts under management | P0 |
-| `show` | `host` | execute | One host: its connections, the platforms and engines on it, its labels | P0 |
-| `update` | `host` | execute | Change a host's address, connections or labels | P0 |
-| `remove` | `host` | execute | Take a host out of management (its workloads stay where they run) | P0 |
-| `check` | `host` | execute | Check that a host answers on each of its connections | P0 |
-| `list` | `platforms` | execute | List every platform and engine on every host, of both members | P0 |
-| `show` | `platform` | execute | One platform or engine: its provider, its connection, its state | P0 |
-| `inventory` |  | execute | Every VM and container of the estate, in one list, filtered by host, label, kind, state and owner (the inventory's `aoex estm list workloads`) | P0 |
-| `create` | `vm` | execute | Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters | P0 |
-| `create` | `container` | execute | Create a container on an engine — handed to `aoex vcft create container` with the same parameters | P0 |
-| `capacity` |  | execute | CPU, memory and storage per node: what it has, what its VMs are given, what is free (the inventory's `aoex estm list capacity`) | P0 |
-| `events` |  | execute | The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time | P0 |
-| `search` |  | execute | Find VMs and containers by name, label, image, port or node, in one list (the inventory's `aoex estm list workloads`) | P0 |
-| `drain` | `host` | execute | Empty a host: its VMs, containers and pods move to other hosts, and it takes nothing new (vift.enterprise) | P0 |
-| `undrain` | `host` | execute | Take a drained host back: it takes workloads again (vift.enterprise) | P0 |
-| `retire` | `host` | execute | Retire a drained host: refused while the inventory lists a workload on it (vift.enterprise) | P0 |
-| `balance` | `hosts` | execute | Move workloads until the placement rules hold and no host is much more loaded than another (vift.enterprise) | P0 |
-| `advise` | `placement` | execute | Where a new VM or container fits best: every host ranked, each with its reasons (vift.enterprise) | P0 |
-| `create` | `placement-rule` | execute | Say which workloads stay apart or together, or which hosts they run on or keep off (vift.enterprise) | P0 |
-| `delete` | `placement-rule` | execute | Delete a placement rule; nothing moves (vift.enterprise) | P0 |
-| `list` | `placement-rules` | execute | List the placement rules (vift.enterprise) | P0 |
-| `check` | `placement` | execute | Check that every placement rule holds where everything runs now (vift.enterprise) | P0 |
-| `members` |  | execute | The members of the suite, their editions, and whether each is installed here | P0 |
-| `info` |  | execute | What vift is, and which of its commands are built | P0 |
-| `docs` |  | execute | The documents of vift, or one of them | P0 |
-| `config` |  | execute | The settings of vift and the value each has here | P0 |
-| `check` |  | execute | The self-test: the message catalogue, the settings and the command table agree | P0 |
-| `policy` | `set`, `get` | govern | the fleet's parameter policies (ao-clap) | P0 |
-| `serve` | | — | the REST API of vift (ao-clap) | P0 |
+| `add` | `host` | execute | Register a host under management: its address, its connections, its labels | built |
+| `list` | `hosts` | execute | List the hosts under management | built |
+| `show` | `host` | execute | One host: its connections, the platforms and engines on it, its labels | built |
+| `update` | `host` | execute | Change a host's address, connections or labels | built |
+| `remove` | `host` | execute | Take a host out of management (its workloads stay where they run) | built |
+| `check` | `host` | execute | Check that a host answers on each of its connections | built |
+| `list` | `platforms` | execute | List every platform and engine on every host, of both members | built |
+| `show` | `platform` | execute | One platform or engine: its provider, its connection, its state | built |
+| `inventory` |  | execute | Every VM and container of the estate, in one list, filtered by host, label, kind, state and owner (the inventory's `aoex estm list workloads`) | built |
+| `create` | `vm` | execute | Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters | built |
+| `create` | `container` | execute | Create a container on an engine — handed to `aoex vcft create container` with the same parameters | built |
+| `capacity` |  | execute | CPU, memory and storage per node: what it has, what its VMs are given, what is free (the inventory's `aoex estm list capacity`) | built |
+| `events` |  | execute | The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time | built |
+| `search` |  | execute | Find VMs and containers by name, label, image, port or node, in one list (the inventory's `aoex estm list workloads`) | built |
+| `drain` | `host` | execute | Empty a host: its VMs, containers and pods move to other hosts, and it takes nothing new (vift.enterprise) | built |
+| `undrain` | `host` | execute | Take a drained host back: it takes workloads again (vift.enterprise) | built |
+| `retire` | `host` | execute | Retire a drained host: refused while the inventory lists a workload on it (vift.enterprise) | built |
+| `balance` | `hosts` | execute | Move workloads until the placement rules hold and no host is much more loaded than another (vift.enterprise) | built |
+| `advise` | `placement` | execute | Where a new VM or container fits best: every host ranked, each with its reasons (vift.enterprise) | built |
+| `create` | `placement-rule` | execute | Say which workloads stay apart or together, or which hosts they run on or keep off (vift.enterprise) | built |
+| `delete` | `placement-rule` | execute | Delete a placement rule; nothing moves (vift.enterprise) | built |
+| `list` | `placement-rules` | execute | List the placement rules (vift.enterprise) | built |
+| `check` | `placement` | execute | Check that every placement rule holds where everything runs now (vift.enterprise) | built |
+| `list` | `estates` | execute | List the estates search and report reach, and the hosts drained or retired here (vift.enterprise) | built |
+| `search` | `estates` | execute | Find VMs and containers in several estates at once, each row with its estate (vift.enterprise) | built |
+| `report` | `estates` | execute | Per estate and host: the VMs, the containers, the capacity given and free, the hosts draining or retired (vift.enterprise) | built |
+| `define` | `estate` | execute | Name another estate and how its aoex is reached, for search and report across estates (vift.enterprise) | built |
+| `delete` | `estate` | execute | Delete an estate: it is taken out of search and report across estates (vift.enterprise) | built |
+| `members` |  | execute | The members of the suite, their editions, and whether each is installed here | built |
+| `info` |  | execute | What vift is, and which of its commands are built | built |
+| `docs` |  | execute | The documents of vift, or one of them | built |
+| `config` |  | execute | The settings of vift and the value each has here | built |
+| `check` |  | execute | The self-test: the message catalogue, the settings and the command table agree | built |
+| `set`, `get` | `policy` | govern | the fleet's parameter policies (clap) | built |
+| `serve` | | — | the REST API of vift (clap) | built |
 
 ## Examples
 
@@ -152,10 +157,10 @@ aoex vift create container --container podman:///user/web --image docker.io/libr
 - `aoex vift events --follow true` prints those events, the oldest first, then every new one as it comes; both members are asked again every two seconds, until the command is stopped or `--duration` (30s, 5m, 2h) is over; `--output json` is one event per line.
 - A member that does not answer is named on stderr and in the JSON (`members`); the other's events are shown; no member answering exits 1.
 
-## The suite's compound cards (target)
+## The suite's compound cards (not built)
 
-- `host-onboard` — vift add host → vift check host → disc sweep of the host → asim ingest → vvft/vcft platform probe → moni check bind (P4).
-- `host-retire` as a card — `drain host` → vift remove host → asum retire (P4).
+- `host-onboard` — vift add host → vift check host → disc sweep of the host → asim ingest → vvft/vcft platform probe → moni check bind.
+- `host-retire` as a card — `drain host` → vift remove host → asum retire; the atomic `retire host` is built.
 
 ## The commands of the add-on vift.enterprise
 

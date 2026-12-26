@@ -138,5 +138,5 @@ Estate ▸ Governance ▸ Hosts drained or retired, and Estates: the lists, and 
 
 - Unit tests in `cl/vift/lib/enterprise` against a stand-in `aoex` that answers the inventory's and the members' JSON and records every call; a scratch AO_DATA; never a host.
 - The balance on random estates: every run ends, no must rule is left broken, no host is filled past its reserve.
-- The binary's four eyes against a stand-in ao-user (`cl/vift/cli/tests/binary.rs`).
+- The binary's four eyes against a stand-in usrm (`cl/vift/cli/tests/binary.rs`).
 - The scenario `hosts-and-estates` runs the commands against the stand-in (`specs/test/cli/fixtures/stand-in-aoex.sh`).
