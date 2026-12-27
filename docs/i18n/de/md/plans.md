@@ -1,7 +1,7 @@
 ---
 kind: reference
 topic: plans
-translated_from: {source: md/plans.md, sha256: 8ff026fe0ff931d7da210746dace2e91c7b069c5c0e84226d2f9c3a87af647ca, lang: de}
+translated_from: {source: md/plans.md, sha256: 256ed411965dd62e54050d93026b31fd5532bd521649e8e7c10b00693ad7d528, lang: de}
 ---
 
 # VIFT-Pläne
@@ -14,5 +14,5 @@ translated_from: {source: md/plans.md, sha256: 8ff026fe0ff931d7da210746dace2e91c
 
 ## Projekte
 
-- Einen Standort in die Verwaltung zu bringen ist ein Projekt: Seine automatisierten Schritte sind `host-onboard` je Host, seine manuellen Schritte (Zugang, Zugangsdaten) sind `work:`-Schritte, geplant in proj.
+- Einen Standort in die Verwaltung zu bringen ist ein Projekt: Seine automatisierten Schritte sind `add host` und `check host` je Host und die Registrierung seiner Plattformen und Engines, seine manuellen Schritte (Zugang, Zugangsdaten) sind `work:`-Schritte, geplant in proj.
 - Ein Plan kann jedes vift-Kommando nennen; jedes ist gebaut.

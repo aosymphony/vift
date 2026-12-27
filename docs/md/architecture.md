@@ -10,11 +10,11 @@ kind: architecture
 
 ## The place in the suite
 
-- The suite vift holds what its members share: the hosts under management, the model and the endpoint URIs, the clients of platforms that serve both members (Incus, Proxmox VE, OCI distribution), the combined estate view, the cross-member commands.
+- The suite vift holds what its members share: the hosts under management, the model and the endpoint URIs, the combined estate view, the cross-member commands.
 - vvft holds the VM platform clients, VM templates, VM disk images, VM snapshots and standalone microVMs.
 - vcft holds the OCI, system container, HPC and Wasm engine clients, the runtime classes, images, registries, signing, scanning and stacks.
-- The members build with the suite's library crates (the `lib` plane); the suite installs its members (`DEP_FAMILIES`).
-- A platform that serves both members (Incus, Proxmox VE) has its client in the suite, so that no member depends on a sibling.
+- The suite calls its members through their commands (`aoex vvft`, `aoex vcft`) and installs them (`DEP_FAMILIES`); no member builds with a crate of the suite.
+- A platform that serves both members has its client in a member: vcft's Proxmox VE client builds on vvft's transport and login (`vvft-remote`); for Incus each member has its own client; the OCI distribution client is vcft's.
 
 ## The crates
 
@@ -38,7 +38,7 @@ kind: architecture
 
 ## One provider, several users
 
-- The client of a provider lives in exactly one place: the member whose purpose is to drive it, or the suite when both members drive it.
+- The client of a provider lives in exactly one place: the member whose purpose is to drive it; the suite has none. Incus is the exception: vvft drives its VMs and vcft its containers, each with its own client.
 - Other families contribute their own parts (prot restore targets and drill sandboxes, snap snapshots, disc discoverers, extr extraction, wlen task runtimes) and build with that client crate.
 - Workloads that belong to AO itself are marked (`ao.owner=<family>`, `ao.run=<id>`), listed read-only with their owner, and out of reach of the grants on customer workloads.
 

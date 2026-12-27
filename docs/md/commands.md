@@ -132,7 +132,7 @@ aoex vift capacity --host host:pve9 --output json
 aoex vift add host --name kvm1 --address root@kvm1.example --asset serial:Supermicro:S123456 --label env=prod
 aoex vift show host --name kvm1
 aoex vift events --limit 20 --host host:kvm1
-aoex vift search --text 'nginx ao02'
+aoex vift search --text 'nginx kvm2'
 aoex vift search --text 192.168.122.47
 aoex vift inventory --owner ao
 aoex vift create vm --platform libvirt:///system --name web-01 --image vmimage://libvirt:///system/default/rhel-10.qcow2 --cpus 2 --memory 4GiB --cpu-priority high
@@ -142,7 +142,6 @@ aoex vift balance hosts --dry-run true
 aoex vift create container --container podman:///user/web --image docker.io/library/nginx:1.27 --read-only on --cap-drop all
 ```
 
-- `aoex vift members`, `capacity` and `search` answer today.
 - `capacity` lists one row per host: an own node as its collection measured it, a host a member reaches only over its platform's API (Proxmox VE, vSphere, Nutanix …) marked `*` with its platform in the column WHERE.
 - A host over an API is not measured: what it has is what the platform says, free is what its running VMs are not given (`measured: false`, `where: platform` in the JSON; `over_api` counts these rows).
 - These rows come from the inventory's hypervisor collector (the setting `estm.collect.hypervisors`) or an import of `aoex vvft list hosts`.

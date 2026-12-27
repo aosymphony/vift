@@ -1,5 +1,5 @@
 ---
-translated_from: {source: md/hosts-and-estates.md, sha256: d345c6472f872bac39486334a7938628be03e87895415f05bc01af7b069742a9, lang: de}
+translated_from: {source: md/hosts-and-estates.md, sha256: d1f45289292d52a5792a94ad09062491f8f762ac6e3c57a2293553b89f915889, lang: de}
 ---
 
 # Einen Host leeren und außer Betrieb nehmen, Platzierungsregeln, Lastausgleich, Platzierungsempfehlung, mehrere Bestände (das Add-on vift.enterprise)
@@ -120,7 +120,7 @@ aoex vift advise placement --memory 2GiB --kind container --output json
 ## Mehrere Bestände
 
 ```sh
-aoex vift define estate --name fra --via "ssh aoops@fra-ao01 aoex"
+aoex vift define estate --name fra --via "ssh ops@fra-node1 aoex"
 aoex vift list estates
 aoex vift search estates --text web
 aoex vift report estates --estate here --estate fra

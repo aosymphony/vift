@@ -1,6 +1,6 @@
 # vift — FT virtualisation, the suite
 
-**The customer's virtual machines and containers, across the platforms they run on, from one command, one REST API and one GUI — and the members that hold them.** FT is fault-tolerant: a VM or a container keeps running without interruption when its host fails. VIFT is a suite: the VMs are vvft's, the containers vcft's; the suite holds what both share.
+**The customer's virtual machines and containers, across the platforms they run on, from one command, one REST API and one GUI — and the members that hold them.** FT is fault-tolerant: with failover set up (Enterprise edition), a VM or a container whose host fails is started again on another host; what was in its memory and its open connections are lost. VIFT is a suite: the VMs are vvft's, the containers vcft's; the suite holds what both share.
 
 - Virtualisation is included in every product and suite installation: AO uses it itself, for its labs and its providers.
 
@@ -15,9 +15,9 @@
 
 - the hosts under management (`host:<name>`): their connections, their labels, the platforms and engines on them
 - the object vocabulary and the endpoint URIs both members use
-- the clients of the platforms that serve both members: Incus, Proxmox VE, the OCI distribution API
 - the combined estate view: every VM and container, per host, with capacity and live state
-- the cross-member commands: host onboarding, drain and retire
+- the cross-member commands: `create vm` and `create container` handed to the member, host drain and retire, placement rules (`vift.enterprise`)
+- no platform client: each member drives its own platforms
 
 ## Where it stands
 
@@ -29,6 +29,7 @@
 
 ```
 aoex vift add|show|update|remove|check host · list hosts
+aoex vift create vm · create container
 aoex vift list platforms · show platform
 aoex vift inventory
 aoex vift capacity
@@ -40,12 +41,16 @@ aoex vift docs
 aoex vift config
 aoex vift check
 aoex vift set|get policy
+aoex vift drain|undrain|retire host · balance hosts                        # vift.enterprise
+aoex vift create|delete placement-rule · list placement-rules               # vift.enterprise
+aoex vift check placement · advise placement                                # vift.enterprise
+aoex vift define|delete estate · list estates · search estates · report estates   # vift.enterprise
 aoex vift serve
 ```
 
 ## Open source and closed source
 
-- Open source: hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution).
+- Open source: hosts, inventory, the combined estate view, events, the capacity read-out, `create vm` and `create container` handed to the members.
 - Closed source (`vift.enterprise`): host drain and retire across the members, placement rules, load balancing, search and reporting beyond one estate, placement advice.
 - The licences: [`LICENSE`](LICENSE).
 

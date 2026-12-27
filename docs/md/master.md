@@ -14,7 +14,7 @@ kind: overview
 - The suite keeps no workloads of its own: its members hold them.
 - vvft manages virtual machines on hypervisors and VM platforms.
 - vcft manages OCI containers and pods, system containers, sandboxed and HPC containers, Wasm modules, and the images and registries they come from.
-- The suite holds what both members share: the hosts under management, the object vocabulary and the endpoint URIs, the clients of platforms that serve both members (Incus, Proxmox VE, OCI distribution), the combined estate view and the cross-member commands.
+- The suite holds what both members share: the hosts under management, the object vocabulary and the endpoint URIs, the combined estate view and the cross-member commands; the platform clients are the members' own.
 - The suite installs both members (`DEP_FAMILIES="vvft vcft"`).
 - Virtualisation is included in every product and suite installation: AO uses it itself, for its labs and its providers.
 
@@ -38,7 +38,7 @@ kind: overview
 
 ## Open source and closed source
 
-- Open source: hosts, inventory, the combined estate view, events, the capacity read-out, the shared clients (Incus, Proxmox, OCI distribution).
+- Open source: hosts, inventory, the combined estate view, events, the capacity read-out, `create vm` and `create container` handed to the members.
 - Closed source (`vift.enterprise`): host drain and retire across the members, placement rules, load balancing, search and reporting beyond one estate, placement advice.
 
 ## The documents
@@ -49,7 +49,7 @@ kind: overview
 - [`commands.md`](commands.md) — every command with its phase.
 - [`configs.md`](configs.md) — the settings and the files.
 - [`policies.md`](policies.md) — the parameter policies — sizes, image trust.
-- [`providers.md`](providers.md) — the platforms and engines, their reach and phase.
+- [`providers.md`](providers.md) — what vift reaches, and which member holds each platform's client.
 - [`plans.md`](plans.md) — the plans and projects the commands stand in.
 - [`schedules.md`](schedules.md) — when the commands run.
 - [`results.md`](results.md) — what a run leaves behind.

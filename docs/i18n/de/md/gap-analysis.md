@@ -1,6 +1,6 @@
 ---
 kind: analysis
-translated_from: {source: md/gap-analysis.md, sha256: 2cf2c68f9e7a997d6274cd9a3e59b5e5d876269d07e357dddb21118e9b3ee8c0, lang: de}
+translated_from: {source: md/gap-analysis.md, sha256: e12a088c85afa15d5fed0da32f56f6766af85b9fc2c199814bb527c2a4950c38, lang: de}
 ---
 
 # VIFT-Lückenanalyse
@@ -35,12 +35,12 @@ translated_from: {source: md/gap-analysis.md, sha256: 2cf2c68f9e7a997d6274cd9a3e
 | V1 | Eine Oberfläche über mehrere VM-Plattformen und Container-Engines | **teilweise** — `list platforms`, `show platform`, `inventory`: eine Liste beider Mitglieder aus dem Bestandsinventar; kein gemeinsamer Plattform-Client in der Suite | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | V2 | VMs und Container in einem Inventar, mit Art, Host, Zustand, Eigentümer | **voll** — `aoex estm list workloads` | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | V3 | Verwaltete Hosts als Objekte (Verbindungen, Labels, welche Plattformen dort laufen) | **teilweise** — `add | update | remove | list | show | check host`: das Register, seine Labels, die Plattformen auf einem Host; der Host an sein asum-Asset gebunden (`--asset` per ID, Code oder Seriennummer, gehalten über seine ID; ein Asset, ein Host; `show host` liest seinen Namen, seine Klasse und seine Lücken aus asum) | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
-| V4 | Kapazität je Host, VMs und Container zusammen | **teilweise** — `capacity`: die Knoten des Bestands; Hypervisoren, die nur über ihre API erreicht werden, sind nicht darin | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
+| V4 | Kapazität je Host, VMs und Container zusammen | **voll** — `capacity`: die Knoten des Bestands, wie ihre Erfassung sie gemessen hat, und die Hosts, die nur über die API einer Plattform (Proxmox VE, vSphere, Nutanix) erreicht werden, wie die Plattform sie nennt, als nicht gemessen gekennzeichnet; `--host` findet beide | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | V5 | Zusammengeführter Live-Ereignisstrom über Plattformen und Engines | **teilweise** — `events`: die Ereignisdatensätze beider Mitglieder (was jedes getan, abgewiesen und von einer libvirt-Plattform gehört hat, der vvft folgt) in einer zeitlichen Reihenfolge, jeder mit seinem Mitglied, nach Host; `--follow` fragt beide alle zwei Sekunden erneut; die eigenen Ereignisse einer Plattform oder Engine sind nur darin, wo ein Mitglied ihnen folgt (vvft A2, vcft C18) | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
-| V6 | Suche über VMs und Container nach Name, Label, Image, Adresse | **teilweise** — `search`: Name, Label, Image, Port, Knoten; die Adresse einer VM wird nicht erfasst | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
+| V6 | Suche über VMs und Container nach Name, Label, Image, Adresse | **voll** — `search`: Name, Label, Image, Port, Knoten und die Adressen, die eine VM innen hat (bei einer laufenden libvirt-VM aus den Leases ihres Netzes oder der ARP-Tabelle des Hosts; die Zeile einer Familie trägt ihre eigenen) | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | V7 | Aufnahme eines Hosts als ein Workflow (registrieren, prüfen, erkennen, übernehmen, abfragen, überwachen) | **fehlt** | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | V8 | Leeren und Außerbetriebnahme eines Hosts mit einem Genehmigungs-Gate | **voll** — `drain host`, `undrain host`, `retire host` (vift.enterprise): Die VMs ziehen über vvft um, die Container und Pods über vcft, was bleibt, wird mit dem Grund genannt, der Host nimmt nichts Neues an; ein Host mit dem Label env=prod nur mit einer Genehmigung | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
-| V9 | Die eigenen Workloads von AO markiert, nicht versteckt (Eigentümerspalte) | **teilweise** — `inventory`: die Spalten Klasse und Eigentümer, `--owner ao | customer` nach der Klasse (infra, service = die von AO) | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
+| V9 | Die eigenen Workloads von AO markiert, nicht versteckt (Eigentümerspalte) | **voll** — `inventory`: Jede Zeile sagt, wem sie gehört (`owned_by`, die Spalten OWNER und WHOSE), nach ihrem Eigentümerfeld — das Label `ao.owner=<family>` oder der Eigentümer `ao`, gesetzt mit `aoex estm set owner` — und nur dort nach ihrer Klasse, wo sie keinen nennt; `--owner ao | customer` folgt dem | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | V10 | Rechte je Operation und Geltungsbereich, gleich in CLI, REST und GUI | **fehlt** | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | V11 | Anwenden eines Sollzustands mit einem Diff als Probelauf | **fehlt** | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | V12 | Platzierungsempfehlung mit ihren Gründen | **voll** — `advise placement` (vift.enterprise): jeder Host gereiht nach der Kapazität aus dem Inventar und den Platzierungsregeln, jeder mit seinen Gründen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
@@ -55,7 +55,7 @@ translated_from: {source: md/gap-analysis.md, sha256: 2cf2c68f9e7a997d6274cd9a3e
 - User Exits (UX1–UX9): die Exit-Punkte des gemeinsamen Parsers; jedes Kommando ist gebaut; die Exit-Punkte umschließen jedes von ihnen.
 - Laufbeschränkungen (RC1–RC6): Jedes Kommando läuft unter wlen wie das jeder Familie; bewertet als die gemeinsame Schicht der Flotte.
 - Ereigniskorrelation (EC1–EC6): fehlt — `events` führt die Ereignisdatensätze der Mitglieder zusammen, es korreliert sie nicht.
-- Lernen und Erfüllung (LF): Werte, keine Bewertungen; zu füllen, wenn die Tätigkeiten gebaut sind.
+- Lernen und Erfüllung (LF): Werte, keine Bewertungen; LF4, LF5 und LF7.1 mit ihren Belegen in §2.3.
 
 | Zeile | Fähigkeit | vift | VMware vCenter / Aria | Nutanix Prism | Proxmox VE | Cockpit | Incus UI | Portainer | Rancher | OpenShift console | HPE Morpheus |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -110,14 +110,51 @@ translated_from: {source: md/gap-analysis.md, sha256: 2cf2c68f9e7a997d6274cd9a3e
 | LF1 | Konzepte vor einem ersten Lauf | **2** (die Tätigkeit, ihre Parameter) | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | LF2.1 | GUI: jede VM und jeden Container eines Hosts listen | nicht gemessen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | LF3.1 | CLI: jede VM und jeden Container eines Hosts listen | `aoex vift inventory --host host:<name>` | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
-| LF4 | Lernzeit: offizielle Schulung bis zum Niveau Operator (Administrator) | noch kein Kurs (acds) | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
-| LF5 | Vor dem Lauf verhinderte (E1–E8), danach geprüfte Fehler (V) | nicht gemessen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
+| LF4 | Lernzeit: offizielle Schulung bis zum Niveau Operator (Administrator) | Operator: kein Virtualisierungskurs dieses Niveaus — die Operator-Kurse der Plattform AO101 1 h 43 min + AO121 1 h 52 min + AO122 1 h 13 min = 4 h 48 min (GUI und Kommandozeile; AO Academy); Administrator: kein eigener Kurs | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
+| LF5 | Vor dem Lauf verhinderte (E1–E8), danach geprüfte Fehler (V) | **7 von 8** (E1–E5, E7, E8) und V — §2.3; E6 gilt nicht: kein Kommando von vift nimmt ein Secret | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
 | LF6 | Dieselbe Aktivität auf jeder Oberfläche (CLI · GUI · Workflow-Schritt · REST) | **4 von 4** für die gebauten Kommandos — eine Tabelle, eine Karte | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
-| LF7.1 | Nebenschritte für den ersten Lauf | nicht gemessen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
+| LF7.1 | Nebenschritte für den ersten Lauf | a 2 · b 1 · c 0, riskant 0 — §2.3 | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen | zu prüfen |
+
+### 2.3 Die Lernwerte
+
+- Die Methode und die acht Fehlerklassen: [`ao/docs/md/learning-and-fulfilment.md`](../../../ao/docs/md/learning-and-fulfilment.md).
+- Die gemessene Tätigkeit (LF2.1, LF3.1, LF5, LF7.1): jede VM und jeden Container eines Hosts auflisten.
+
+**LF4 — Lernzeit.**
+
+- Die AO Academy hat keinen Kurs über virtuelle Maschinen und Container auf dem Niveau Operator oder Administrator.
+- Was ein Operator von vift heute belegt, sind die Kurse der Plattform: AO101 (1 h 43 min), AO121 Operating AO from the GUI (1 h 52 min), AO122 The aoex command line for operators (1 h 13 min) — 4 h 48 min.
+- Der Kurskatalog: [`acds/docs/md/curriculum.md`](../../../acds/docs/md/curriculum.md).
+
+**LF5 — vor dem Lauf verhinderte, danach geprüfte Fehler.**
+
+| Klasse | Was vift ablehnt oder anbietet | Wo |
+|---|---|---|
+| E1 ein fehlendes Muss | ein Kommando ohne sein Muss (`show host` ohne `--name`, `search` ohne `--text`, `advise placement` ohne `--memory`) startet nie | `Takes::Must` der Kommandotabelle (`lib/core/src/surface.rs`), 8002E des gemeinsamen Parsers |
+| E2 ein unbekannter Parameter | ein Flag, das das Kommando nicht hat, wird abgelehnt, Exit 2 | `lib/core/src/surface.rs`, Testhelfer `built` (`--no-such-flag` für jedes gebaute Kommando abgelehnt) |
+| E3 ein falscher Wert | `--output` außerhalb von text und json, `--owner` außerhalb von customer und ao, ein Hostname mit anderen Zeichen, `--limit 0`, `--duration soon`, ein Label, das kein k=v ist, eine Asset-Referenz, die keine ID, kein Code und keine Seriennummer ist | `cli/src/hosts.rs` (`host_name`, `labels`, `asset_ref`, `passes`), `cli/src/events.rs` (`limit_of`, `duration_of`) |
+| E4 ein falscher Endpunkt oder ein falsches Paar | eine Container-Engine als Plattform von `create vm`, eine VM-Plattform in `create container`: namentlich abgelehnt, bevor das Mitglied aufgerufen wird | `cli/src/main.rs` (`handover`) |
+| E5 ein Ziel, das die Änderung nicht annehmen kann | ein zweimal registrierter Host, ein an einen anderen Host gebundenes Asset, `remove host`, solange das Inventar Workloads darauf listet oder nicht antwortet, `retire host`, solange ein Workload übrig ist | `cli/src/hosts.rs` (`add`, `bind`, `remove`); `hosts-and-estates.md` |
+| E6 ein Secret als Wert übergeben | gilt nicht: Kein Kommando von vift nimmt ein Secret; die Verbindungen eines Hosts sind Namen von Plattformen, die bei den Mitgliedern registriert sind | `lib/core/src/surface.rs` (`CONNECTION`) |
+| E7 eine Prüfung ohne Lauf | `--dry-run true` an jeder Änderung (`add`, `update`, `remove host`, `create vm`, `create container`, drain, undrain, retire, balance, die Platzierungsregeln, die Bestände): die Aufrufe an die Mitglieder und der Zustand jetzt, nichts geändert; `advise placement` und `check placement` ändern nichts | die Einträge von vift im Dry-Run-Register; `cli/tests/dry_run_latch.rs` |
+| E8 vier Augen | drain, retire und balance eines Hosts mit dem Label env=prod laufen nur mit der Genehmigung einer zweiten Person (vift.enterprise) | `cli/src/main.rs` (`needs_approval`) |
+| V nach dem Lauf | `check host` (die Adresse und jede Verbindung antworten), `check placement` (jede Regel gilt dort, wo jetzt alles läuft), die Liste des drain mit dem, was blieb, und jedem Grund | `cli/src/hosts.rs` (`check`); `hosts-and-estates.md` |
+
+**LF7.1 — Nebenschritte für den ersten Lauf.**
+
+| # | Nebenschritt | Klasse |
+|---|---|---|
+| 1 | `aoex install --family vift` — ein Kommando | b |
+| 2 | die Mitglieder vvft und vcft und das Inventar estm kommen mit (`repo.conf` `DEP_FAMILIES`) | a |
+| 3 | die Erfassung des Knotens: der Zeitplan `estm-collect` von estm liest jeden Knoten alle 5 Minuten; ein noch nicht erfasster Knoten wird beim Aufruf gelesen | a |
+
+- Für die Tätigkeit muss kein Host registriert sein: `--host` nimmt einen Knoten des Bestands mit seinem Namen.
+- Keine Datei wird von Hand geschrieben und kein anderes Werkzeug ist nötig: 0 der Klasse c, 0 riskant.
+- Eine Plattform jenseits der eigenen Knoten fügt ein Kommando der Klasse b hinzu (`aoex vift vvft add platform`).
 
 ## 3. Lücken — wo vift im Rückstand ist
 
-- Die eigenen Zeilen von vift: 15 — 5 voll (V2, V8, V12, V13, V15), 7 teilweise (V1, V3–V6, V9, V14), 3 fehlen (V7, V10, V11).
+- Die eigenen Zeilen von vift: 15 — 8 voll (V2, V4, V6, V8, V9, V12, V13, V15), 4 teilweise (V1, V3, V5, V14), 3 fehlen (V7, V10, V11).
 - Im Rückstand: Der Ereignisstrom sind die erneut abgefragten Datensätze der Mitglieder, nicht die eigenen Ströme der Plattformen (V5); Rechte je Operation und Geltungsbereich sind allein das Zugriffs-Gate der Flotte (V10); die Aufnahme eines Hosts als ein Workflow (V7) und das Anwenden eines Sollzustands (V11) sind nicht gebaut.
 
 ## 4. Ausstehende Funktionen (Ziel)

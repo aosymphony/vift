@@ -116,7 +116,7 @@ aoex vift advise placement --memory 2GiB --kind container --output json
 ## Several estates
 
 ```sh
-aoex vift define estate --name fra --via "ssh aoops@fra-ao01 aoex"
+aoex vift define estate --name fra --via "ssh ops@fra-node1 aoex"
 aoex vift list estates
 aoex vift search estates --text web
 aoex vift report estates --estate here --estate fra

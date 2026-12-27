@@ -1,6 +1,6 @@
 ---
 kind: overview
-translated_from: {source: md/master.md, sha256: 6cf63ed6ed197bdaa60a2f524650de0c4eed9edb0d47c8952097ec6fe1a621eb, lang: de}
+translated_from: {source: md/master.md, sha256: cc3cf23a535960e588e9435eb67aed11c0301cddff9f9a64d9d1482ae389806c, lang: de}
 ---
 
 # VIFT-Master
@@ -15,7 +15,7 @@ translated_from: {source: md/master.md, sha256: 6cf63ed6ed197bdaa60a2f524650de0c
 - Die Suite hält keine eigenen Workloads: Ihre Mitglieder halten sie.
 - vvft verwaltet virtuelle Maschinen auf Hypervisoren und VM-Plattformen.
 - vcft verwaltet OCI-Container und Pods, Systemcontainer, Sandbox- und HPC-Container, Wasm-Module und die Images und Registries, aus denen sie kommen.
-- Die Suite hält, was beide Mitglieder teilen: die verwalteten Hosts, das Objektvokabular und die Endpunkt-URIs, die Clients der Plattformen, die beide Mitglieder bedienen (Incus, Proxmox VE, OCI Distribution), die gemeinsame Bestandsansicht und die mitgliederübergreifenden Kommandos.
+- Die Suite hält, was beide Mitglieder teilen: die verwalteten Hosts, das Objektvokabular und die Endpunkt-URIs, die gemeinsame Bestandsansicht und die mitgliederübergreifenden Kommandos; die Plattform-Clients gehören den Mitgliedern.
 - Die Suite installiert beide Mitglieder (`DEP_FAMILIES="vvft vcft"`).
 - Virtualisierung ist in jeder Produkt- und Suite-Installation enthalten: AO nutzt sie selbst, für seine Labs und seine Provider.
 
@@ -39,7 +39,7 @@ translated_from: {source: md/master.md, sha256: 6cf63ed6ed197bdaa60a2f524650de0c
 
 ## Open Source und Closed Source
 
-- Open Source: Hosts, Inventar, die gemeinsame Bestandsansicht, Ereignisse, die Kapazitätsauskunft, die gemeinsamen Clients (Incus, Proxmox, OCI Distribution).
+- Open Source: Hosts, Inventar, die gemeinsame Bestandsansicht, Ereignisse, die Kapazitätsauskunft, `create vm` und `create container`, an die Mitglieder übergeben.
 - Closed Source (`vift.enterprise`): Leeren und Außerbetriebnahme von Hosts über die Mitglieder hinweg, Platzierungsregeln, Lastausgleich, Suche und Berichte über einen Bestand hinaus, Platzierungsempfehlungen.
 
 ## Die Dokumente
@@ -50,7 +50,7 @@ translated_from: {source: md/master.md, sha256: 6cf63ed6ed197bdaa60a2f524650de0c
 - [`commands.md`](commands.md) — jedes Kommando mit seiner Phase.
 - [`configs.md`](configs.md) — die Einstellungen und die Dateien.
 - [`policies.md`](policies.md) — die Parameterrichtlinien — Größen, Vertrauen in Images.
-- [`providers.md`](providers.md) — die Plattformen und Engines, ihre Reichweite und Phase.
+- [`providers.md`](providers.md) — was vift erreicht, und welches Mitglied den Client jeder Plattform hält.
 - [`plans.md`](plans.md) — die Pläne und Projekte, in denen die Kommandos stehen.
 - [`schedules.md`](schedules.md) — wann die Kommandos laufen.
 - [`results.md`](results.md) — was ein Lauf hinterlässt.

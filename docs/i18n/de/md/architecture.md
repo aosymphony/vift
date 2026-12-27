@@ -1,6 +1,6 @@
 ---
 kind: architecture
-translated_from: {source: md/architecture.md, sha256: e3a11fed2232fe42cef60949e7b33f8ad316b42afe811ca8335372c0da7c9ca2, lang: de}
+translated_from: {source: md/architecture.md, sha256: aa7ac43a241938c5d01a170946a9c45f2ef51e042778f007fde96b05b9d1590f, lang: de}
 ---
 
 # vift-Architektur
@@ -11,11 +11,11 @@ translated_from: {source: md/architecture.md, sha256: e3a11fed2232fe42cef60949e7
 
 ## Der Platz in der Suite
 
-- Die Suite vift hält, was ihre Mitglieder teilen: die verwalteten Hosts, das Modell und die Endpunkt-URIs, die Clients der Plattformen, die beide Mitglieder bedienen (Incus, Proxmox VE, OCI Distribution), die gemeinsame Bestandsansicht, die mitgliederübergreifenden Kommandos.
+- Die Suite vift hält, was ihre Mitglieder teilen: die verwalteten Hosts, das Modell und die Endpunkt-URIs, die gemeinsame Bestandsansicht, die mitgliederübergreifenden Kommandos.
 - vvft hält die Clients der VM-Plattformen, VM-Vorlagen, VM-Plattenabbilder, VM-Snapshots und eigenständige MicroVMs.
 - vcft hält die Clients der Engines für OCI, Systemcontainer, HPC und Wasm, die Laufzeitklassen, Images, Registries, Signieren, Scannen und Stacks.
-- Die Mitglieder bauen mit den Bibliotheks-Crates der Suite (die Ebene `lib`); die Suite installiert ihre Mitglieder (`DEP_FAMILIES`).
-- Eine Plattform, die beide Mitglieder bedient (Incus, Proxmox VE), hat ihren Client in der Suite, damit kein Mitglied von einem Geschwister abhängt.
+- Die Suite ruft ihre Mitglieder über deren Kommandos auf (`aoex vvft`, `aoex vcft`) und installiert sie (`DEP_FAMILIES`); kein Mitglied baut mit einem Crate der Suite.
+- Eine Plattform, die beide Mitglieder bedient, hat ihren Client in einem Mitglied: Der Proxmox-VE-Client von vcft baut auf Transport und Anmeldung von vvft auf (`vvft-remote`); für Incus hat jedes Mitglied seinen eigenen Client; der Client für die OCI Distribution gehört vcft.
 
 ## Die Crates
 
@@ -39,7 +39,7 @@ translated_from: {source: md/architecture.md, sha256: e3a11fed2232fe42cef60949e7
 
 ## Ein Provider, mehrere Nutzer
 
-- Der Client eines Providers liegt an genau einem Ort: bei dem Mitglied, dessen Zweck es ist, ihn zu steuern, oder in der Suite, wenn beide Mitglieder ihn steuern.
+- Der Client eines Providers liegt an genau einem Ort: bei dem Mitglied, dessen Zweck es ist, ihn zu steuern; die Suite hat keinen. Incus ist die Ausnahme: vvft steuert seine VMs und vcft seine Container, jeder mit eigenem Client.
 - Andere Familien steuern ihre eigenen Teile bei (Wiederherstellungsziele und Drill-Sandboxen von prot, Snapshots von snap, Discoverer von disc, Extraktion von extr, Aufgabenlaufzeiten von wlen) und bauen mit diesem Client-Crate.
 - Workloads, die AO selbst gehören, sind markiert (`ao.owner=<family>`, `ao.run=<id>`), werden nur lesend mit ihrem Eigentümer gelistet und sind außer Reichweite der Grants auf Workloads der Kunden.
 

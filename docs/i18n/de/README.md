@@ -1,10 +1,10 @@
 ---
-translated_from: {source: ../README.md, sha256: ee871a0863c00ebdd581433c08a7df5e18081d3527e4c932ce33cdba5a472b8d, lang: de}
+translated_from: {source: ../README.md, sha256: 7eb10b792fb9fbbe36d364dfde020d91527c4abcb351476ebb5a70825fd5dc36, lang: de}
 ---
 
 # vift — FT-Virtualisierung, die Suite
 
-**Die virtuellen Maschinen und Container des Kunden, über die Plattformen hinweg, auf denen sie laufen, aus einem Kommando, einer REST-API und einer GUI — und die Mitglieder, die sie halten.** FT heißt fehlertolerant: Eine VM oder ein Container läuft ohne Unterbrechung weiter, wenn ihr Host ausfällt. VIFT ist eine Suite: Die VMs gehören vvft, die Container vcft; die Suite hält, was beide teilen.
+**Die virtuellen Maschinen und Container des Kunden, über die Plattformen hinweg, auf denen sie laufen, aus einem Kommando, einer REST-API und einer GUI — und die Mitglieder, die sie halten.** FT heißt fehlertolerant: Mit eingerichtetem Failover (Enterprise-Edition) startet eine VM oder ein Container, deren Host ausfällt, auf einem anderen Host neu; was im Arbeitsspeicher war und die offenen Verbindungen gehen verloren. VIFT ist eine Suite: Die VMs gehören vvft, die Container vcft; die Suite hält, was beide teilen.
 
 - Virtualisierung ist in jeder Produkt- und Suite-Installation enthalten: AO nutzt sie selbst, für seine Labs und seine Provider.
 
@@ -19,9 +19,9 @@ translated_from: {source: ../README.md, sha256: ee871a0863c00ebdd581433c08a7df5e
 
 - die verwalteten Hosts (`host:<name>`): ihre Verbindungen, ihre Labels, die Plattformen und Engines darauf
 - das Objektvokabular und die Endpunkt-URIs, die beide Mitglieder nutzen
-- die Clients der Plattformen, die beide Mitglieder bedienen: Incus, Proxmox VE, die OCI-Distribution-API
 - die gemeinsame Bestandsansicht: jede VM und jeder Container, je Host, mit Kapazität und Live-Zustand
-- die mitgliederübergreifenden Kommandos: Aufnahme, Leeren und Außerbetriebnahme von Hosts
+- die mitgliederübergreifenden Kommandos: `create vm` und `create container`, an das Mitglied übergeben, Leeren und Außerbetriebnahme von Hosts, Platzierungsregeln (`vift.enterprise`)
+- kein Plattform-Client: Jedes Mitglied steuert seine eigenen Plattformen
 
 ## Wo es steht
 
@@ -33,6 +33,7 @@ translated_from: {source: ../README.md, sha256: ee871a0863c00ebdd581433c08a7df5e
 
 ```
 aoex vift add|show|update|remove|check host · list hosts
+aoex vift create vm · create container
 aoex vift list platforms · show platform
 aoex vift inventory
 aoex vift capacity
@@ -44,12 +45,16 @@ aoex vift docs
 aoex vift config
 aoex vift check
 aoex vift set|get policy
+aoex vift drain|undrain|retire host · balance hosts                        # vift.enterprise
+aoex vift create|delete placement-rule · list placement-rules               # vift.enterprise
+aoex vift check placement · advise placement                                # vift.enterprise
+aoex vift define|delete estate · list estates · search estates · report estates   # vift.enterprise
 aoex vift serve
 ```
 
 ## Open Source und Closed Source
 
-- Open Source: Hosts, Inventar, die gemeinsame Bestandsansicht, Ereignisse, die Kapazitätsauskunft, die gemeinsamen Clients (Incus, Proxmox, OCI Distribution).
+- Open Source: Hosts, Inventar, die gemeinsame Bestandsansicht, Ereignisse, die Kapazitätsauskunft, `create vm` und `create container`, an die Mitglieder übergeben.
 - Closed Source (`vift.enterprise`): Leeren und Außerbetriebnahme von Hosts über die Mitglieder hinweg, Platzierungsregeln, Lastausgleich, Suche und Berichte über einen Bestand hinaus, Platzierungsempfehlungen.
 - Die Lizenzen: [`LICENSE`](LICENSE).
 
