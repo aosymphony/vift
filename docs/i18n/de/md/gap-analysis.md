@@ -1,6 +1,6 @@
 ---
 kind: analysis
-translated_from: {source: md/gap-analysis.md, sha256: e12a088c85afa15d5fed0da32f56f6766af85b9fc2c199814bb527c2a4950c38, lang: de}
+translated_from: {source: md/gap-analysis.md, sha256: 8a7010647ef95e91c5c99d959dc4def6f3b70d6ee194cde5813b1aa430009c36, lang: de}
 ---
 
 # VIFT-Lückenanalyse
@@ -144,7 +144,7 @@ translated_from: {source: md/gap-analysis.md, sha256: e12a088c85afa15d5fed0da32f
 
 | # | Nebenschritt | Klasse |
 |---|---|---|
-| 1 | `aoex install --family vift` — ein Kommando | b |
+| 1 | `aoex vift install` — ein Kommando | b |
 | 2 | die Mitglieder vvft und vcft und das Inventar estm kommen mit (`repo.conf` `DEP_FAMILIES`) | a |
 | 3 | die Erfassung des Knotens: der Zeitplan `estm-collect` von estm liest jeden Knoten alle 5 Minuten; ein noch nicht erfasster Knoten wird beim Aufruf gelesen | a |
 

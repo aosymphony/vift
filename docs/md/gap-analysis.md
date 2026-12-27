@@ -143,7 +143,7 @@ kind: analysis
 
 | # | Side step | Class |
 |---|---|---|
-| 1 | `aoex install --family vift` — one command | b |
+| 1 | `aoex vift install` — one command | b |
 | 2 | the members vvft and vcft and the inventory estm come with it (`repo.conf` `DEP_FAMILIES`) | a |
 | 3 | the node's collection: estm's schedule `estm-collect` reads every node every 5 minutes; a node not collected yet is read at the call | a |
 
