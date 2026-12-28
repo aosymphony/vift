@@ -5,6 +5,7 @@
 name: delete estate
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Delete an estate: it is taken out of search and report across estates
 runner: shell

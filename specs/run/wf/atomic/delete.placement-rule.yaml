@@ -5,6 +5,7 @@
 name: delete placement-rule
 kind: atomic
 group: execute
+permission: change
 description: |-
   Delete a placement rule; nothing moves
 runner: shell

@@ -5,6 +5,7 @@
 name: list hosts
 kind: atomic
 group: execute
+permission: read
 description: |-
   List the hosts under management
 runner: shell

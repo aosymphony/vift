@@ -1,0 +1,79 @@
+# AO workflow — scenario: drain-balance-undrain-live
+#
+# A REAL HOST DRAINED, THE ESTATE BALANCED, THE HOST TAKEN BACK — the
+# recorded run of the drain across both members. It runs against the estate
+# it is started in: AO_VIFT_LIVE_HOST names a host under management that
+# runs at least one VM and one container which may move (a lab host — never
+# one in production), and the estate has a second host that takes them.
+# Without AO_VIFT_LIVE_HOST, without the add-on vift.enterprise, or where
+# the host does not run a VM and a container, the scenario SKIPs (77).
+# The record: every answer in ${WORK} — the inventory before, the dry run,
+# the drain (what moved, what stayed and why), the inventory after, the
+# balance, the host taken back, the events of both members during the run.
+# kinds: integration
+# tests: drain host, balance hosts, undrain host, inventory, events
+name: drain-balance-undrain-live
+description: |-
+  Scenario: a real host with a VM and a container is drained through vvft and vcft, the hosts are balanced and the host is taken back — recorded; SKIPs without AO_VIFT_LIVE_HOST and the add-on.
+runner: shell
+variables:
+  WORK: ''        # the record. Required.
+requires:
+  - "AO_VIFT_LIVE_HOST: a host under management (aoex vift list hosts) that runs a VM and a container which may move, in an estate with a second host; SKIPs (77) without"
+  - "the add-on vift.enterprise (drain, balance, undrain); SKIPs (77) without"
+tier: journey
+tasks:
+- name: the-host-and-what-runs-on-it
+  command: >-
+    [ -n "${AO_VIFT_LIVE_HOST:-}" ] || { echo "SKIP: AO_VIFT_LIVE_HOST names no host"; exit 77; };
+    aoex vift list placement-rules > /dev/null 2>&1 || { echo "SKIP: the add-on vift.enterprise is not installed here"; exit 77; };
+    set -e;
+    aoex vift show host --name "${AO_VIFT_LIVE_HOST}" --output json > "${WORK}/host.json";
+    aoex vift check host --name "${AO_VIFT_LIVE_HOST}" > "${WORK}/check.txt";
+    aoex vift inventory --host "host:${AO_VIFT_LIVE_HOST}" --kind vm --state running --output json > "${WORK}/vms-before.json";
+    aoex vift inventory --host "host:${AO_VIFT_LIVE_HOST}" --kind container --state running --output json > "${WORK}/containers-before.json";
+    aoex util assert --file "${WORK}/vms-before.json" --path workloads.0.name --exists true || { echo "SKIP: host:${AO_VIFT_LIVE_HOST} runs no VM"; exit 77; };
+    aoex util assert --file "${WORK}/containers-before.json" --path workloads.0.name --exists true || { echo "SKIP: host:${AO_VIFT_LIVE_HOST} runs no container"; exit 77; };
+    aoex vift capacity --output json > "${WORK}/capacity-before.json"
+- name: the-dry-run
+  depends_on: [the-host-and-what-runs-on-it]
+  command: >-
+    set -e;
+    aoex vift drain host --name "${AO_VIFT_LIVE_HOST}" --dry-run true --output json > "${WORK}/drain-dry.json";
+    aoex vift inventory --host "host:${AO_VIFT_LIVE_HOST}" --kind vm --state running --output json > "${WORK}/vms-after-dry.json";
+    cmp -s "${WORK}/vms-before.json" "${WORK}/vms-after-dry.json" || { echo "the dry run moved something"; exit 1; }
+- name: the-drain
+  depends_on: [the-dry-run]
+  command: >-
+    set -e;
+    aoex vift drain host --name "${AO_VIFT_LIVE_HOST}" --output json > "${WORK}/drain.json";
+    aoex util assert --file "${WORK}/drain.json" --path moved.0.workload --exists true;
+    aoex estm collect node > /dev/null 2>&1 || true;
+    aoex vift inventory --host "host:${AO_VIFT_LIVE_HOST}" --output json > "${WORK}/after-drain.json";
+    aoex vift list estates --output json > "${WORK}/held.json";
+    aoex util assert --file "${WORK}/held.json" --path hosts.0.host --exists true
+- name: the-balance
+  depends_on: [the-drain]
+  command: >-
+    set -e;
+    aoex vift balance hosts --dry-run true --output json > "${WORK}/balance-dry.json";
+    aoex vift balance hosts --output json > "${WORK}/balance.json";
+    aoex vift check placement > "${WORK}/placement.txt" || true
+- name: the-host-is-taken-back
+  depends_on: [the-balance]
+  command: >-
+    set -e;
+    aoex vift undrain host --name "${AO_VIFT_LIVE_HOST}" --output json > "${WORK}/undrain.json";
+    aoex vift list estates --output json > "${WORK}/free.json";
+    aoex vift capacity --output json > "${WORK}/capacity-after.json";
+    aoex vift events --host "host:${AO_VIFT_LIVE_HOST}" --limit 200 --output json > "${WORK}/events.json";
+    aoex util assert --file "${WORK}/events.json" --path events.0.command --exists true
+edges:
+- from: the-host-and-what-runs-on-it
+  to: the-dry-run
+- from: the-dry-run
+  to: the-drain
+- from: the-drain
+  to: the-balance
+- from: the-balance
+  to: the-host-is-taken-back

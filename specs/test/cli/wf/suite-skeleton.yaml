@@ -24,8 +24,9 @@ tasks:
 - name: help-lists-every-command
   command: >-
     aoex vift --help > "${WORK}"/help.txt
-    && for v in add list show create update remove inventory capacity events search members info docs config check set get serve; do
+    && for v in add list show create update remove inventory capacity events search members info docs config check set get; do
     grep -qw "${v}" "${WORK}"/help.txt || { echo "--help lacks ${v}"; exit 1; }; done
+    && aoex util check command --contains 'REST API of vift' -- aoex vift serve --help
 - name: members-are-vvft-and-vcft
   command: >-
     aoex vift members --output json > "${WORK}"/members.json

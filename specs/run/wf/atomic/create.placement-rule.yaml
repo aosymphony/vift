@@ -5,6 +5,7 @@
 name: create placement-rule
 kind: atomic
 group: execute
+permission: change
 description: |-
   Say which workloads stay apart or together, or which hosts they run on or keep off
 runner: shell

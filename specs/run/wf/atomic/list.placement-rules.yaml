@@ -5,6 +5,7 @@
 name: list placement-rules
 kind: atomic
 group: execute
+permission: read
 description: |-
   List the placement rules
 runner: shell

@@ -5,6 +5,7 @@
 name: undrain host
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Take a drained host back: it takes workloads again
 runner: shell

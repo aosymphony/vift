@@ -5,6 +5,7 @@
 name: retire host
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Retire a drained host: refused while the inventory lists a workload on it; then it takes nothing new for good
 runner: shell

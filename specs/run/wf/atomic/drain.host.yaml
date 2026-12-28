@@ -5,6 +5,7 @@
 name: drain host
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Empty a host: its VMs, containers and pods move to other hosts, what cannot move is listed with the reason, and it takes nothing new
 runner: shell

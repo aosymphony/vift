@@ -102,6 +102,197 @@ fn the_events_of_both_members_stand_in_one_stream() {
     }
 }
 
+// tests: events
+#[test]
+fn the_events_correlated_are_one_per_cause_with_one_notice() {
+    let e = Estate::new();
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("platforms.json"), r#"{"platforms":[{"uri":"libvirt+ssh://kvm1/system","name":"kvm1-libvirt","kind":"vm","node":""},{"uri":"podman:///user","name":"kvm1-podman","kind":"container","node":""}]}"#).unwrap();
+    // vvft: a start refused three times, the host kvm1 not recovered and a VM on it stopped unexpectedly; vcft: a container on kvm1 failed, one started
+    std::fs::write(
+        dir.path().join("vvft-events.json"),
+        r#"{"events":[{"at":"2026-12-12T10:06:00Z","command":"watch events","target":"libvirt+ssh://kvm1/system/web01","outcome":"unexpected","detail":"lifecycle: Stopped Failed","user":"aoadm","source":"platform"},{"at":"2026-12-12T10:05:00Z","command":"recover host","target":"host:kvm1","outcome":"failed","detail":"not fenced: the BMC does not answer","user":"aoadm"},{"at":"2026-12-12T10:04:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"},{"at":"2026-12-12T10:02:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"},{"at":"2026-12-12T10:00:00Z","command":"start vm","target":"libvirt+ssh://kvm2/system/db01","outcome":"refused","detail":"no such VM","user":"ada"}]}"#,
+    )
+    .unwrap();
+    std::fs::write(dir.path().join("vcft-events.json"), r#"{"events":[{"at":"2026-12-12T10:07:00Z","command":"start container","target":"podman:///user/web","outcome":"failed","detail":"the engine does not answer","user":"bob"},{"at":"2026-12-12T10:01:00Z","command":"start container","target":"podman:///user/cache","outcome":"ok","detail":"","user":"bob"}]}"#).unwrap();
+    assert!(stand_in(&e, &["add", "host", "--name", "kvm1", "--connection", "kvm1-podman"], dir.path()).status.success());
+    // a stand-in of the notifier: every notice a line of its file
+    let told = dir.path().join("told");
+    let ntfr = dir.path().join("ntfr.sh");
+    std::fs::write(&ntfr, format!("#!/bin/sh\necho \"$*\" >> {}\necho '{{\"delivered\":[]}}'\n", told.display())).unwrap();
+    std::fs::set_permissions(&ntfr, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    let run = |args: &[&str]| e.cmd(args).env("AO_VIFT_AOEX", concat!(env!("CARGO_MANIFEST_DIR"), "/../specs/test/cli/fixtures/stand-in-aoex.sh")).env("STAND_IN", dir.path()).env("AO_NOTIFY_BIN", &ntfr).output().unwrap();
+    // seven events, three correlated events: the refusal ×3 (EC1), the host's failure with its three members across both members (EC2, EC3), the start that no rule takes
+    let o = run(&["events", "--correlate", "true", "--output", "json"]);
+    assert!(o.status.success(), "{}", text(&o));
+    let v = json(&o);
+    let all = v["correlated"].as_array().unwrap();
+    assert_eq!((v["events"].as_u64(), all.len(), v["folded"].as_u64(), v["rules"].as_str()), (Some(7), 3, Some(2), Some("shipped")), "{v}");
+    let refused = all.iter().find(|c| c["rule"] == "refused").unwrap();
+    assert_eq!((refused["count"].as_u64(), refused["first_seen"].as_str(), refused["last_seen"].as_str()), (Some(3), Some("2026-12-12T10:00:00Z"), Some("2026-12-12T10:04:00Z")));
+    let failure = all.iter().find(|c| c["rule"] == "failure").unwrap();
+    assert_eq!(failure["count"], 3);
+    assert_eq!(failure["root"], "host:kvm1", "the host that failed is the root of what failed on its platform and its engine: {failure}");
+    assert_eq!(failure["symptoms"], serde_json::json!(["libvirt+ssh://kvm1/system/web01", "podman:///user/web"]));
+    let members: Vec<&str> = failure["events"].as_array().unwrap().iter().map(|r| r["member"].as_str().unwrap()).collect();
+    assert_eq!(members, ["vvft", "vvft", "vcft"], "the members' events with it, of both members");
+    assert!(told.metadata().is_err(), "nobody is told without --notify true");
+    // for a person, and one correlated event with every event in it (EC6)
+    let t = text(&run(&["events", "--correlate", "true"]));
+    assert!(t.contains("×3") && t.contains("7 event(s) in 3 correlated event(s), 2 of them of more than one event — rules: shipped"), "{t}");
+    let id = refused["id"].as_str().unwrap();
+    let t = text(&run(&["events", "--correlate", "true", "--id", id]));
+    assert_eq!(t.lines().filter(|l| l.starts_with("    2026-12-12T10:0") && l.contains("start vm")).count(), 3, "{t}");
+    let o = run(&["events", "--correlate", "true", "--id", "no-such-id"]);
+    assert!(o.status.code() == Some(1) && text(&o).contains("no correlated event of this id"), "{}", text(&o));
+    // one notice per correlated event a rule made — two, not seven (EC5)
+    let o = run(&["events", "--correlate", "true", "--notify", "true", "--output", "json"]);
+    assert_eq!(json(&o)["notified"], 2, "{}", text(&o));
+    let lines = std::fs::read_to_string(&told).unwrap();
+    assert_eq!(lines.lines().count(), 2, "{lines}");
+    assert!(lines.lines().all(|l| l.starts_with("send ") && l.contains("vift.events.correlated") && l.contains("vift.events:")), "{lines}");
+    // a rule of one's own and a window for every rule
+    let rules = dir.path().join("rules.yaml");
+    std::fs::write(&rules, "rules:\n  - name: by-member\n    key: [member]\n    window: 1h\n").unwrap();
+    let v = json(&run(&["events", "--correlate", "true", "--rules", rules.to_str().unwrap(), "--output", "json"]));
+    assert_eq!(v["correlated"].as_array().unwrap().iter().map(|c| (c["key"]["member"].as_str().unwrap(), c["count"].as_u64().unwrap())).collect::<Vec<_>>(), [("vcft", 2), ("vvft", 5)], "{v}");
+    let v = json(&run(&["events", "--correlate", "true", "--window", "30s", "--output", "json"]));
+    assert_eq!(v["folded"], 0, "30 seconds: the refusals two minutes apart are three, the failures a minute apart each their own: {v}");
+    // the standing form (EC4): what is there opens, then the stream ends with its time
+    let o = run(&["events", "--correlate", "true", "--follow", "true", "--duration", "1s"]);
+    assert!(o.status.success(), "{}", text(&o));
+    assert!(String::from_utf8_lossy(&o.stdout).lines().filter(|l| l.starts_with("opened ") || l.starts_with("updated") || l.starts_with("closed ")).count() >= 2, "{}", text(&o));
+    // refused before anything is asked
+    for (argv, why) in [(vec!["events", "--notify", "true"], "give --correlate true with them"), (vec!["events", "--correlate", "true", "--window", "soon"], "--window soon"), (vec!["events", "--correlate", "true", "--rules", "/nowhere/rules.yaml"], "the rules /nowhere/rules.yaml")] {
+        let o = run(&argv);
+        assert_eq!(o.status.code(), Some(1), "{argv:?}: {}", text(&o));
+        assert!(text(&o).contains(why), "{argv:?}: {}", text(&o));
+    }
+}
+
+// tests: watch events
+#[test]
+fn watch_events_follows_every_platform_and_names_what_is_not_followed() {
+    let e = Estate::new();
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("platforms.json"), r#"{"platforms":[{"uri":"libvirt+ssh://kvm1/system","name":"kvm1-libvirt","kind":"vm","node":""},{"uri":"podman+ssh://kvm1/user","name":"kvm1-podman","kind":"container","node":""},{"uri":"pve://pve1:8006","name":"pve1","kind":"vm","node":""}]}"#).unwrap();
+    // two are followed to their end, the one its member does not follow is named with the member's reason
+    let o = stand_in(&e, &["watch", "events", "--duration", "1s", "--output", "json"], dir.path());
+    assert!(o.status.success(), "{}", text(&o));
+    let v = json(&o);
+    assert_eq!((v["followed"].as_u64(), v["not_followed"].as_u64()), (Some(2), Some(1)), "{v}");
+    assert_eq!(v["watchers"][2]["followed"], false);
+    assert!(v["watchers"][2]["why"].as_str().unwrap().contains("only a libvirt platform is followed"), "{v}");
+    let calls = std::fs::read_to_string(dir.path().join("calls")).unwrap();
+    for c in ["vvft watch events --platform libvirt+ssh://kvm1/system --duration 1s", "vcft watch events --engine podman+ssh://kvm1/user --duration 1s", "vvft watch events --platform pve://pve1:8006 --duration 1s"] {
+        assert!(calls.lines().any(|l| l == c), "{c}: {calls}");
+    }
+    let t = text(&stand_in(&e, &["watch", "events", "--host", "host:pve1"], dir.path()));
+    assert!(t.contains("not followed  pve://pve1:8006  (vvft) — VVFT1042E") && t.contains("0 of 1 platform(s) and engine(s) followed"), "{t}");
+    assert_eq!(stand_in(&e, &["watch", "events", "--host", "host:pve1"], dir.path()).status.code(), Some(1), "nothing followed is a failure");
+    // refused: a host without a platform, a duration that is no time
+    let o = stand_in(&e, &["watch", "events", "--host", "host:nowhere"], dir.path());
+    assert!(o.status.code() == Some(1) && text(&o).contains("no platform or engine on this host"), "{}", text(&o));
+    let o = stand_in(&e, &["watch", "events", "--duration", "soon"], dir.path());
+    assert!(o.status.code() == Some(1) && text(&o).contains("a time like 30s"), "{}", text(&o));
+}
+
+// tests: watch events
+#[test]
+fn stress_forty_platforms_are_followed_in_parallel_and_each_ends() {
+    let e = Estate::new();
+    let dir = tempfile::tempdir().unwrap();
+    let rows: Vec<String> = (0..40).map(|i| if i % 2 == 0 { format!(r#"{{"uri":"libvirt+ssh://kvm{i}/system","name":"kvm{i}","kind":"vm","node":""}}"#) } else { format!(r#"{{"uri":"podman+ssh://kvm{i}/user","name":"kvm{i}-podman","kind":"container","node":""}}"#) }).collect();
+    std::fs::write(dir.path().join("platforms.json"), format!(r#"{{"platforms":[{}]}}"#, rows.join(","))).unwrap();
+    let o = stand_in(&e, &["watch", "events", "--duration", "1s", "--output", "json"], dir.path());
+    let v = json(&o);
+    assert_eq!((v["followed"].as_u64(), v["not_followed"].as_u64()), (Some(40), Some(0)), "{v}");
+    assert!(v["watchers"].as_array().unwrap().iter().all(|w| w["ended"].as_str().is_some_and(|s| s.starts_with("followed for"))), "{v}");
+}
+
+// tests: events
+#[test]
+fn what_a_platform_said_is_marked_and_filtered_by_its_source() {
+    let e = Estate::new();
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("platforms.json"), r#"{"platforms":[]}"#).unwrap();
+    std::fs::write(dir.path().join("vvft-events.json"), r#"{"events":[{"at":"2026-12-12T10:00:05Z","command":"watch events","target":"libvirt+ssh://kvm1/system/web01","outcome":"unexpected","detail":"lifecycle: Stopped Failed","user":"aoadm","source":"platform"},{"at":"2026-12-12T10:00:01Z","command":"start vm","target":"libvirt+ssh://kvm1/system/web01","outcome":"ok","detail":"","user":"ada"}]}"#).unwrap();
+    std::fs::write(dir.path().join("vcft-events.json"), r#"{"events":[{"at":"2026-12-12T10:00:03Z","command":"watch events","target":"podman:///user/web","outcome":"event","detail":"died","user":"aoadm","source":"platform"}]}"#).unwrap();
+    let v = json(&stand_in(&e, &["events", "--output", "json"], dir.path()));
+    assert_eq!(v["events"].as_array().unwrap().iter().map(|r| r["source"].as_str().unwrap()).collect::<Vec<_>>(), ["platform", "platform", "member"]);
+    let v = json(&stand_in(&e, &["events", "--source", "platform", "--output", "json"], dir.path()));
+    assert_eq!(v["events"].as_array().unwrap().iter().map(|r| r["member"].as_str().unwrap()).collect::<Vec<_>>(), ["vvft", "vcft"]);
+    let v = json(&stand_in(&e, &["events", "--source", "member", "--output", "json"], dir.path()));
+    assert_eq!(v["events"].as_array().unwrap().len(), 1);
+    assert_eq!(v["events"][0]["command"], "start vm");
+    let t = text(&stand_in(&e, &["events"], dir.path()));
+    assert!(t.contains("2026-12-12T10:00:05Z  vvft  unexpected  watch events  libvirt+ssh://kvm1/system/web01  ← platform  — lifecycle: Stopped Failed"), "{t}");
+    assert!(t.contains("2026-12-12T10:00:01Z  vvft  ok          start vm  libvirt+ssh://kvm1/system/web01\n") || t.trim_end().ends_with("start vm  libvirt+ssh://kvm1/system/web01"), "{t}");
+    let o = stand_in(&e, &["events", "--source", "elsewhere"], dir.path());
+    assert!(o.status.code() == Some(1) && text(&o).contains("--source elsewhere"), "{}", text(&o));
+}
+
+// tests: onboard host
+#[test]
+fn onboard_host_runs_the_six_steps_and_stops_at_the_one_that_fails() {
+    let e = Estate::new();
+    let dir = tempfile::tempdir().unwrap();
+    // something that answers at the host's address
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = format!("127.0.0.1:{}", listener.local_addr().unwrap().port());
+    std::fs::write(dir.path().join("platforms.json"), r#"{"platforms":[{"uri":"podman://kvm1","name":"kvm1-engine","kind":"container","connected":true,"node":""}]}"#).unwrap();
+    let call = ["onboard", "host", "--name", "kvm1", "--address", &address, "--label", "env=test", "--platform", "libvirt+ssh://kvm1/system", "--engine", "podman://kvm1", "--output", "json"];
+    // a dry run says every step and its commands, and changes nothing
+    let dry: Vec<&str> = call.iter().copied().chain(["--dry-run", "true"]).collect();
+    let o = stand_in(&e, &dry, dir.path());
+    assert!(o.status.success(), "{}", text(&o));
+    let v = json(&o);
+    assert_eq!(v["steps"].as_array().unwrap().iter().map(|s| (s["step"].as_str().unwrap(), s["outcome"].as_str().unwrap())).collect::<Vec<_>>(), [("register", "would"), ("check", "would"), ("discover", "would"), ("ingest", "would"), ("probe", "would"), ("monitor", "would")]);
+    assert_eq!(v["steps"][3]["calls"][0], "aoex vvft add platform --platform libvirt+ssh://kvm1/system --name kvm1-libvirt --label env=test");
+    assert!(dir.path().join("calls").metadata().is_err(), "a dry run calls nobody");
+    assert!(text(&stand_in(&e, &["list", "hosts"], dir.path())).contains("no host"), "and registers nothing");
+    // a step that fails ends the run: the discovery is refused, the rest is not run, the host stays registered
+    std::fs::write(dir.path().join("discover-fails"), "").unwrap();
+    let o = stand_in(&e, &call, dir.path());
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    let v = json(&o);
+    assert_eq!(v["steps"].as_array().unwrap().iter().map(|s| s["outcome"].as_str().unwrap()).collect::<Vec<_>>(), ["ok", "ok", "failed", "not run", "not run", "not run"], "{v}");
+    assert!(v["steps"][2]["detail"].as_str().unwrap().contains("the host does not take the key"));
+    // the same call again: the host is passed over, the platform is registered, the engine the inventory lists keeps its name, both are bound and probed, monitoring is told
+    std::fs::remove_file(dir.path().join("discover-fails")).unwrap();
+    std::fs::remove_file(dir.path().join("calls")).unwrap();
+    let o = stand_in(&e, &call, dir.path());
+    assert!(o.status.success(), "{}", text(&o));
+    let v = json(&o);
+    assert_eq!(v["ok"], true);
+    assert_eq!(v["steps"].as_array().unwrap().iter().map(|s| s["outcome"].as_str().unwrap()).collect::<Vec<_>>(), ["ok"; 6], "{v}");
+    assert!(v["steps"][0]["detail"].as_str().unwrap().contains("under management already"));
+    assert!(v["steps"][3]["detail"].as_str().unwrap().contains("podman://kvm1 is in the inventory already (kvm1-engine)"), "{v}");
+    let calls = std::fs::read_to_string(dir.path().join("calls")).unwrap();
+    for c in ["disc discover connections ssh --host 127.0.0.1 --apply true --output json", "vvft add platform --platform libvirt+ssh://kvm1/system --name kvm1-libvirt --label env=test", "vvft probe platform --platform libvirt+ssh://kvm1/system --output json", "vcft probe engine --engine podman://kvm1 --output json"] {
+        assert!(calls.lines().any(|l| l == c), "{c}: {calls}");
+    }
+    assert!(calls.lines().any(|l| l.starts_with("disc export moni --output-file ") && l.ends_with("/moni/assets.json")), "{calls}");
+    assert!(!calls.contains("vcft add engine"), "an engine of the inventory is not registered again: {calls}");
+    let shown = json(&stand_in(&e, &["show", "host", "--name", "kvm1", "--output", "json"], dir.path()));
+    assert_eq!(shown["connections"], serde_json::json!(["kvm1-libvirt", "kvm1-engine"]), "{shown}");
+    // a platform that does not run fails the probe; monitoring is not told
+    std::fs::write(dir.path().join("vm-platform-state"), "stopped").unwrap();
+    let o = stand_in(&e, &["onboard", "host", "--name", "kvm1", "--platform", "libvirt+ssh://kvm1/system", "--steps", "probe,monitor", "--output", "json"], dir.path());
+    assert_eq!(o.status.code(), Some(1));
+    let v = json(&o);
+    assert_eq!(v["steps"].as_array().unwrap().iter().map(|s| s["outcome"].as_str().unwrap()).collect::<Vec<_>>(), ["skipped", "skipped", "skipped", "skipped", "failed", "not run"], "{v}");
+    assert!(v["steps"][4]["detail"].as_str().unwrap().contains("libvirt+ssh://kvm1/system: stopped"));
+    // for a person; refused before anything is done
+    let t = text(&stand_in(&e, &["onboard", "host", "--name", "kvm2", "--dry-run", "true"], dir.path()));
+    assert!(t.contains("DRY RUN — host:kvm2 would be taken under management") && t.contains("discover  skipped  host:kvm2 has no address to discover over") && t.contains("ingest    skipped  no --platform and no --engine named"), "{t}");
+    for (argv, why) in [(vec!["onboard", "host", "--name", "kvm3", "--steps", "fly"], "--steps fly"), (vec!["onboard", "host", "--name", "kvm3", "--platform", "kvm3"], "an endpoint URI")] {
+        let o = stand_in(&e, &argv, dir.path());
+        assert!(o.status.code() == Some(1) && text(&o).contains(why), "{argv:?}: {}", text(&o));
+    }
+    assert!(!text(&stand_in(&e, &["list", "hosts"], dir.path())).contains("kvm3"));
+}
+
 #[test]
 fn info_lists_every_command_with_its_phase() {
     let e = Estate::new();

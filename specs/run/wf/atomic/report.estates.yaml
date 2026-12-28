@@ -5,6 +5,7 @@
 name: report estates
 kind: atomic
 group: execute
+permission: read
 description: |-
   Per estate and host: the VMs, the containers, the capacity given and free, the hosts draining or retired
 runner: shell

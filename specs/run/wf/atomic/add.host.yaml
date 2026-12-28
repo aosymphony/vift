@@ -5,6 +5,7 @@
 name: add host
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Register a host under management: its address, its connections, its labels
 runner: shell

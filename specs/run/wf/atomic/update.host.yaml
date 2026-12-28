@@ -5,6 +5,7 @@
 name: update host
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Change a host's address, connections or labels
 runner: shell

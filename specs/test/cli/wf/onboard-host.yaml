@@ -1,0 +1,95 @@
+# AO workflow — scenario: onboard-host
+#
+# A HOST TAKEN UNDER MANAGEMENT IN ONE RUN, against a stand-in `aoex`
+# (fixtures/stand-in-aoex.sh: the discovery, the members' registration and
+# probe, monitoring's register, every call recorded) — never a host. A dry
+# run says the six steps with their commands and calls nobody; a discovery
+# that fails ends the run, the steps after it are not run and the host
+# stays registered; the same call again passes the host over, registers
+# the platform, keeps the engine the inventory lists already, binds both to
+# the host, probes them and writes monitoring's register; a platform that
+# does not run fails the probe; a step that is no step and a platform that
+# is no URI are refused before anything is done.
+# tests: onboard host
+name: onboard-host
+description: |-
+  Scenario: vift onboard host registers, checks, discovers, ingests, probes and hands a host to monitoring in one run, stops at the step that fails and can be repeated — against a stand-in of disc, vvft and vcft.
+runner: shell
+variables:
+  WORK: ''      # the stand-in's files and the answers. Required.
+  FIXTURES: ''  # the committed fixtures dir. Required.
+sandbox:
+  env:
+    AO_HOME: $CASE_TMP/ao-home
+    AO_DATA: $CASE_TMP/ao-data
+    STAND_IN: $CASE_TMP/work
+    AO_VIFT_HOSTS_CHECK_PORT: '1'
+  dirs: ['$WORK', '$CASE_TMP/ao-home', '$CASE_TMP/ao-data']
+tier: single
+tasks:
+- name: the-stand-in
+  command: >-
+    aoex util write file --file "${WORK}/platforms.json" --text '{"platforms":[{"uri":"podman://kvm1","name":"kvm1-engine","kind":"container","connected":true,"node":""}]}'
+- name: a-dry-run-says-the-six-steps
+  depends_on: [the-stand-in]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex vift onboard host --name kvm1 --address root@kvm1.example --label env=test --platform libvirt+ssh://kvm1/system --engine podman://kvm1 --dry-run true --output json > "${WORK}/dry.json";
+    aoex util assert --file "${WORK}/dry.json" --path dry_run --eq true;
+    aoex util assert --file "${WORK}/dry.json" --path steps --len 6;
+    aoex util assert --file "${WORK}/dry.json" --path steps.0.step --eq register; aoex util assert --file "${WORK}/dry.json" --path steps.0.outcome --eq would;
+    aoex util assert --file "${WORK}/dry.json" --path steps.2.calls.0 --eq 'aoex disc discover connections ssh --host root@kvm1.example --apply true --output json';
+    aoex util assert --file "${WORK}/dry.json" --path steps.3.calls.0 --eq 'aoex vvft add platform --platform libvirt+ssh://kvm1/system --name kvm1-libvirt --label env=test';
+    aoex util assert --file "${WORK}/dry.json" --path steps.5.step --eq monitor;
+    test ! -e "${WORK}/calls";
+    aoex vift list hosts > "${WORK}/none.txt"; aoex util check text --file "${WORK}/none.txt" --contains 'no host under management'
+- name: a-step-that-fails-ends-the-run
+  depends_on: [a-dry-run-says-the-six-steps]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex util write file --file "${WORK}/discover-fails" --text 'x';
+    aoex util check command --exit 1 --contains 'the step check failed' -- aoex vift onboard host --name kvm0 --address 127.0.0.1 --steps register,check;
+    aoex vift onboard host --name kvm1 --address root@kvm1.example --platform libvirt+ssh://kvm1/system --engine podman://kvm1 --steps register,discover,ingest,probe,monitor --output json > "${WORK}/failed.json" || true;
+    aoex util assert --file "${WORK}/failed.json" --path ok --eq false;
+    aoex util assert --file "${WORK}/failed.json" --path steps.0.outcome --eq ok;
+    aoex util assert --file "${WORK}/failed.json" --path steps.1.outcome --eq skipped;
+    aoex util assert --file "${WORK}/failed.json" --path steps.2.outcome --eq failed;
+    aoex util assert --file "${WORK}/failed.json" --path steps.3.outcome --eq 'not run';
+    aoex util assert --file "${WORK}/failed.json" --path steps.5.outcome --eq 'not run';
+    aoex vift show host --name kvm1 > /dev/null
+- name: the-same-call-again
+  depends_on: [a-step-that-fails-ends-the-run]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    rm "${WORK}/discover-fails" "${WORK}/calls";
+    aoex vift onboard host --name kvm1 --address root@kvm1.example --label env=test --platform libvirt+ssh://kvm1/system --engine podman://kvm1 --steps register,discover,ingest,probe,monitor --output json > "${WORK}/done.json";
+    aoex util assert --file "${WORK}/done.json" --path ok --eq true;
+    aoex util assert --file "${WORK}/done.json" --path steps.0.detail --eq 'host:kvm1 is under management already';
+    aoex util assert --file "${WORK}/done.json" --path steps.3.outcome --eq ok;
+    aoex util assert --file "${WORK}/done.json" --path steps.4.outcome --eq ok;
+    aoex util assert --file "${WORK}/done.json" --path steps.5.outcome --eq ok;
+    aoex util check text --file "${WORK}/calls" --contains 'vvft add platform --platform libvirt+ssh://kvm1/system --name kvm1-libvirt --label env=test';
+    aoex util check text --file "${WORK}/calls" --contains 'vcft probe engine --engine podman://kvm1 --output json';
+    aoex util check text --file "${WORK}/calls" --contains 'disc export moni --output-file';
+    if grep -q 'vcft add engine' "${WORK}/calls"; then cat "${WORK}/calls"; exit 1; fi;
+    aoex vift show host --name kvm1 --output json > "${WORK}/kvm1.json";
+    aoex util assert --file "${WORK}/kvm1.json" --path connections --len 2;
+    aoex util assert --file "${WORK}/kvm1.json" --path connections.0 --eq kvm1-libvirt;
+    aoex util assert --file "${WORK}/kvm1.json" --path connections.1 --eq kvm1-engine
+- name: a-platform-that-does-not-run
+  depends_on: [the-same-call-again]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex util write file --file "${WORK}/vm-platform-state" --text 'stopped';
+    aoex util check command --exit 1 --contains 'libvirt+ssh://kvm1/system: stopped' -- aoex vift onboard host --name kvm1 --platform libvirt+ssh://kvm1/system --steps probe,monitor;
+    aoex util check command --exit 1 --contains 'steps fly' -- aoex vift onboard host --name kvm3 --steps fly;
+    aoex util check command --exit 1 --contains 'an endpoint URI' -- aoex vift onboard host --name kvm3 --platform kvm3
+edges:
+- from: the-stand-in
+  to: a-dry-run-says-the-six-steps
+- from: a-dry-run-says-the-six-steps
+  to: a-step-that-fails-ends-the-run
+- from: a-step-that-fails-ends-the-run
+  to: the-same-call-again
+- from: the-same-call-again
+  to: a-platform-that-does-not-run

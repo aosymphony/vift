@@ -91,6 +91,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `update` | `host` | execute | Change a host's address, connections or labels | built |
 | `remove` | `host` | execute | Take a host out of management (its workloads stay where they run) | built |
 | `check` | `host` | execute | Check that a host answers on each of its connections | built |
+| `onboard` | `host` | execute | Take a host under management in one run: register, check, discover, ingest, probe, monitor | built |
 | `list` | `platforms` | execute | List every platform and engine on every host, of both members | built |
 | `show` | `platform` | execute | One platform or engine: its provider, its connection, its state | built |
 | `inventory` |  | execute | Every VM and container of the estate, in one list, filtered by host, label, kind, state and owner (the inventory's `aoex estm list workloads`) | built |
@@ -98,6 +99,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `create` | `container` | execute | Create a container on an engine — handed to `aoex vcft create container` with the same parameters | built |
 | `capacity` |  | execute | CPU, memory and storage per host: what it has, what its VMs are given, what is free — the own nodes and the hosts reached only over a platform's API (the inventory's `aoex estm list capacity`) | built |
 | `events` |  | execute | The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time | built |
+| `watch` | `events` | execute | Follow every platform's and engine's own events at once: one watcher of vvft or vcft per platform, into the suite's event stream | built |
 | `search` |  | execute | Find VMs and containers by name, label, image, port, address or node, in one list (the inventory's `aoex estm list workloads`) | built |
 | `drain` | `host` | execute | Empty a host: its VMs, containers and pods move to other hosts, and it takes nothing new (vift.enterprise) | built |
 | `undrain` | `host` | execute | Take a drained host back: it takes workloads again (vift.enterprise) | built |
@@ -107,7 +109,7 @@ The rule and the table: ao `docs/md/commands.md`, "The command groups".
 | `create` | `placement-rule` | execute | Say which workloads stay apart or together, or which hosts they run on or keep off (vift.enterprise) | built |
 | `delete` | `placement-rule` | execute | Delete a placement rule; nothing moves (vift.enterprise) | built |
 | `list` | `placement-rules` | execute | List the placement rules (vift.enterprise) | built |
-| `check` | `placement` | execute | Check that every placement rule holds where everything runs now (vift.enterprise) | built |
+| `check` | `placement` | execute | Check that every placement rule holds where everything runs now — or would hold for a new workload on a host (vift.enterprise) | built |
 | `list` | `estates` | execute | List the estates search and report reach, and the hosts drained or retired here (vift.enterprise) | built |
 | `search` | `estates` | execute | Find VMs and containers in several estates at once, each row with its estate (vift.enterprise) | built |
 | `report` | `estates` | execute | Per estate and host: the VMs, the containers, the capacity given and free, the hosts draining or retired (vift.enterprise) | built |
@@ -130,8 +132,12 @@ aoex vift inventory --host host:kvm1 --kind vm
 aoex vift capacity
 aoex vift capacity --host host:pve9 --output json
 aoex vift add host --name kvm1 --address root@kvm1.example --asset serial:Supermicro:S123456 --label env=prod
+aoex vift onboard host --name kvm1 --address root@kvm1.example --platform libvirt+ssh://kvm1/system --engine podman://kvm1 --dry-run true
 aoex vift show host --name kvm1
 aoex vift events --limit 20 --host host:kvm1
+aoex vift events --correlate true --notify true
+aoex vift watch events --duration 8h
+aoex vift events --source platform
 aoex vift search --text 'nginx kvm2'
 aoex vift search --text 192.168.122.47
 aoex vift inventory --owner ao
@@ -161,10 +167,31 @@ aoex vift create container --container podman:///user/web --image docker.io/libr
 - Whose a workload is, its owner field says: the label `ao.owner=<family>` or the owner `ao` (`aoex estm set owner --owner ao`) is AO's; every other owner is a customer's, whatever the class; a row that names no owner is AO's by its class (infra, service).
 - Every row of `inventory` carries `owned_by` (ao, customer), `owner_shown` and `owner_from` (label, owner, class); the table's columns OWNER and WHOSE show them; the JSON counts both (`owners`).
 - `search --text` finds a VM by an address it has inside: a running libvirt VM's addresses are collected with its node (the network's leases, else the host's ARP table), a family's row carries its own (`addresses` in the JSON).
+- `aoex vift check placement --workload web3 --kind vm --host host:kvm2` holds a workload that is not there yet to the placement rules on the host it would run on: a must rule that forbids it is exit 1 with its words, a should rule is said, a rule that is not about it is not asked (`--label k=v` for the rules that name workloads by label).
+- `aoex vift create vm` and `aoex vift create container` ask this before they hand the call to the member (with vift.enterprise): the host is the register's host that holds the platform, else the host the platform's URI names; a new VM or container a must rule forbids there is refused with exit 1 and nothing is made; a should rule is said and it is made; a platform that names no host is not judged.
+- `aoex vift onboard host --name kvm1 --address root@kvm1.example --platform libvirt+ssh://kvm1/system --engine podman://kvm1` takes a host under management in one run, six steps in their order, each a command that exists on its own.
+- register: `aoex vift add host` with the address, labels and asset given; a host under management already is passed over.
+- check: `aoex vift check host` — its address answers.
+- discover: `aoex disc discover connections ssh --host <address> --apply true` — what the host serves and talks to becomes assets of the discovery; a host without an address is skipped.
+- ingest: `aoex vvft add platform` for every `--platform`, `aoex vcft add engine` for every `--engine` — they enter the estate inventory as `<host>-<provider>` and are bound to the host as its connections; one the inventory lists already keeps its row and its name.
+- probe: `aoex vvft probe platform`, `aoex vcft probe engine` — each must run.
+- monitor: `aoex disc export moni --output-file $AO_DATA/moni/assets.json` — monitoring's asset register is written anew and its watch derives the host's checks.
+- A step that fails ends the run with exit 1: the steps after it are named `not run`, what was done stays done, and the same call can be given again; `--steps probe,monitor` runs some of the steps; `--dry-run true` runs none and lists every step with its commands.
 - `aoex vift events` shows the events of both members in one order of time, the newest first, each with its member: `--limit` (100), `--host host:kvm1` (the events of the platforms and engines on that host, and the URIs that name it or its address).
 - The suite keeps no record of events: it asks `aoex vvft list events` and `aoex vcft list events`; what a member recorded is what is shown — its own operations with who asked and how they ended, and a libvirt platform's own events where `aoex vvft watch events` follows it.
 - `aoex vift events --follow true` prints those events, the oldest first, then every new one as it comes; both members are asked again every two seconds, until the command is stopped or `--duration` (30s, 5m, 2h) is over; `--output json` is one event per line.
 - A member that does not answer is named on stderr and in the JSON (`members`); the other's events are shown; no member answering exits 1.
+- `aoex vift watch events` follows every platform's and engine's own events at once (a standing command): one watcher per platform and engine of the inventory, of one host with `--host` — `aoex vvft watch events --platform <uri>` for a VM platform, `aoex vcft watch events --engine <uri>` for a container engine; `--duration 8h`, empty = until it is stopped; its watchers end with it.
+- A platform its member does not follow is named with the member's reason (`not followed`), the others are followed; the command exits 0 when at least one was followed.
+- What a platform itself said stands in the stream marked `← platform`; `aoex vift events --source platform` shows it alone, `--source member` the members' own operations; the JSON names the `source` of every event.
+- Followed today: libvirt platforms (vvft) and Podman engines (vcft); the event logs of the platforms reached over their APIs are the members' to read and are named as not followed until they do.
+- `aoex vift events --correlate true` shows the events correlated by the fleet's correlator (family crlt): many events that are the same are one correlated event with its count, its first and its last time, its rule and its id.
+- The shipped rules: `failure` — what failed, was lost or stopped unexpectedly is one event per asset within 10 minutes, and the events of what depends on it stand under the root as its symptoms; `refused` — the same refusal (member, command, target) repeated within 10 minutes is one.
+- What depends on what: a VM or container on its platform, a platform and its workloads on their host (`host:<name>` — the register's host, else the host the URI names).
+- The rules are a file of the correlator's form: `--rules <file>`, else the setting `vift.events.correlation`, else `$AO_HOME/config/vift/correlation.yaml`, else the shipped ones; `--window 30s` sets every rule's window; an event no rule takes is shown as it is (rule `unmatched`).
+- `--id <id>` shows one correlated event with every event in it; `--output json` gives each correlated event with its `events`.
+- `aoex vift events --correlate true --follow true` keeps the correlation over the stream: a line `opened` when a correlated event begins, `updated` when an event joins it, `closed` when its window has passed.
+- `--notify true` tells the notifier (ntfr) once per correlated event — the notice `vift.events.correlated`, its dedup key the correlated event's id: triggered when it opens, updated when an event joins, resolved when it closes; an estate without a notifier is told nothing.
 
 ## The suite's compound cards (not built)
 

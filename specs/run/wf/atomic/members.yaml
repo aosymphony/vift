@@ -5,6 +5,7 @@
 name: members
 kind: atomic
 group: execute
+permission: read
 description: |-
   The members of the suite, the open and the closed source part of each, and whether each is installed here
 runner: shell

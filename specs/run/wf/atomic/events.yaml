@@ -5,6 +5,7 @@
 name: events
 kind: atomic
 group: execute
+permission: read
 description: |-
   The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time
 runner: shell
@@ -12,14 +13,20 @@ variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
   WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
   HOST: ''  # only this host (host:<name>); empty = every host
+  SOURCE: ''  # member: only the members' own operations; platform: only what the platforms and engines themselves said (heard by `watch events`); empty = both
   FOLLOW: 'false'  # keep the stream open and print each event as it comes — true | false
   LIMIT: ''  # at most this many events, the newest; empty = 100
   DURATION: ''  # with --follow true: how long the stream stays open (30s, 5m, 2h); empty = until it is stopped
+  CORRELATE: 'false'  # the correlated events instead of the single ones: the same event repeated is one with its count, what fails on a lost platform or host stands under it — true | false
+  RULES: ''  # with --correlate true: a rules file of the correlator (`aoex crlt check rules` checks one); empty = the setting vift.events.correlation, else the shipped rules
+  WINDOW: ''  # with --correlate true: how long events fold together, for every rule (90s, 10m, 1h); empty = each rule's own
+  ID: ''  # with --correlate true: one correlated event by its id, with every event in it; empty = all
+  NOTIFY: 'false'  # with --correlate true: one notice per correlated event through the notifier ntfr (vift.events.correlated), not one per event — true | false
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: events
   command: >-
-    aoex vift events --host "${HOST}" --follow "${FOLLOW}" --limit "${LIMIT}" --duration "${DURATION}" --output "${OUTPUT}"
+    aoex vift events --host "${HOST}" --source "${SOURCE}" --follow "${FOLLOW}" --limit "${LIMIT}" --duration "${DURATION}" --correlate "${CORRELATE}" --rules "${RULES}" --window "${WINDOW}" --id "${ID}" --notify "${NOTIFY}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}
