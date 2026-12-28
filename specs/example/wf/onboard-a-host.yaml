@@ -17,7 +17,7 @@ description: |-
   Take a host under management in one run: the dry run of the six steps, then register and check (or every step, with STEPS empty), show the host, and take it out of management again.
 runner: shell
 variables:
-  NAME: 'example-${AO_RUN_ID}'         # --name: the host's name (host:<name>); removed at the end
+  NAME: 'example-${AO_WORK_ID}'         # --name: the host's name (host:<name>); removed at the end
   ADDRESS: 'localhost'                 # --address: where the host is reached
   PLATFORM: 'libvirt+ssh://localhost/system'   # --platform: a VM platform on the host (its endpoint URI)
   ENGINE: 'podman://localhost'         # --engine: a container engine on the host (its endpoint URI)

@@ -17,7 +17,7 @@ description: |-
 runner: shell
 variables:
   FILE: ''                             # --file: your own file of workloads; empty = one container, named after this run
-  CONTAINER: 'podman://localhost/example-${AO_RUN_ID}'   # the container of the file written here
+  CONTAINER: 'podman://localhost/example-${AO_WORK_ID}'   # the container of the file written here
   IMAGE: 'docker.io/library/alpine:3'  # its image
   RUN: 'false'                         # true: the changes are made; false: the dry run alone
   DURATION: '5s'                       # --duration: how long the events are followed
@@ -27,14 +27,14 @@ sandbox:
 tasks:
 - name: the-file
   command: >-
-    if [ -z "${FILE}" ]; then aoex util write file --file "${AO_DATA}/examples/workloads-${AO_RUN_ID}.yaml" --text "{\"workloads\":[{\"container\":\"${CONTAINER}\",\"image\":\"${IMAGE}\",\"state\":\"stopped\"}]}"; else echo "the file is ${FILE}"; fi
+    if [ -z "${FILE}" ]; then aoex util write file --file "${AO_DATA}/examples/workloads-${AO_WORK_ID}.yaml" --text "{\"workloads\":[{\"container\":\"${CONTAINER}\",\"image\":\"${IMAGE}\",\"state\":\"stopped\"}]}"; else echo "the file is ${FILE}"; fi
 - name: apply-workloads-dry-run
   # every difference and the command that would end it; nothing is changed
   command: >-
-    aoex vift apply workloads --file "${FILE:-${AO_DATA}/examples/workloads-${AO_RUN_ID}.yaml}" --dry-run true --output "${OUTPUT}"
+    aoex vift apply workloads --file "${FILE:-${AO_DATA}/examples/workloads-${AO_WORK_ID}.yaml}" --dry-run true --output "${OUTPUT}"
 - name: apply-workloads
   command: >-
-    if [ "${RUN}" = true ]; then aoex vift apply workloads --file "${FILE:-${AO_DATA}/examples/workloads-${AO_RUN_ID}.yaml}" --output "${OUTPUT}"; else echo "RUN is false: nothing was changed"; fi
+    if [ "${RUN}" = true ]; then aoex vift apply workloads --file "${FILE:-${AO_DATA}/examples/workloads-${AO_WORK_ID}.yaml}" --output "${OUTPUT}"; else echo "RUN is false: nothing was changed"; fi
 - name: watch-events
   command: >-
     aoex vift watch events --duration "${DURATION}" --output "${OUTPUT}"

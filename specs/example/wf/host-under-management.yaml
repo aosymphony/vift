@@ -17,7 +17,7 @@ description: |-
   Register a host (address, labels, its asum asset where one is named), list and show it with the platforms on it, check that it answers, and take it out of management again.
 runner: shell
 variables:
-  NAME: 'example-${AO_RUN_ID}'         # --name: the host's name (host:<name>); removed at the end
+  NAME: 'example-${AO_WORK_ID}'         # --name: the host's name (host:<name>); removed at the end
   ADDRESS: 'localhost'                 # --address: where the host is reached
   ASSET: ''                            # --asset: its asum asset (id:<hex>, code:<ns>:<code>, serial:<maker>:<serial>); empty = not bound
   OUTPUT: 'text'                       # --output: text for a person, json for a program

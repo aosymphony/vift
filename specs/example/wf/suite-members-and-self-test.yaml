@@ -18,7 +18,7 @@ description: |-
 runner: shell
 variables:
   OUTPUT: 'text'   # --output: text for a person, json for a program
-  WORK: '${AO_DATA}/scratch/vift/suite-members-and-self-test/${AO_RUN_ID}'   # the run's scratch: the members' answers
+  WORK: '${AO_DATA}/scratch/vift/suite-members-and-self-test/${AO_WORK_ID}'   # the run's scratch: the members' answers
 tasks:
 - name: members
   command: >-
