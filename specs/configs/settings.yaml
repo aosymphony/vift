@@ -86,7 +86,7 @@ settings:
       - { value: 5986, gives: "WinRM over HTTPS, for an estate of Windows hosts" }
     applies: [next-command]
   - key: vift.events.correlation
-    group: events
+    group: messages
     scope: estate
     store: env-file
     file: config/vift/events.env
