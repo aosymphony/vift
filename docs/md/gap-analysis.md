@@ -44,7 +44,7 @@ kind: analysis
 | V11 | Desired-state apply with a dry-run diff | **missing** | full (R25) | full‡ (R25) | partial‡ (R25) | to verify | to verify | full (R25) | full‡ (R25) | full‡ (R25) | to verify |
 | V12 | Placement advice with its reasons | **full** — `advise placement` (vift.enterprise): every host ranked from the inventory's capacity and the placement rules, each with its reasons | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify | to verify |
 | V13 | Search and report over several estates | **full** — `search estates`, `report estates` (vift.enterprise): each row with its estate, an estate that does not answer named | full‡ (R22) | full (R22) | to verify | to verify | to verify | full (R22) | full (R22) | to verify | to verify |
-| V14 | Placement rules: workloads apart or together, on or off hosts, must or should | **partial** — `create placement-rule`, `delete placement-rule`, `list placement-rules`, `check placement` (vift.enterprise): kept by the drain, the balance and the advice, and asked by `create vm` and `create container` before the member makes anything (`check placement --workload … --host …`); a failover of vvft does not ask them | full (R11) | full (R11) | full (R11) | to verify | to verify | to verify | full (R11) | full‡ (R11) | full (R11) |
+| V14 | Placement rules: workloads apart or together, on or off hosts, must or should | **full** — `create placement-rule`, `delete placement-rule`, `list placement-rules`, `check placement` (vift.enterprise): kept by the drain, the balance and the advice, and asked by `create vm` and `create container` before the member makes anything (`check placement --workload … --host …`); vvft and vcft hold them themselves when they make a workload, move it by hand, empty a host or restart it after a failover; one record for every node (the estate store) | full (R11) | full (R11) | full (R11) | to verify | to verify | to verify | full (R11) | full‡ (R11) | full (R11) |
 | V15 | Load balancing across hosts | **full** — `balance hosts` (vift.enterprise): broken rules first, then the moves that even vCPU and memory load, each checked before it is made; by hand or on a schedule | full (R12) | full (R12) | full (R12) | to verify | to verify | n/a — containers only (R12) | to verify | full (R12) | to verify |
 
 ### 2.2 The standard row groups
@@ -153,7 +153,7 @@ kind: analysis
 
 ## 3. Gaps — where vift is behind
 
-- vift's own rows: 15 — 8 full (V2, V4, V6, V8, V9, V12, V13, V15), 1 full† (V7), 5 partial (V1, V3, V5, V10, V14), 1 missing (V11).
+- vift's own rows: 15 — 9 full (V2, V4, V6, V8, V9, V12–V15), 1 full† (V7), 4 partial (V1, V3, V5, V10), 1 missing (V11).
 - Behind: the stream of events holds a platform's own events only where a member follows it — libvirt and Podman, not the event logs of the API platforms (V5); a grant narrowed to a host, a platform or a label is not proven for the suite's commands (V10); host onboarding as one workflow is proven against a stand-in only (V7); desired-state apply (V11) is not built.
 
 ## 4. Outstanding features (target)

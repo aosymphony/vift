@@ -27,7 +27,7 @@ Each claim with the rows of [gap-analysis.md](./gap-analysis.md) that carry it, 
 | … and live state | V5, V6 | V5 partial (the members' event records in one order of time), V6 full (search by name, label, image, port, address) | full‡ in Proxmox VE and OpenShift (R21) |
 | Hosts under management as objects shared by both members | V3, V7, V8 | V3 partial, V7 missing (no onboarding workflow), V8 full (drain and retire with an approval) | the host lifecycle is full in every VM product compared (R13); an approval by a second person is in none of the products themselves (R23) |
 | AO's own workloads marked, not hidden | V9 | full: every row says whose it is, by its owner field | to verify |
-| Placement rules, advice and load balancing | V12, V14, V15 | V12 full, V14 partial (a failover and a create by hand do not ask the rules), V15 full | placement rules full in every VM product compared (R11), load balancing full in vCenter, Proxmox VE, Prism and OpenShift (R12) |
+| Placement rules, advice and load balancing | V12, V14, V15 | V12, V14 and V15 full | placement rules full in every VM product compared (R11), load balancing full in vCenter, Proxmox VE, Prism and OpenShift (R12) |
 | Several estates searched and reported together | V13 | full | full in Prism, Rancher and Portainer, full‡ in vCenter (R22) |
 | The suite composes AO's other products | S5 of the suite's analysis | backup through prot, the BMC client of prvd, the inventory of estm, the asset of asum | not a row of the comparison |
 
