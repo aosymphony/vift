@@ -23,6 +23,7 @@ pub mod events;
 pub mod hosts;
 pub mod onboard;
 pub mod rights;
+pub mod store;
 pub mod watch;
 
 use clap::{Arg, ArgMatches, Command};

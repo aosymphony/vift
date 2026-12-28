@@ -197,6 +197,36 @@ fn watch_events_follows_every_platform_and_names_what_is_not_followed() {
     assert!(o.status.code() == Some(1) && text(&o).contains("a time like 30s"), "{}", text(&o));
 }
 
+// tests: add host, update host, remove host, list hosts, show host
+#[test]
+fn the_hosts_are_one_register_for_every_node_of_the_estate() {
+    let (n1, n2) = (Estate::new(), Estate::new());
+    let shared = tempfile::tempdir().unwrap();
+    let on = |e: &Estate, args: &[&str]| e.cmd(args).env("AO_ESTATE_STORE", shared.path()).env("AO_VIFT_AOEX", "/bin/false").output().unwrap();
+    let names = |e: &Estate| json(&on(e, &["list", "hosts", "--output", "json"]))["hosts"].as_array().unwrap().iter().map(|h| h["name"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    // the second node kept a register of its own before
+    assert!(n2.run(&["add", "host", "--name", "kvm9", "--address", "kvm9.example"]).status.success());
+    assert!(n2.run(&["add", "host", "--name", "kvm1", "--address", "old.example"]).status.success());
+    let o = on(&n1, &["add", "host", "--name", "kvm1", "--address", "kvm1.example"]);
+    assert!(o.status.success(), "{}", text(&o));
+    // what one node registers every node sees; what a node kept for itself is not lost, the estate's wins
+    assert_eq!(names(&n2), ["kvm1", "kvm9"]);
+    assert!(json(&on(&n2, &["show", "host", "--name", "kvm1", "--output", "json"])).to_string().contains("kvm1.example"));
+    assert_eq!(names(&n1), ["kvm1"], "not taken over yet");
+    // its first change takes it over
+    assert!(on(&n2, &["update", "host", "--name", "kvm9", "--label", "env=test"]).status.success());
+    assert_eq!(names(&n1), ["kvm1", "kvm9"]);
+    let own = n2.0.path().join("data/vift");
+    assert!(!own.join("hosts.json").exists() && own.join("hosts.json.taken-over").exists());
+    // a host taken out of it does not come back from the node's old file
+    assert!(on(&n2, &["remove", "host", "--name", "kvm9", "--force", "true"]).status.success());
+    assert_eq!((names(&n1), names(&n2)), (vec!["kvm1".to_string()], vec!["kvm1".to_string()]));
+    // a store that is not mounted is said, no register is started
+    let o = n1.cmd(&["add", "host", "--name", "kvm3", "--address", "x"]).env("AO_ESTATE_STORE", shared.path().join("away")).output().unwrap();
+    assert!(!o.status.success() && text(&o).contains("is not there"), "{}", text(&o));
+    assert!(!n1.0.path().join("data/vift/hosts.json").exists());
+}
+
 // tests: watch events
 #[test]
 fn stress_forty_platforms_are_followed_in_parallel_and_each_ends() {

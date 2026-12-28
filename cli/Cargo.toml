@@ -22,9 +22,11 @@ path = "src/bin.rs"
 [dependencies]
 # the fleet's roots (fndn_prim::place)
 fndn-prim = { git = "https://github.com/aosymphony/fndn.git", tag = "v1.1.81" }
+# where the estate keeps its record (the estate store)
+estm-lib = { git = "https://github.com/aosymphony/invt.git", tag = "v1.1.81" }
 vift-lib-core = { path = "../lib/core" }
 # the fleet's correlator (`events --correlate true`)
-crlt-lib = { git = "https://github.com/aosymphony/crlt.git", tag = "v1.1.74" }
+crlt-lib = { git = "https://github.com/aosymphony/crlt.git", tag = "v1.1.81" }
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 # a watcher ends with the command that started it (`watch events`, PR_SET_PDEATHSIG)
 libc = "0.2"

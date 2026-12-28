@@ -5,8 +5,9 @@
 //!   host`): a host is a machine under management with its address, its
 //!   connections (the names of the platforms and engines registered for it
 //!   with the members) and its labels. The register is
-//!   `$AO_DATA/vift/hosts.json` (0600), changed under its lock; both members
-//!   name a host `host:<name>`.
+//!   `vift/hosts.json` in the estate store, `$AO_DATA/vift/hosts.json` on a
+//!   node of its own ([`crate::store`]; 0600), changed under its lock; both
+//!   members name a host `host:<name>`.
 //! - **The platforms** (`list platforms`, `show platform`) and **the
 //!   inventory** (`inventory`) are the estate inventory's (`aoex estm list
 //!   platforms | workloads`): the one list of both members, filtered here by
@@ -20,7 +21,6 @@ use std::collections::BTreeMap;
 use std::io::Write;
 use std::net::ToSocketAddrs;
 use std::os::unix::fs::OpenOptionsExt;
-use std::path::PathBuf;
 use std::time::Duration;
 
 use clap::ArgMatches;
@@ -152,7 +152,7 @@ fn caller() -> String {
 
 /// THE BINDING'S AUDIT: every change of a host's asset — when (seconds since the epoch), who, the
 /// command, the host, the asset before and after — appended to
-/// `$AO_DATA/vift/hosts-audit.jsonl` (0600; nothing in it is ever changed).
+/// `hosts-audit.jsonl` beside the register (0600; nothing in it is ever changed).
 /// A record that cannot be written fails the command after the change is
 /// kept: the message names the file.
 pub fn audit_asset(command: &str, host: &str, before: &str, after: &str) -> Result<(), String> {
@@ -188,15 +188,26 @@ pub fn labels(given: &[String]) -> Result<Vec<(String, String)>, String> {
         .collect()
 }
 
-fn dir() -> Result<PathBuf, String> {
-    let f = fndn_prim::place::Family::new("vift").map_err(|e| e.to_string())?;
-    Ok(fndn_prim::place::Roots::now().data_of(&f))
+use crate::store::{self, dir};
+
+/// The register as it is stored: the hosts by name (the estate's, and what
+/// this node kept for itself before under other names).
+pub fn read() -> Result<Vec<Host>, String> {
+    let d = dir()?;
+    let mut hosts = read_file(&d.join("hosts.json"))?;
+    if let Some(p) = store::earlier(&d, "hosts.json") {
+        for h in read_file(&p)? {
+            if !hosts.iter().any(|x| x.name == h.name) {
+                hosts.push(h);
+            }
+        }
+        hosts.sort_by(|a, b| a.name.cmp(&b.name));
+    }
+    Ok(hosts)
 }
 
-/// The register as it is stored: the hosts by name.
-pub fn read() -> Result<Vec<Host>, String> {
-    let p = dir()?.join("hosts.json");
-    match std::fs::read_to_string(&p) {
+fn read_file(p: &std::path::Path) -> Result<Vec<Host>, String> {
+    match std::fs::read_to_string(p) {
         Ok(t) => {
             let v: Value = serde_json::from_str(&t).map_err(|e| format!("{}: {e}", p.display()))?;
             let mut hosts: Vec<Host> = v["hosts"].as_array().map(|a| a.iter().filter_map(Host::of_json).collect()).unwrap_or_default();
@@ -222,6 +233,7 @@ fn change<T>(f: impl FnOnce(&mut Vec<Host>) -> Result<T, String>) -> Result<T, S
     let text = serde_json::to_string_pretty(&json!({ "hosts": hosts.iter().map(Host::to_json).collect::<Vec<_>>() })).unwrap_or_default();
     std::fs::OpenOptions::new().create(true).truncate(true).write(true).mode(0o600).open(&tmp).and_then(|mut f| f.write_all(text.as_bytes())).map_err(|e| format!("{}: {e}", tmp.display()))?;
     std::fs::rename(&tmp, &p).map_err(|e| format!("{}: {e}", p.display()))?;
+    store::taken_over(&d, "hosts.json")?;
     drop(lock);
     Ok(out)
 }

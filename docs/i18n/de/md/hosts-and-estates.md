@@ -17,7 +17,7 @@ aoex vift drain host --name host:kvm1 --to host:kvm2
 ```
 
 - Die Workloads auf dem Host und der Platz auf den anderen kommen aus dem Bestandsinventar (`aoex estm list workloads`, `aoex estm list capacity`).
-- Der Host wird zuerst gehalten: vvft hält ihn in Wartung (`aoex vvft update host --maintenance on`), und im Datensatz von vift (`$AO_DATA/vift/enterprise.json`) wird er geleert: Nichts aus dieser Suite bringt eine Workload dorthin.
+- Der Host wird zuerst gehalten: vvft hält ihn in Wartung (`aoex vvft update host --maintenance on`), und im Datensatz von vift (`vift/enterprise.json` im Bestandsspeicher, für jeden Knoten derselbe; `$AO_DATA/vift` auf einem Knoten ohne ihn) wird er geleert: Nichts aus dieser Suite bringt eine Workload dorthin.
 - Ein Host ohne VMs, den vvft nicht kennt, wird allein im Datensatz von vift gehalten.
 - Dann zieht jede Workload, die dort läuft, um, die größte zuerst.
 - Eine VM zieht über `aoex vvft migrate vm` um: live, wo ihre Plattform es kann.
