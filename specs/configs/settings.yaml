@@ -92,7 +92,7 @@ settings:
     file: config/vift/events.env
     env: AO_VIFT_EVENTS_CORRELATION
     label: correlation rules
-    type: string
+    type: path
     default: ""
     help: >-
       The rules file `aoex vift events --correlate true` folds the members'
