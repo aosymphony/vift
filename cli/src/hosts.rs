@@ -398,6 +398,7 @@ pub fn run(path: &str, m: &ArgMatches) -> Option<Result<Done, String>> {
         "show host" => show(m),
         "check host" => check(m),
         "onboard host" => crate::onboard::run(m),
+        "apply workloads" => crate::apply::run(m),
         "list platforms" => platforms(m),
         "show platform" => platform(m),
         "inventory" => workloads(m),

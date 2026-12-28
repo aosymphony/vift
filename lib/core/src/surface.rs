@@ -89,6 +89,10 @@ const ONBOARD_DRY: Flag = Flag { long: "dry-run", value: "DRY_RUN", takes: Takes
 /// What `onboard host` is (its long help).
 const ONBOARD_LONG: &str = "A host taken under management in one run — six steps in their order, each a command that exists on its own: register (aoex vift add host: the host enters the suite's register with its address, labels and asset; a host under management already is passed over), check (aoex vift check host: its address answers), discover (aoex disc discover connections ssh --apply true: what the host serves and talks to becomes assets of the discovery), ingest (aoex vvft add platform for every --platform, aoex vcft add engine for every --engine: they enter the estate inventory as <host>-<provider> and are bound to the host as its connections; one the inventory lists already keeps its row), probe (aoex vvft probe platform, aoex vcft probe engine: each must run) and monitor (aoex disc export moni: monitoring's asset register is written anew, the watch derives the host's checks). A step that fails ends the run with exit 1: the steps after it are named as not run, what was done stays done, and the same call can be given again. --steps runs some of the steps; a step with nothing to do (no address to discover over, no platform or engine named) is skipped and says so. --dry-run true runs nothing and lists every step with its commands.";
 const ONBOARD_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Take a host under management in one run: register, check, discover, ingest, probe, monitor", long: ONBOARD_LONG, phase: 0, flags: &[NAME, ADDRESS, CONNECTION, ASSET, LABEL, ONBOARD_PLATFORM, ONBOARD_ENGINE, ONBOARD_STEPS, ONBOARD_DRY, OUTPUT], subs: &[] }];
+const APPLY_FILE: Flag = Flag { long: "file", value: "FILE", takes: Takes::Must, help: "the desired state, YAML: `workloads:`, a list; each a vm: or container: (its endpoint URI) with the flags of its create command as keys, label: as a map, and state: running, stopped or absent" };
+const APPLY_LONG: &str = "The file names VMs and containers and how they should be; the members' own commands bring it about. A workload that is not there is made with every key of the file (the flags of aoex vvft create vm, aoex vcft create container; a list repeats the flag) and started where state: running. One that is there is held to its CPUs, memory, labels, a container's image and its state, and changed only where it differs (update, start, stop, resume). state: absent deletes it where it is there; a running workload is never deleted. The other keys — a disk, a NIC, a published port — are what a workload is made with and are not compared. A workload the file does not name is left alone. Every making, changing and deleting is asked of the member as a dry run first: one refused, and nothing is changed. A change that fails ends the run (exit 1); what was done stays, and the next run goes on from there. A second run with nothing to change changes nothing.";
+const APPLY_SUBS: &[Cmd] = &[Cmd { name: "workloads", about: "Bring VMs and containers to the state a file describes: made, changed, started, stopped or deleted where they differ", long: APPLY_LONG, phase: 0, flags: &[APPLY_FILE, APPLY_DRY, OUTPUT], subs: &[] }];
+const APPLY_DRY: Flag = Flag { long: "dry-run", value: "DRY_RUN", takes: Takes::Switch, help: "change nothing: say every difference and the command that would end it, each asked of its member as a dry run" };
 const ADD_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Register a host under management: its address, its connections, its labels", long: HOST_LONG, phase: 0, flags: HOST_WRITE, subs: &[] }];
 
 const LIST_SUBS: &[Cmd] = &[
@@ -172,6 +176,7 @@ const MEMBERS: &[Member] = &[
 const COMMANDS: &[Cmd] = &[
     Cmd { name: "add", about: "Register a host under management — `add host`", long: "", phase: 0, flags: &[], subs: ADD_SUBS },
     Cmd { name: "onboard", about: "Take a host under management in one run — `onboard host`", long: "", phase: 0, flags: &[], subs: ONBOARD_SUBS },
+    Cmd { name: "apply", about: "Bring workloads to a desired state — `apply workloads`", long: "", phase: 0, flags: &[], subs: APPLY_SUBS },
     Cmd { name: "list", about: "List the hosts under management, or the platforms and engines on them — `list hosts`, `list platforms`", long: "", phase: 0, flags: &[], subs: LIST_SUBS },
     Cmd { name: "create", about: "Create a VM or a container — `create vm`, `create container`: handed to vvft or vcft; or a placement rule — `create placement-rule`", long: "", phase: 0, flags: &[], subs: CREATE_SUBS },
     Cmd { name: "show", about: "Show one host, or one platform or engine — `show host`, `show platform`", long: "", phase: 0, flags: &[], subs: SHOW_SUBS },
@@ -271,6 +276,12 @@ mod tests {
         built("watch events", &[("host", Takes::One), ("duration", Takes::One), ("output", Takes::One)], &["--host", "host:kvm1", "--duration", "8h"]);
     }
 
+    // tests: apply workloads
+    #[test]
+    fn apply_workloads_must_have_its_file() {
+        assert_eq!(flags("apply workloads"), [("file", Takes::Must), ("dry-run", Takes::Switch), ("output", Takes::One)]);
+    }
+
     // tests: onboard host
     #[test]
     fn onboard_host_takes_the_host_its_platforms_and_the_steps() {
@@ -352,7 +363,7 @@ mod tests {
         assert_eq!(
             built,
             [
-                "add host", "onboard host", "list hosts", "list platforms", "list placement-rules", "list estates", "create vm", "create placement-rule", "create container", "show host", "show platform", "update host", "remove host", "inventory", "capacity", "events", "watch events", "search", "search estates", "drain host", "balance hosts", "undrain host", "retire host",
+                "add host", "onboard host", "apply workloads", "list hosts", "list platforms", "list placement-rules", "list estates", "create vm", "create placement-rule", "create container", "show host", "show platform", "update host", "remove host", "inventory", "capacity", "events", "watch events", "search", "search estates", "drain host", "balance hosts", "undrain host", "retire host",
                 "advise placement", "report estates", "define estate", "delete placement-rule", "delete estate", "members", "info", "docs", "config", "check", "check placement", "check host"
             ]
         );

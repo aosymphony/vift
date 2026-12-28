@@ -151,6 +151,63 @@ commands:
             possible_values:
             - text
             - json
+  apply:
+    about: Bring workloads to a desired state — `apply workloads`
+    compiled: true
+    commands:
+      workloads:
+        about: |-
+          Bring VMs and containers to the state a file describes: made,
+          changed, started, stopped or deleted where they differ
+        about_long: |-
+          Bring VMs and containers to the state a file describes: made,
+          changed, started, stopped or deleted where they differ.
+
+          The file names VMs and containers and how they should be; the
+          members' own commands bring it about. A workload that is not
+          there is made with every key of the file (the flags of aoex vvft
+          create vm, aoex vcft create container; a list repeats the flag)
+          and started where state: running. One that is there is held to
+          its CPUs, memory, labels, a container's image and its state, and
+          changed only where it differs (update, start, stop, resume).
+          state: absent deletes it where it is there; a running workload
+          is never deleted. The other keys — a disk, a NIC, a published
+          port — are what a workload is made with and are not compared.
+          A workload the file does not name is left alone. Every making,
+          changing and deleting is asked of the member as a dry run first:
+          one refused, and nothing is changed. A change that fails ends
+          the run (exit 1); what was done stays, and the next run goes on
+          from there. A second run with nothing to change changes nothing.
+        permission: change
+        parameters:
+          file:
+            help: |-
+              the desired state, YAML: `workloads:`, a list; each a
+              vm: or container: (its endpoint URI) with the flags of
+              its create command as keys, label: as a map, and state:
+              running, stopped or absent
+            type: string
+            value: FILE
+            required: true
+          dry-run:
+            help: |-
+              change nothing: say every difference and the command
+              that would end it, each asked of its member as a dry run
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   balance:
     about: |-
       Even the load of the hosts and mend broken placement rules —
@@ -1519,6 +1576,7 @@ commands:
             possible_values:
             - add host
             - onboard host
+            - apply workloads
             - list hosts
             - list platforms
             - list placement-rules
@@ -1602,6 +1660,13 @@ commands:
             - memory
             - kind
             - label
+            - output
+          apply workloads:
+            about: |-
+              Bring VMs and containers to the state a file describes: made,
+              changed, started, stopped or deleted where they differ
+            parameters:
+            - file
             - output
           balance hosts:
             about: |-

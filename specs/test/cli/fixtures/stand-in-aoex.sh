@@ -10,6 +10,12 @@ case "$*" in
   v[vc]ft' migrate '*) # refused where $STAND_IN/refuse names the workload's URI (URI|reason)
     while IFS='|' read -r uri why; do case "$*" in *"$uri "*) echo "{\"refused\": \"$why\"}"; exit 1 ;; esac; done < "$STAND_IN/refuse"
     echo '{"ok": true}' ;;
+  # a desired state: what the members list, and a call they refuse where $STAND_IN/refuse-calls names a part of it (part|reason)
+  'vvft list vms'*) cat "$STAND_IN/vms.json" ;;
+  'vcft list containers'*) cat "$STAND_IN/containers.json" ;;
+  v[vc]ft' create vm '*|v[vc]ft' create container '*|v[vc]ft' update vm '*|v[vc]ft' update container '*|v[vc]ft' start '*|v[vc]ft' stop '*|v[vc]ft' delete '*)
+    [ -e "$STAND_IN/refuse-calls" ] && while IFS='|' read -r part why || [ -n "$part" ]; do case "$*" in *"$part"*) echo "$why" >&2; exit 3 ;; esac; done < "$STAND_IN/refuse-calls"
+    echo '{"ok": true}' ;;
   'vvft update host'*) echo '{"ok": true}' ;;
   'vvft watch events --platform pve://'*) echo 'VVFT1042E only a libvirt platform is followed; the event log of pve is not read' >&2; exit 1 ;;
   v[vc]ft' watch events '*) sleep 1 ;;

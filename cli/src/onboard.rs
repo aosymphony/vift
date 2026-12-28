@@ -95,7 +95,7 @@ pub fn ssh_target(address: &str) -> String {
 }
 
 /// A command of another family: (it ended well, its last line or its answer).
-fn call(args: &[String]) -> (bool, String, Value) {
+pub(crate) fn call(args: &[String]) -> (bool, String, Value) {
     let via = hosts::aoex();
     let Some((prog, pre)) = via.split_first() else {
         return (false, "no program".into(), Value::Null);
@@ -116,7 +116,7 @@ fn words(args: &[&str]) -> Vec<String> {
     args.iter().map(|s| s.to_string()).collect()
 }
 
-fn typed(args: &[String]) -> String {
+pub(crate) fn typed(args: &[String]) -> String {
     format!("aoex {}", args.iter().map(|a| if a.contains(' ') { format!("'{a}'") } else { a.clone() }).collect::<Vec<_>>().join(" "))
 }
 

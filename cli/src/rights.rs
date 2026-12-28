@@ -7,7 +7,7 @@
 //! |---|---|
 //! | list, show, check, inventory, capacity, events, search, advise, report, members, info, docs, config, get | read |
 //! | drain host, undrain host, balance hosts, watch events | operate |
-//! | create placement-rule, delete placement-rule, set policy, delete policy; create vm, create container are handed to the member, which checks its own command | change |
+//! | create placement-rule, delete placement-rule, set policy, delete policy, apply workloads (its calls are the members', each checked there again); create vm, create container are handed to the member, which checks its own command | change |
 //! | add host, update host, remove host, onboard host, retire host, define estate, delete estate | configure |
 //!
 //! FOUR EYES (an approval by a second person, `--approval <id>`): emptying,
@@ -23,7 +23,7 @@ pub const PERMISSIONS: &[&str] = &["read", "operate", "change", "configure"];
 /// The words that begin a command (the others are objects).
 const ACTIONS: &[&str] = &[
     "list", "show", "check", "inventory", "capacity", "events", "search", "advise", "report", "members", "info", "docs", "config", "get", "help", "drain", "undrain", "balance", "watch", "create", "delete", "set", "add", "update", "remove", "onboard", "retire",
-    "define",
+    "define", "apply",
 ];
 
 /// A call's words with the action first: `host add` is `add host`.
@@ -110,6 +110,7 @@ mod tests {
             ("update host", "configure"),
             ("remove host", "configure"),
             ("onboard host", "configure"),
+            ("apply workloads", "change"),
             ("retire host", "configure"),
             ("define estate", "configure"),
             ("delete estate", "configure"),

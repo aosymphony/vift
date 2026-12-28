@@ -1,0 +1,101 @@
+# AO workflow — scenario: apply-workloads
+#
+# A DESIRED STATE of VMs and containers, against a stand-in `aoex`
+# (fixtures/stand-in-aoex.sh: what vvft and vcft list, every call recorded)
+# — never a platform. A dry run says every difference and the command that
+# would end it, asks the members with dry runs alone and changes nothing;
+# one call a member refuses and nothing is changed; the run makes, starts,
+# changes, stops and deletes what differs, in the file's order; a change
+# that fails ends it, the changes after it are not made; a second run over
+# what is as it should be changes nothing; a running workload is never
+# deleted, a platform that is not reached stops the run before it begins,
+# and a file that is none is refused.
+# tests: apply workloads
+name: apply-workloads
+description: |-
+  Scenario: vift apply workloads brings VMs and containers to the state a file describes — a dry run first, refused as a whole where one call is refused, repeatable — against a stand-in of vvft and vcft.
+runner: shell
+variables:
+  WORK: ''      # the stand-in's files and the answers. Required.
+  FIXTURES: ''  # the committed fixtures dir. Required.
+sandbox:
+  env:
+    AO_HOME: $CASE_TMP/ao-home
+    AO_DATA: $CASE_TMP/ao-data
+    STAND_IN: $CASE_TMP/work
+  dirs: ['$WORK', '$CASE_TMP/ao-home', '$CASE_TMP/ao-data']
+tier: single
+tasks:
+- name: the-stand-in
+  command: >-
+    set -e;
+    aoex util write file --file "${WORK}/vms.json" --text '{"vms":[{"uri":"libvirt://kvm1/system/web01","state":"shut off","cpus":2,"memory_mib":2048,"labels":{"env":"test"}},{"uri":"libvirt://kvm1/system/old01","state":"shut off"},{"uri":"libvirt://kvm1/system/other","state":"running"}],"unreached":[{"platform":"pve://pve1","reason":"no route"}]}';
+    aoex util write file --file "${WORK}/containers.json" --text '{"containers":[{"uri":"podman://kvm1/cache","state":"running","image":"docker.io/library/redis:7","labels":{}}],"unreached":[]}';
+    aoex util write file --file "${WORK}/state.yaml" --text '{"workloads":[{"vm":"libvirt://kvm1/system/new01","image":"vmimage://x/vms/base.qcow2","cpus":1,"memory":"1GiB","disk":["10GiB","20GiB"],"state":"running"},{"vm":"libvirt://kvm1/system/web01","cpus":4,"memory":"2GiB","label":{"env":"prod"},"state":"running"},{"container":"podman://kvm1/cache","image":"redis:7","state":"stopped"},{"vm":"libvirt://kvm1/system/old01","state":"absent"}]}'
+- name: a-dry-run-says-the-differences
+  depends_on: [the-stand-in]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex vift apply workloads --file "${WORK}/state.yaml" --dry-run true --output json > "${WORK}/dry.json";
+    aoex util assert --file "${WORK}/dry.json" --path dry_run --eq true;
+    aoex util assert --file "${WORK}/dry.json" --path changes --len 6;
+    aoex util assert --file "${WORK}/dry.json" --path changed --eq 0;
+    aoex util assert --file "${WORK}/dry.json" --path changes.0.call --eq 'aoex vvft create vm --vm libvirt://kvm1/system/new01 --cpus 1 --disk 10GiB --disk 20GiB --image vmimage://x/vms/base.qcow2 --memory 1GiB';
+    aoex util assert --file "${WORK}/dry.json" --path changes.1.change --eq start;
+    aoex util assert --file "${WORK}/dry.json" --path changes.2.why --eq 'cpus: 2 → 4, label env: test → prod';
+    aoex util assert --file "${WORK}/dry.json" --path changes.4.call --eq 'aoex vcft stop container --container podman://kvm1/cache';
+    aoex util assert --file "${WORK}/dry.json" --path changes.5.change --eq delete;
+    ! grep -E '^v[vc]ft (create|update|delete)' "${WORK}/calls" | grep -v -- '--dry-run true' || exit 1;
+    ! grep -E '^v[vc]ft (start|stop)' "${WORK}/calls" || exit 1
+- name: one-refused-and-nothing-is-changed
+  depends_on: [a-dry-run-says-the-differences]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex util write file --file "${WORK}/refuse-calls" --text "$(printf 'update vm|the class refuses it\n')";
+    aoex util check command --exit 1 --contains 'the class refuses it' -- aoex vift apply workloads --file "${WORK}/state.yaml";
+    ! grep -E '^v[vc]ft (create|update|delete)' "${WORK}/calls" | grep -v -- '--dry-run true' || exit 1;
+    ! grep -E '^v[vc]ft (start|stop)' "${WORK}/calls" || exit 1
+- name: the-run-and-a-change-that-fails
+  depends_on: [one-refused-and-nothing-is-changed]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex util write file --file "${WORK}/refuse-calls" --text "$(printf 'stop container|the engine is busy\n')";
+    aoex vift apply workloads --file "${WORK}/state.yaml" --output json > "${WORK}/failed.json" || true;
+    aoex util assert --file "${WORK}/failed.json" --path ok --eq false;
+    aoex util assert --file "${WORK}/failed.json" --path changed --eq 4;
+    aoex util assert --file "${WORK}/failed.json" --path changes.5.done --eq false;
+    aoex util write file --file "${WORK}/refuse-calls" --text "$(printf 'nothing at all|x\n')";
+    aoex vift apply workloads --file "${WORK}/state.yaml" --output json > "${WORK}/run.json";
+    aoex util assert --file "${WORK}/run.json" --path changed --eq 6;
+    aoex util check text --file "${WORK}/calls" --contains 'vvft delete vm --vm libvirt://kvm1/system/old01'
+- name: a-second-run-changes-nothing
+  depends_on: [the-run-and-a-change-that-fails]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex util write file --file "${WORK}/vms.json" --text '{"vms":[{"uri":"libvirt://kvm1/system/web01","state":"running","cpus":4,"memory_mib":2048,"labels":{"env":"prod"}},{"uri":"libvirt://kvm1/system/new01","state":"running","cpus":1,"memory_mib":1024}],"unreached":[{"platform":"pve://pve1","reason":"no route"}]}';
+    aoex util write file --file "${WORK}/containers.json" --text '{"containers":[{"uri":"podman://kvm1/cache","state":"exited","image":"docker.io/library/redis:7","labels":{}}]}';
+    aoex vift apply workloads --file "${WORK}/state.yaml" --output json > "${WORK}/again.json";
+    aoex util assert --file "${WORK}/again.json" --path changes --len 0;
+    aoex util assert --file "${WORK}/again.json" --path same --eq 4
+- name: what-is-refused-before-it-begins
+  depends_on: [a-second-run-changes-nothing]
+  command: >-
+    set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
+    aoex util write file --file "${WORK}/bad.yaml" --text '{"workloads":[{"vm":"libvirt://kvm1/system/web01","state":"absent"}]}';
+    aoex util check command --exit 1 --contains 'a running workload is not deleted' -- aoex vift apply workloads --file "${WORK}/bad.yaml";
+    aoex util write file --file "${WORK}/bad.yaml" --text '{"workloads":[{"vm":"pve://pve1/n1/101","cpus":2}]}';
+    aoex util check command --exit 1 --contains 'is not reached' -- aoex vift apply workloads --file "${WORK}/bad.yaml";
+    aoex util write file --file "${WORK}/bad.yaml" --text '{"machines":[]}';
+    aoex util check command --exit 1 --contains 'the file holds' -- aoex vift apply workloads --file "${WORK}/bad.yaml";
+    aoex util check command --exit 1 --contains 'No such file' -- aoex vift apply workloads --file "${WORK}/none.yaml"
+edges:
+- from: the-stand-in
+  to: a-dry-run-says-the-differences
+- from: a-dry-run-says-the-differences
+  to: one-refused-and-nothing-is-changed
+- from: one-refused-and-nothing-is-changed
+  to: the-run-and-a-change-that-fails
+- from: the-run-and-a-change-that-fails
+  to: a-second-run-changes-nothing
+- from: a-second-run-changes-nothing
+  to: what-is-refused-before-it-begins

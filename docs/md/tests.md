@@ -13,25 +13,25 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 
 | suite | where | tests |
 |---|---|---|
-| CLI scenarios | `specs/test/cli/scenarios.tab` | 12 cases in 12 scenario files |
+| CLI scenarios | `specs/test/cli/scenarios.tab` | 13 cases in 13 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 4 |
-| CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 8 |
-| unit tests | `#[test]` in the crates' `src/` | 77 |
-| integration tests | `#[test]` in the crates' `tests/` | 25 |
+| CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 9 |
+| unit tests | `#[test]` in the crates' `src/` | 82 |
+| integration tests | `#[test]` in the crates' `tests/` | 26 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 0 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vift` | 37 | 21 | 0 |
+| `aoex-vift` | 41 | 22 | 0 |
 | `aoex-vift-enterprise` | 0 | 4 | 0 |
 | `vift-enterprise` | 17 | 0 | 0 |
-| `vift-lib-core` | 23 | 0 | 0 |
+| `vift-lib-core` | 24 | 0 | 0 |
 
 ## 2. The commands and their tests
 
-38 commands; 35 have every test kind their class requires.
+39 commands; 36 have every test kind their class requires.
 One row per command and test: the kind, the test, what it proves.
 A scenario with cases names them; `exit` in the check column means only the exit code is checked, `asserted` that the outcome is.
 `<family>:<scenario>` is a scenario of another family that calls the command.
@@ -54,6 +54,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `advise placement` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `advise placement` | unit | `vift-enterprise` `placement_rules_are_kept_by_the_drain_the_advice_and_the_balance` | test | placement rules are kept by the drain the advice and the balance |
 | `advise placement` | unit | `vift-enterprise` `placement_ranks_the_hosts_and_says_why` | test | placement ranks the hosts and says why |
+| `apply workloads` | cli | `apply-workloads` | asserted | vift apply workloads brings VMs and containers to the state a file describes — a dry run first, refused as a whole where one call is refused, repeatable — against a stand-in of vvft and vcft. |
+| `apply workloads` | unit | `aoex-vift` `a_file_is_its_workloads_or_says_what_is_wrong` | test | a file is its workloads or says what is wrong |
+| `apply workloads` | unit | `aoex-vift` `a_workload_that_is_not_there_is_made_and_started` | test | a workload that is not there is made and started |
+| `apply workloads` | unit | `aoex-vift` `a_workload_that_is_there_changes_only_where_it_differs` | test | a workload that is there changes only where it differs |
+| `apply workloads` | unit | `aoex-vift` `a_running_workload_is_never_deleted` | test | a running workload is never deleted |
+| `apply workloads` | unit | `vift-lib-core` `apply_workloads_must_have_its_file` | test | apply workloads must have its file |
+| `apply workloads` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
+| `apply workloads` | integration | `aoex-vift` `apply_workloads_asks_first_then_changes_what_differs` | test | apply workloads asks first then changes what differs |
 | `balance hosts` | cli | `hosts-and-estates` | asserted | drain, undrain and retire a host through vvft and vcft (stand-in), placement rules, the balance of the hosts, placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
 | `balance hosts` | unit | `aoex-vift` `a_production_host_is_emptied_with_four_eyes_only` | test | a production host is emptied with four eyes only |
 | `balance hosts` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |

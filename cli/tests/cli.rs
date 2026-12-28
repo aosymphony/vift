@@ -323,6 +323,31 @@ fn onboard_host_runs_the_six_steps_and_stops_at_the_one_that_fails() {
     assert!(!text(&stand_in(&e, &["list", "hosts"], dir.path())).contains("kvm3"));
 }
 
+// tests: apply workloads
+#[test]
+fn apply_workloads_asks_first_then_changes_what_differs() {
+    let e = Estate::new();
+    let dir = tempfile::tempdir().unwrap();
+    let w = |n: &str, s: &str| std::fs::write(dir.path().join(n), s).unwrap();
+    w("vms.json", r#"{"vms":[{"uri":"libvirt://kvm1/system/web01","state":"shut off","cpus":2,"memory_mib":2048,"labels":{}}]}"#);
+    w("state.yaml", "workloads:\n- {vm: 'libvirt://kvm1/system/web01', cpus: 4, state: running}\n- {vm: 'libvirt://kvm1/system/new01', image: x}\n");
+    let file = dir.path().join("state.yaml").display().to_string();
+    let call = ["apply", "workloads", "--file", &file, "--output", "json"];
+    // one call a member refuses: nothing is changed, whatever came before it
+    w("refuse-calls", "new01|above its quota\n");
+    let o = stand_in(&e, &call, dir.path());
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(json(&o)["refused"][0].as_str().unwrap().contains("above its quota"), "{}", text(&o));
+    let calls = || std::fs::read_to_string(dir.path().join("calls")).unwrap();
+    assert!(calls().lines().filter(|l| !l.contains(" list ")).all(|l| l.ends_with("--dry-run true")), "{}", calls());
+    assert!(!calls().contains("vcft"), "no container in the file: vcft is not asked");
+    w("refuse-calls", "");
+    let o = stand_in(&e, &call, dir.path());
+    assert!(o.status.success(), "{}", text(&o));
+    let made: Vec<String> = calls().lines().filter(|l| !l.contains(" list ") && !l.contains("--dry-run")).map(str::to_string).collect();
+    assert_eq!(made, ["vvft update vm --vm libvirt://kvm1/system/web01 --cpus 4", "vvft start vm --vm libvirt://kvm1/system/web01", "vvft create vm --vm libvirt://kvm1/system/new01 --image x"]);
+}
+
 #[test]
 fn info_lists_every_command_with_its_phase() {
     let e = Estate::new();

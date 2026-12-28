@@ -6,6 +6,7 @@
 # Columns:  NAME  TIER  SCRIPT-OR-WORKFLOW [KEY=VALUE…]
 # TIER ∈ single | journey | subcommand, + `-fake` when the scenario runs
 # against a stand-in rather than the real component.
+apply-workloads             single   wf/apply-workloads.yaml
 built-commands              single   wf/built-commands.yaml
 create-handover             journey  wf/create-handover.yaml
 drain-balance-undrain-live  journey  wf/drain-balance-undrain-live.yaml

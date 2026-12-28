@@ -48,7 +48,7 @@ kind: architecture
 - The scope of a grant is `ao:vift:<object-kind>:<uri>`, so a grant can be narrowed to a host, a platform or a label.
 - The suite's own commands need: read — `list`, `show`, `check`, `inventory`, `capacity`, `events`, `search`, `advise`, `report`, `members`, `info`, `docs`, `config`, `get`.
 - operate — `drain host`, `undrain host`, `balance hosts`, `watch events`.
-- change — `create placement-rule`, `delete placement-rule`, `set policy`, `delete policy`; `create vm` and `create container` are handed to the member, which checks its own command (change).
+- change — `create placement-rule`, `delete placement-rule`, `set policy`, `delete policy`, `apply workloads` (each of its calls is the member's and checked there again); `create vm` and `create container` are handed to the member, which checks its own command (change).
 - configure — `add host`, `update host`, `remove host`, `onboard host`, `retire host`, `define estate`, `delete estate`.
 - Both syntax orders need the same (`host add` is `add host`); a command a member runs is checked again by the member with its own table.
 - Destructive operations on workloads labelled env=prod need an approval by a second person.

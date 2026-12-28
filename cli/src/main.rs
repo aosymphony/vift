@@ -22,6 +22,7 @@ pub mod correlate;
 pub mod events;
 pub mod hosts;
 pub mod onboard;
+pub mod apply;
 pub mod rights;
 pub mod store;
 pub mod watch;
