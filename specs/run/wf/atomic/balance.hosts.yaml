@@ -5,6 +5,7 @@
 name: balance hosts
 kind: atomic
 group: execute
+permission: operate
 description: |-
   Move workloads until the placement rules hold and no host is much more loaded than another
 runner: shell

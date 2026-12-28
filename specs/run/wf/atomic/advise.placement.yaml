@@ -5,6 +5,7 @@
 name: advise placement
 kind: atomic
 group: execute
+permission: read
 description: |-
   Where a new VM or container fits best: every host ranked, each with its reasons
 runner: shell

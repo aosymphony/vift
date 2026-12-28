@@ -2,14 +2,26 @@
 .el .ds Aq '
 .TH aoex-vift-check-placement 1  "aoex-vift-check-placement " 
 .SH NAME
-aoex\-vift\-check\-placement \- Check that every placement rule holds where everything runs now; exit 1 when a must rule does not
+aoex\-vift\-check\-placement \- Check that every placement rule holds where everything runs now — or would hold for a new workload on a host; exit 1 when a must rule does not
 .SH SYNOPSIS
-\fBaoex\-vift\-check\-placement\fR [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vift\-check\-placement\fR [\fB\-\-workload\fR] [\fB\-\-kind\fR] [\fB\-\-host\fR] [\fB\-\-label\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
-Check that every placement rule holds where everything runs now; exit 1 when a must rule does not.
+Check that every placement rule holds where everything runs now — or would hold for a new workload on a host; exit 1 when a must rule does not.
 .PP
-A placement rule says which workloads stay on different hosts (apart), which stay on one host (together), which run only on some hosts (on) and which never run on some (off). A must rule is never broken by a move of this suite: `drain host`, `balance hosts` and `advise placement` keep it. A should rule is kept where another host does. A rule moves nothing by itself: `check placement` names what breaks it now, `balance hosts` mends it. Comes with the closed source add\-on vift.enterprise; without it the command answers E501 not_in_edition.
+Without \-\-workload: every placement rule is held against where everything runs now (the inventory\*(Aqs workloads); a must rule that does not hold is exit 1, `aoex vift balance hosts` mends it. With \-\-workload <name> \-\-host host:<name> (and \-\-kind, \-\-label): a workload that is not there yet is held to the rules on the host it would run on — a must rule that forbids it is exit 1 with its words, a should rule is said and does not forbid, a rule that is not about it is not asked. `aoex vift create vm` and `aoex vift create container` ask this before they hand the call to the member: a new VM or container a must rule forbids on its platform\*(Aqs host is refused and nothing is made; `aoex vift advise placement` ranks the hosts where it may run. Enterprise edition (vift.enterprise).
 .SH OPTIONS
+.TP
+\fB\-\-workload\fR \fI<WORKLOAD>\fR
+a workload that is not there yet, by the name it would get: would it hold the rules on \-\-host; empty = every rule where everything runs now
+.TP
+\fB\-\-kind\fR \fI<KIND>\fR
+with \-\-workload: vm, container or pod; empty = vm
+.TP
+\fB\-\-host\fR \fI<HOST>\fR
+with \-\-workload: the host it would run on (host:<name>)
+.TP
+\fB\-\-label\fR \fI<LABEL>\fR
+with \-\-workload: a label it would carry (k=v), for the rules that name workloads by label; repeatable
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program

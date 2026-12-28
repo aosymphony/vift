@@ -1,0 +1,64 @@
+# AO example workflow — the example IS this file.
+# Run it with: scripts/aoex.sh vift example drain-balance-and-take-back
+#
+# A HOST IS EMPTIED BEFORE ITS MAINTENANCE AND TAKEN BACK: the dry run of
+# the drain says where every VM and container would go; the drain holds the
+# host in maintenance and moves its VMs through vvft and its containers
+# through vcft; the balance evens the load of the hosts that are left; the
+# host is taken back and takes workloads again.
+#
+# THE HOSTS ARE STAND-INS (specs/example/fixtures/drain): an estate of three
+# simulated hosts — exkvm1 with two VMs and a container, exkvm2, exkvm3 —
+# whose inventory is read from files and whose members answer every move as
+# done; no hypervisor and no engine is touched.
+# Drain, balance and undrain are commands of the add-on vift.enterprise.
+
+name: drain-balance-and-take-back
+kind: complex
+group: execute
+card: drain host
+description: |-
+  Empty a host before its maintenance — the dry run, the drain through vvft and vcft — even the load of the others, and take the host back: on three simulated hosts.
+runner: shell
+variables:
+  EXAMPLE: '${AO_DATA}/vift/example/drain'   # this example's own files
+  NAME: 'exkvm1'                             # --name: the host that is drained (one of the simulated hosts)
+  OUTPUT: 'text'                             # --output: text for a person, json for a program
+tasks:
+- name: the-estate
+  command: >-
+    fx="${FIXTURES:-}"; [ -d "$fx/drain" ] || fx="${AO_REPO_ROOT:-}/specs/example/fixtures"; [ -d "$fx/drain" ] || fx="${AO_HOME:-/appl/ao}/vift/specs/example/fixtures";
+    aoex util check file --file "$fx/drain/aoex.sh" --exists true || { echo "specs/example/fixtures not found — the runner names them (FIXTURES), else a checkout (AO_REPO_ROOT) or the installed vift" >&2; exit 2; };
+    aoex util delete directory --directory "${EXAMPLE}" && aoex util create directory --directory "${EXAMPLE}" && aoex util copy directory --source "$fx/drain" --target "${EXAMPLE}/fx"
+- name: where-everything-would-go
+  # nothing is held, nothing moves: each member is asked by its own dry run
+  command: >-
+    export AO_VIFT_AOEX="${EXAMPLE}/fx/aoex.sh" STAND_IN="${EXAMPLE}/fx";
+    aoex vift inventory --host "host:${NAME}" --output "${OUTPUT}" &&
+    aoex vift drain host --name "${NAME}" --dry-run true --output "${OUTPUT}"
+- name: drain-host
+  # the host is held in maintenance; its VMs move through vvft, its container through vcft
+  command: >-
+    export AO_VIFT_AOEX="${EXAMPLE}/fx/aoex.sh" STAND_IN="${EXAMPLE}/fx";
+    aoex vift drain host --name "${NAME}" --output "${OUTPUT}" &&
+    aoex vift list estates --output "${OUTPUT}"
+- name: balance-hosts
+  # first what the balance would move, then one move at most
+  command: >-
+    export AO_VIFT_AOEX="${EXAMPLE}/fx/aoex.sh" STAND_IN="${EXAMPLE}/fx";
+    aoex vift balance hosts --dry-run true --output "${OUTPUT}" &&
+    aoex vift balance hosts --limit 1 --output "${OUTPUT}"
+- name: take-the-host-back
+  command: >-
+    export AO_VIFT_AOEX="${EXAMPLE}/fx/aoex.sh" STAND_IN="${EXAMPLE}/fx";
+    aoex vift undrain host --name "${NAME}" --output "${OUTPUT}" &&
+    aoex util show file --file "${EXAMPLE}/fx/calls"
+edges:
+- from: the-estate
+  to: where-everything-would-go
+- from: where-everything-would-go
+  to: drain-host
+- from: drain-host
+  to: balance-hosts
+- from: balance-hosts
+  to: take-the-host-back

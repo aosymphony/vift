@@ -1,0 +1,1 @@
+{"nodes":[{"node":"exkvm1","cpus":32,"cpus_free":20,"memory":137438953472,"memory_free":68719476736,"vms":2,"containers":1},{"node":"exkvm2","cpus":16,"cpus_free":12,"memory":68719476736,"memory_free":34359738368,"vms":1,"containers":0},{"node":"exkvm3","cpus":16,"cpus_free":2,"memory":68719476736,"memory_free":60129542144,"vms":5,"containers":0}]}

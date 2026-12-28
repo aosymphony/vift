@@ -1,0 +1,34 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-watch-events 1  "aoex-vift-watch-events " 
+.SH NAME
+aoex\-vift\-watch\-events \- Follow every platform\*(Aqs and engine\*(Aqs own events at once: one watcher of vvft or vcft per platform, into the suite\*(Aqs event stream
+.SH SYNOPSIS
+\fBaoex\-vift\-watch\-events\fR [\fB\-\-host\fR] [\fB\-\-duration\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Follow every platform\*(Aqs and engine\*(Aqs own events at once: one watcher of vvft or vcft per platform, into the suite\*(Aqs event stream.
+.PP
+A standing command: one watcher per platform and engine the inventory lists (aoex estm list platforms), of one host with \-\-host — a VM platform is followed by `aoex vvft watch events \-\-platform <uri>`, a container engine by `aoex vcft watch events \-\-engine <uri>`; each member writes what the platform itself says (a VM that crashed, a container that ended, the platform lost) into its own event record, and tells the notifier what nobody asked for. `aoex vift events` then holds those events beside the members\*(Aq own operations, marked `← platform` (`\-\-source platform` shows them alone). A platform its member does not follow is named with the member\*(Aqs reason and is not followed; the others are. The command ends when every watcher has ended — after \-\-duration, or when it is stopped: its watchers end with it. It exits 0 when at least one platform was followed. `aoex vift list platforms` shows the platforms and engines it would follow.
+.SH OPTIONS
+.TP
+\fB\-\-host\fR \fI<HOST>\fR
+only this host (host:<name>); empty = every host
+.TP
+\fB\-\-duration\fR \fI<DURATION>\fR
+how long the platforms are followed (30s, 5m, 8h); empty = until the command is stopped
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

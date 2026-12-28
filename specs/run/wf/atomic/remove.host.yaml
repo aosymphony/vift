@@ -5,6 +5,7 @@
 name: remove host
 kind: atomic
 group: execute
+permission: configure
 description: |-
   Take a host out of management (its workloads stay where they run)
 runner: shell

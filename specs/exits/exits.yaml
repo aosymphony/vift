@@ -1,0 +1,60 @@
+# vift — THE EXIT POINTS (ao-ao/docs/md/user-exits.md §4.1, the basic model).
+#
+# Every activity of vift has the points vift.<activity>.before | after |
+# failed without being declared (`aoex vift exits points`); this file
+# documents the ones vift names, their context fields (the activity's own
+# parameter names) and where an attached activity may veto: before
+# what the suite does to a whole host. A command it hands to a member (create
+# vm, create container, each move) asks the member's own points as well.
+# Gathered into ao-prvd/specs/catalogs/exits.yaml; checked by
+# ao-ao/gate/check-exit-points.sh.
+family: vift
+points:
+- id: vift.onboard.host.before
+  fires: before a host is taken in (its platforms, its nodes, its watches) — an attached activity that exits non-zero blocks it
+  context:
+    host: {help: 'the host: host:<name>'}
+  veto: true
+- id: vift.apply.workloads.before
+  fires: before VMs and containers are brought to the state a file describes — an attached activity that exits non-zero blocks it
+  context:
+    file: {help: 'the file with the desired state'}
+    dry-run: {help: 'true = the differences alone'}
+  veto: true
+- id: vift.remove.host.before
+  fires: before a host is taken off the list — an attached activity that exits non-zero blocks it
+  context:
+    host: {help: 'the host: host:<name>'}
+  veto: true
+- id: vift.drain.host.before
+  fires: before every workload of a host is moved away and it takes no new one — an attached activity that exits non-zero blocks it
+  context:
+    host: {help: 'the host: host:<name>'}
+  veto: true
+- id: vift.retire.host.before
+  fires: before a host is drained and taken out for good — an attached activity that exits non-zero blocks it
+  context:
+    host: {help: 'the host: host:<name>'}
+  veto: true
+  destructive: true
+- id: vift.balance.hosts.before
+  fires: before workloads are moved until the placement rules hold and no host is much more loaded — an attached activity that exits non-zero blocks it
+  context:
+    dry-run: {help: 'true = the plan alone'}
+  veto: true
+- id: vift.create.vm.before
+  fires: before a VM is handed to vvft to be made — an attached activity that exits non-zero blocks it
+  context:
+    host: {help: 'the host: host:<name>'}
+  veto: true
+- id: vift.create.container.before
+  fires: before a container is handed to vcft to be made — an attached activity that exits non-zero blocks it
+  context:
+    host: {help: 'the host: host:<name>'}
+  veto: true
+- id: vift.drain.host.after
+  fires: when a drain has ended, ok or not
+  context:
+    host: {help: 'the host: host:<name>'}
+    outcome: {help: 'ok | failed | vetoed'}
+    code: {help: 'its exit code'}

@@ -10,7 +10,21 @@ case "$*" in
   v[vc]ft' migrate '*) # refused where $STAND_IN/refuse names the workload's URI (URI|reason)
     while IFS='|' read -r uri why; do case "$*" in *"$uri "*) echo "{\"refused\": \"$why\"}"; exit 1 ;; esac; done < "$STAND_IN/refuse"
     echo '{"ok": true}' ;;
+  # a desired state: what the members list, and a call they refuse where $STAND_IN/refuse-calls names a part of it (part|reason)
+  'vvft list vms'*) cat "$STAND_IN/vms.json" ;;
+  'vcft list containers'*) cat "$STAND_IN/containers.json" ;;
+  v[vc]ft' create vm '*|v[vc]ft' create container '*|v[vc]ft' update vm '*|v[vc]ft' update container '*|v[vc]ft' start '*|v[vc]ft' stop '*|v[vc]ft' delete '*)
+    [ -e "$STAND_IN/refuse-calls" ] && while IFS='|' read -r part why || [ -n "$part" ]; do case "$*" in *"$part"*) echo "$why" >&2; exit 3 ;; esac; done < "$STAND_IN/refuse-calls"
+    echo '{"ok": true}' ;;
   'vvft update host'*) echo '{"ok": true}' ;;
+  'vvft watch events --platform pve://'*) echo 'VVFT1042E only a libvirt platform is followed; the event log of pve is not read' >&2; exit 1 ;;
+  v[vc]ft' watch events '*) sleep 1 ;;
+  # onboarding: the discovery, the members' registration and probe, monitoring's register
+  'disc discover connections ssh'*) [ -e "$STAND_IN/discover-fails" ] && { echo 'DISC1203E ssh: the host does not take the key' >&2; exit 1; }; echo '{"host": "kvm1", "services": 3, "applied": true}' ;;
+  'vvft add platform'*|'vcft add engine'*) echo '{"ok": true}' ;;
+  'vvft probe platform'*) echo "{\"platforms\": [{\"platform\": \"$5\", \"state\": \"$(cat "$STAND_IN/vm-platform-state" 2> /dev/null || echo running)\"}]}" ;;
+  'vcft probe engine'*) echo "{\"engines\": [{\"engine\": \"$5\", \"state\": \"running\"}]}" ;;
+  'disc export moni'*) echo '4 row(s) written' ;;
   'vvft list events'*) cat "$STAND_IN/vvft-events.json" 2> /dev/null || { echo 'vvft is not installed here' >&2; exit 1; } ;;
   'vcft list events'*) cat "$STAND_IN/vcft-events.json" 2> /dev/null || { echo 'vcft is not installed here' >&2; exit 1; } ;;
   'asum show --code dc:kvm1-u12 '*|'asum show --serial Supermicro:S1 '*|'asum show --id 7f3a9c2e1b4d '*|'asum show --id 7f3a9c2e1b4d5e6f '*) cat "$STAND_IN/asset.json" ;;

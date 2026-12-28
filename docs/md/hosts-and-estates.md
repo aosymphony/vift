@@ -13,7 +13,7 @@ aoex vift drain host --name host:kvm1 --to host:kvm2
 ```
 
 - The workloads on the host and the room on the others come from the estate inventory (`aoex estm list workloads`, `aoex estm list capacity`).
-- The host is held first: vvft keeps it in maintenance (`aoex vvft update host --maintenance on`), and it is draining in vift's record (`$AO_DATA/vift/enterprise.json`): nothing of this suite brings a workload there.
+- The host is held first: vvft keeps it in maintenance (`aoex vvft update host --maintenance on`), and it is draining in vift's record (`vift/enterprise.json` in the estate store, the same for every node; `$AO_DATA/vift` on a node without one): nothing of this suite brings a workload there.
 - A host without VMs that vvft does not know is held in vift's record alone.
 - Then each workload that runs there moves, the largest first.
 - A VM moves through `aoex vvft migrate vm`: live, where its platform can.

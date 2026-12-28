@@ -20,8 +20,18 @@ const EVENTS_LIMIT: Flag = Flag { long: "limit", value: "LIMIT", takes: Takes::O
 const EVENTS_DURATION: Flag = Flag { long: "duration", value: "DURATION", takes: Takes::One, help: "with --follow true: how long the stream stays open (30s, 5m, 2h); empty = until it is stopped" };
 /// What `capacity` is (its long help).
 const CAPACITY_LONG: &str = "The estate inventory's view (`aoex estm list capacity`), one row per host. An own node of the estate is measured by its collection: free CPUs are all less the load of the last 15 minutes, free memory is what programs can still have, storage is libvirt's pools and the containers' file systems. A host a member reaches only over its platform's API (Proxmox VE, vSphere, Nutanix …) is listed too, marked `*` and with its platform in the column WHERE (`measured: false` in the JSON): what it has is what the platform says, free is what its running VMs are not given — nothing is measured there. These rows come from the inventory's hypervisor collector (the setting estm.collect.hypervisors) or an import of `aoex vvft list hosts`. --host: one host — an own node by its name, a host over an API by its name, by the address it is registered with (`add host --address`) or by the host its platform's URI names.";
+const EVENTS_SOURCE: Flag = Flag { long: "source", value: "SOURCE", takes: Takes::One, help: "member: only the members' own operations; platform: only what the platforms and engines themselves said (heard by `watch events`); empty = both" };
+const WATCH_DURATION: Flag = Flag { long: "duration", value: "DURATION", takes: Takes::One, help: "how long the platforms are followed (30s, 5m, 8h); empty = until the command is stopped" };
+/// What `watch events` is (its long help).
+const WATCH_EVENTS_LONG: &str = "A standing command: one watcher per platform and engine the inventory lists (aoex estm list platforms), of one host with --host — a VM platform is followed by `aoex vvft watch events --platform <uri>`, a container engine by `aoex vcft watch events --engine <uri>`; each member writes what the platform itself says (a VM that crashed, a container that ended, the platform lost) into its own event record, and tells the notifier what nobody asked for. `aoex vift events` then holds those events beside the members' own operations, marked `← platform` (`--source platform` shows them alone). A platform its member does not follow is named with the member's reason and is not followed; the others are. The command ends when every watcher has ended — after --duration, or when it is stopped: its watchers end with it. It exits 0 when at least one platform was followed. `aoex vift list platforms` shows the platforms and engines it would follow.";
+const WATCH_SUBS: &[Cmd] = &[Cmd { name: "events", about: "Follow every platform's and engine's own events at once: one watcher of vvft or vcft per platform, into the suite's event stream", long: WATCH_EVENTS_LONG, phase: 0, flags: &[HOST, WATCH_DURATION, OUTPUT], subs: &[] }];
+const CORRELATE: Flag = Flag { long: "correlate", value: "CORRELATE", takes: Takes::Switch, help: "the correlated events instead of the single ones: the same event repeated is one with its count, what fails on a lost platform or host stands under it" };
+const CORR_RULES: Flag = Flag { long: "rules", value: "RULES", takes: Takes::One, help: "with --correlate true: a rules file of the correlator (`aoex crlt check rules` checks one); empty = the setting vift.events.correlation, else the shipped rules" };
+const CORR_WINDOW: Flag = Flag { long: "window", value: "WINDOW", takes: Takes::One, help: "with --correlate true: how long events fold together, for every rule (90s, 10m, 1h); empty = each rule's own" };
+const CORR_ID: Flag = Flag { long: "id", value: "ID", takes: Takes::One, help: "with --correlate true: one correlated event by its id, with every event in it; empty = all" };
+const CORR_NOTIFY: Flag = Flag { long: "notify", value: "NOTIFY", takes: Takes::Switch, help: "with --correlate true: one notice per correlated event through the notifier ntfr (vift.events.correlated), not one per event" };
 /// What `events` is (its long help).
-const EVENTS_LONG: &str = "Each member keeps its own append-only record of events — every change it made or refused, who asked, how it ended, and what it heard of a platform it follows (`aoex vvft watch events`). The suite keeps none: it asks both (`aoex vvft list events`, `aoex vcft list events`), puts their events in one order of time and says of each which member it is. Without --follow: the newest --limit events, the newest first. With --follow: those events, the oldest first, then every new event as it comes — both members are asked again every two seconds — until the command is stopped or --duration is over. --host: only the events whose target is a platform or engine on that host (as `list platforms --host` finds them) or whose URI names the host or its address. A member that does not answer is named on stderr and in the JSON (members); the other's events are shown all the same; no member answering is a failure. --output json: one document (events, members), with --follow one event per line.";
+const EVENTS_LONG: &str = "Each member keeps its own append-only record of events — every change it made or refused, who asked, how it ended, and what it heard of a platform it follows (`aoex vvft watch events`). The suite keeps none: it asks both (`aoex vvft list events`, `aoex vcft list events`), puts their events in one order of time and says of each which member it is. Without --follow: the newest --limit events, the newest first. With --follow: those events, the oldest first, then every new event as it comes — both members are asked again every two seconds — until the command is stopped or --duration is over. --host: only the events whose target is a platform or engine on that host (as `list platforms --host` finds them) or whose URI names the host or its address. A member that does not answer is named on stderr and in the JSON (members); the other's events are shown all the same; no member answering is a failure. An event a member heard at a platform or an engine (`aoex vift watch events` follows them all) is marked `← platform`, an operation of the member itself is not; --source member or --source platform shows the one kind alone, the JSON names it for every event (`source`). --output json: one document (events, members), with --follow one event per line. --correlate true: the events folded by the fleet's correlator (family crlt) — a refusal repeated within the window is one correlated event with its count, its first and its last time; what failed, was lost or stopped unexpectedly is one per asset, and the events of what depends on it (a VM or container on its platform, a platform on its host) stand under the root as its symptoms; an event no rule takes is shown as it is. The rules are a file (--rules, the setting vift.events.correlation, $AO_HOME/config/vift/correlation.yaml), else the shipped ones; --window sets every rule's window. --id shows one correlated event with every event in it. With --follow true the correlation stands over the stream: a line when a correlated event opens, when an event joins it and when its window has passed. --notify true tells the notifier once per correlated event — triggered when it opens, updated when an event joins, resolved when it closes — under one dedup key, whatever its members are.";
 const TEXT: Flag = Flag { long: "text", value: "TEXT", takes: Takes::Must, help: "words of a name, a label (name=value), an image, a port, an address inside (a VM's, as its network's leases or the host's ARP table name it), a node or a state; each must be found" };
 const TO: Flag = Flag { long: "to", value: "HOST", takes: Takes::One, help: "the one host everything moves to (host:<name>); empty = each to the host with the most room that the placement rules allow" };
 const COPY_STORAGE: Flag = Flag { long: "copy-storage", value: "COPY_STORAGE", takes: Takes::Switch, help: "copy what lies on the host's own disks with the move: a VM's local disks, a container's volumes" };
@@ -72,6 +82,17 @@ const HOST_WRITE: &[Flag] = &[NAME, ADDRESS, CONNECTION, ASSET, LABEL, OUTPUT];
 /// What a host is (the long help of the host commands).
 const HOST_LONG: &str = "A host is a machine under management — bare metal or itself a VM — with its connections and labels. One host commonly runs a hypervisor and an OCI engine at once; both members name it host:<name>. The host is an asset in asum; vift holds its management binding: --asset binds the host to its asum asset (by its id, code or serial; kept by its id), `show host` reads the asset's name, class and gaps from asum, `list hosts` shows the binding.";
 
+const ONBOARD_PLATFORM: Flag = Flag { long: "platform", value: "PLATFORM", takes: Takes::Many, help: "a VM platform on the host — its endpoint URI (libvirt+ssh://kvm1/system, pve://pve1:8006): registered with vvft as <host>-<provider>, bound to the host and probed; repeatable" };
+const ONBOARD_ENGINE: Flag = Flag { long: "engine", value: "ENGINE", takes: Takes::Many, help: "a container engine on the host — its endpoint URI (podman://kvm1): registered with vcft as <host>-<provider>, bound to the host and probed; repeatable" };
+const ONBOARD_STEPS: Flag = Flag { long: "steps", value: "STEPS", takes: Takes::One, help: "some of the steps, with commas: register, check, discover, ingest, probe, monitor; empty = all, in this order" };
+const ONBOARD_DRY: Flag = Flag { long: "dry-run", value: "DRY_RUN", takes: Takes::Switch, help: "change nothing: say every step and the command behind it" };
+/// What `onboard host` is (its long help).
+const ONBOARD_LONG: &str = "A host taken under management in one run — six steps in their order, each a command that exists on its own: register (aoex vift add host: the host enters the suite's register with its address, labels and asset; a host under management already is passed over), check (aoex vift check host: its address answers), discover (aoex disc discover connections ssh --apply true: what the host serves and talks to becomes assets of the discovery), ingest (aoex vvft add platform for every --platform, aoex vcft add engine for every --engine: they enter the estate inventory as <host>-<provider> and are bound to the host as its connections; one the inventory lists already keeps its row), probe (aoex vvft probe platform, aoex vcft probe engine: each must run) and monitor (aoex disc export moni: monitoring's asset register is written anew, the watch derives the host's checks). A step that fails ends the run with exit 1: the steps after it are named as not run, what was done stays done, and the same call can be given again. --steps runs some of the steps; a step with nothing to do (no address to discover over, no platform or engine named) is skipped and says so. --dry-run true runs nothing and lists every step with its commands.";
+const ONBOARD_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Take a host under management in one run: register, check, discover, ingest, probe, monitor", long: ONBOARD_LONG, phase: 0, flags: &[NAME, ADDRESS, CONNECTION, ASSET, LABEL, ONBOARD_PLATFORM, ONBOARD_ENGINE, ONBOARD_STEPS, ONBOARD_DRY, OUTPUT], subs: &[] }];
+const APPLY_FILE: Flag = Flag { long: "file", value: "FILE", takes: Takes::Must, help: "the desired state, YAML: `workloads:`, a list; each a vm: or container: (its endpoint URI) with the flags of its create command as keys, label: as a map, and state: running, stopped or absent" };
+const APPLY_LONG: &str = "The file names VMs and containers and how they should be; the members' own commands bring it about. A workload that is not there is made with every key of the file (the flags of aoex vvft create vm, aoex vcft create container; a list repeats the flag) and started where state: running. One that is there is held to its CPUs, memory, labels, a container's image and its state, and changed only where it differs (update, start, stop, resume). state: absent deletes it where it is there; a running workload is never deleted. The other keys — a disk, a NIC, a published port — are what a workload is made with and are not compared. A workload the file does not name is left alone. Every making, changing and deleting is asked of the member as a dry run first: one refused, and nothing is changed. A change that fails ends the run (exit 1); what was done stays, and the next run goes on from there. A second run with nothing to change changes nothing.";
+const APPLY_SUBS: &[Cmd] = &[Cmd { name: "workloads", about: "Bring VMs and containers to the state a file describes: made, changed, started, stopped or deleted where they differ", long: APPLY_LONG, phase: 0, flags: &[APPLY_FILE, APPLY_DRY, OUTPUT], subs: &[] }];
+const APPLY_DRY: Flag = Flag { long: "dry-run", value: "DRY_RUN", takes: Takes::Switch, help: "change nothing: say every difference and the command that would end it, each asked of its member as a dry run" };
 const ADD_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Register a host under management: its address, its connections, its labels", long: HOST_LONG, phase: 0, flags: HOST_WRITE, subs: &[] }];
 
 const LIST_SUBS: &[Cmd] = &[
@@ -126,7 +147,9 @@ const REPORT_SUBS: &[Cmd] = &[Cmd { name: "estates", about: "Per estate and host
 const DEFINE_SUBS: &[Cmd] = &[Cmd { name: "estate", about: "Name another estate and how its aoex is reached, for search and report across estates", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_NAME, VIA, DRY, OUTPUT], subs: &[] }];
 
 /// What a placement rule is (the long help of its commands).
-const RULE_LONG: &str = "A placement rule says which workloads stay on different hosts (apart), which stay on one host (together), which run only on some hosts (on) and which never run on some (off). A must rule is never broken by a move of this suite: `drain host`, `balance hosts` and `advise placement` keep it. A should rule is kept where another host does. A rule moves nothing by itself: `check placement` names what breaks it now, `balance hosts` mends it. Comes with the closed source add-on vift.enterprise; without it the command answers E501 not_in_edition.";
+/// What `check placement` is (its long help).
+const CHECK_PLACEMENT_LONG: &str = "Without --workload: every placement rule is held against where everything runs now (the inventory's workloads); a must rule that does not hold is exit 1, `aoex vift balance hosts` mends it. With --workload <name> --host host:<name> (and --kind, --label): a workload that is not there yet is held to the rules on the host it would run on — a must rule that forbids it is exit 1 with its words, a should rule is said and does not forbid, a rule that is not about it is not asked. `aoex vift create vm` and `aoex vift create container` ask this before they hand the call to the member: a new VM or container a must rule forbids on its platform's host is refused and nothing is made; `aoex vift advise placement` ranks the hosts where it may run. Enterprise edition (vift.enterprise).";
+const RULE_LONG: &str = "A placement rule says which workloads stay on different hosts (apart), which stay on one host (together), which run only on some hosts (on) and which never run on some (off). A must rule is never broken by AO: `drain host`, `balance hosts` and `advise placement` keep it, and vvft and vcft refuse to make or move a workload against it, by hand or after a failover. A should rule is kept where another host does. A rule moves nothing by itself: `check placement` names what breaks it now, `balance hosts` mends it. Comes with the closed source add-on vift.enterprise; without it the command answers E501 not_in_edition.";
 
 const BALANCE_SUBS: &[Cmd] = &[Cmd {
     name: "hosts",
@@ -139,7 +162,11 @@ const BALANCE_SUBS: &[Cmd] = &[Cmd {
 
 const DELETE_SUBS: &[Cmd] = &[Cmd { name: "placement-rule", about: "Delete a placement rule; nothing moves", long: RULE_LONG, phase: 0, flags: &[RULE_NAME, DRY, OUTPUT], subs: &[] }, Cmd { name: "estate", about: "Delete an estate: it is taken out of search and report across estates", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_NAME, DRY, OUTPUT], subs: &[] }];
 
-const CHECK_SUBS: &[Cmd] = &[Cmd { name: "placement", about: "Check that every placement rule holds where everything runs now; exit 1 when a must rule does not", long: RULE_LONG, phase: 0, flags: &[OUTPUT], subs: &[] }, Cmd { name: "host", about: "Check that a host answers on each of its connections", long: "", phase: 0, flags: &[NAME, OUTPUT], subs: &[] }];
+const WOULD_WORKLOAD: Flag = Flag { long: "workload", value: "WORKLOAD", takes: Takes::One, help: "a workload that is not there yet, by the name it would get: would it hold the rules on --host; empty = every rule where everything runs now" };
+const WOULD_KIND: Flag = Flag { long: "kind", value: "KIND", takes: Takes::One, help: "with --workload: vm, container or pod; empty = vm" };
+const WOULD_HOST: Flag = Flag { long: "host", value: "HOST", takes: Takes::One, help: "with --workload: the host it would run on (host:<name>)" };
+const WOULD_LABEL: Flag = Flag { long: "label", value: "LABEL", takes: Takes::Many, help: "with --workload: a label it would carry (k=v), for the rules that name workloads by label; repeatable" };
+const CHECK_SUBS: &[Cmd] = &[Cmd { name: "placement", about: "Check that every placement rule holds where everything runs now — or would hold for a new workload on a host; exit 1 when a must rule does not", long: CHECK_PLACEMENT_LONG, phase: 0, flags: &[WOULD_WORKLOAD, WOULD_KIND, WOULD_HOST, WOULD_LABEL, OUTPUT], subs: &[] }, Cmd { name: "host", about: "Check that a host answers on each of its connections", long: "", phase: 0, flags: &[NAME, OUTPUT], subs: &[] }];
 
 const MEMBERS: &[Member] = &[
     Member { code: "vvft", title: "FT VM virtualisation", discipline: "vm" },
@@ -148,6 +175,8 @@ const MEMBERS: &[Member] = &[
 
 const COMMANDS: &[Cmd] = &[
     Cmd { name: "add", about: "Register a host under management — `add host`", long: "", phase: 0, flags: &[], subs: ADD_SUBS },
+    Cmd { name: "onboard", about: "Take a host under management in one run — `onboard host`", long: "", phase: 0, flags: &[], subs: ONBOARD_SUBS },
+    Cmd { name: "apply", about: "Bring workloads to a desired state — `apply workloads`", long: "", phase: 0, flags: &[], subs: APPLY_SUBS },
     Cmd { name: "list", about: "List the hosts under management, or the platforms and engines on them — `list hosts`, `list platforms`", long: "", phase: 0, flags: &[], subs: LIST_SUBS },
     Cmd { name: "create", about: "Create a VM or a container — `create vm`, `create container`: handed to vvft or vcft; or a placement rule — `create placement-rule`", long: "", phase: 0, flags: &[], subs: CREATE_SUBS },
     Cmd { name: "show", about: "Show one host, or one platform or engine — `show host`, `show platform`", long: "", phase: 0, flags: &[], subs: SHOW_SUBS },
@@ -162,7 +191,8 @@ const COMMANDS: &[Cmd] = &[
         subs: &[],
     },
     Cmd { name: "capacity", about: "CPU, memory and storage per host: what it has, what its VMs are given, what is free — VMs and containers together", long: CAPACITY_LONG, phase: 0, flags: &[HOST, OUTPUT], subs: &[] },
-    Cmd { name: "events", about: "The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time", long: EVENTS_LONG, phase: 0, flags: &[HOST, FOLLOW, EVENTS_LIMIT, EVENTS_DURATION, OUTPUT], subs: &[] },
+    Cmd { name: "events", about: "The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time", long: EVENTS_LONG, phase: 0, flags: &[HOST, EVENTS_SOURCE, FOLLOW, EVENTS_LIMIT, EVENTS_DURATION, CORRELATE, CORR_RULES, CORR_WINDOW, CORR_ID, CORR_NOTIFY, OUTPUT], subs: &[] },
+    Cmd { name: "watch", about: "Follow the platforms' own events — `watch events`", long: "", phase: 0, flags: &[], subs: WATCH_SUBS },
     Cmd { name: "search", about: "Find VMs and containers by name, label, image, port, address or node, in one list", long: "The estate inventory's search (aoex estm list workloads): every word of --text must be in the row — its name, a label, its image, a port, a disk, its node, platform, class, owner or state, or an address it has inside. A running libvirt VM's addresses are collected with the node (its network's leases, else the host's ARP table; read only), a row a family wrote carries its own; the JSON row names them as addresses.", phase: 0, flags: &[TEXT, OUTPUT], subs: SEARCH_SUBS },
     Cmd { name: "drain", about: "Empty a host before its maintenance or its end — `drain host`", long: "", phase: 0, flags: &[], subs: DRAIN_SUBS },
     Cmd { name: "balance", about: "Even the load of the hosts and mend broken placement rules — `balance hosts`", long: "", phase: 0, flags: &[], subs: BALANCE_SUBS },
@@ -240,6 +270,34 @@ mod tests {
         built("add host", HOST_WRITE, &["--name", "kvm1", "--address", "kvm1.example", "--connection", "a", "--connection", "b", "--label", "env=prod", "--label", "site=fra1", "--asset", "code:dc:kvm1-u12"]);
     }
 
+    // tests: watch events
+    #[test]
+    fn watch_events_takes_the_host_and_the_duration() {
+        built("watch events", &[("host", Takes::One), ("duration", Takes::One), ("output", Takes::One)], &["--host", "host:kvm1", "--duration", "8h"]);
+    }
+
+    // tests: apply workloads
+    #[test]
+    fn apply_workloads_must_have_its_file() {
+        assert_eq!(flags("apply workloads"), [("file", Takes::Must), ("dry-run", Takes::Switch), ("output", Takes::One)]);
+    }
+
+    // tests: onboard host
+    #[test]
+    fn onboard_host_takes_the_host_its_platforms_and_the_steps() {
+        built(
+            "onboard host",
+            &[("name", Takes::Must), ("address", Takes::One), ("connection", Takes::Many), ("asset", Takes::One), ("label", Takes::Many), ("platform", Takes::Many), ("engine", Takes::Many), ("steps", Takes::One), ("dry-run", Takes::Switch), ("output", Takes::One)],
+            &["--name", "kvm1", "--address", "root@kvm1.example", "--platform", "libvirt+ssh://kvm1/system", "--platform", "libvirt+ssh://kvm1/session", "--engine", "podman://kvm1", "--steps", "register,check", "--dry-run", "true"],
+        );
+    }
+
+    // tests: check placement
+    #[test]
+    fn check_placement_takes_a_workload_that_is_not_there_yet() {
+        built("check placement", &[("workload", Takes::One), ("kind", Takes::One), ("host", Takes::One), ("label", Takes::Many), ("output", Takes::One)], &["--workload", "web3", "--kind", "vm", "--host", "host:kvm2", "--label", "tier=web"]);
+    }
+
     #[test]
     fn update_host_takes_what_add_host_takes() {
         built("update host", HOST_WRITE, &["--name", "kvm1", "--address", "kvm1b.example"]);
@@ -289,7 +347,7 @@ mod tests {
 
     #[test]
     fn events_follow_is_a_switch_and_the_stream_takes_a_limit_and_a_duration() {
-        built("events", &[("host", Takes::One), ("follow", Takes::Switch), ("limit", Takes::One), ("duration", Takes::One), ("output", Takes::One)], &["--host", "host:kvm1", "--follow", "true", "--duration", "30s"]);
+        built("events", &[("host", Takes::One), ("source", Takes::One), ("follow", Takes::Switch), ("limit", Takes::One), ("duration", Takes::One), ("correlate", Takes::Switch), ("rules", Takes::One), ("window", Takes::One), ("id", Takes::One), ("notify", Takes::Switch), ("output", Takes::One)], &["--host", "host:kvm1", "--follow", "true", "--duration", "30s"]);
     }
 
     // tests: search, capacity
@@ -305,7 +363,7 @@ mod tests {
         assert_eq!(
             built,
             [
-                "add host", "list hosts", "list platforms", "list placement-rules", "list estates", "create vm", "create placement-rule", "create container", "show host", "show platform", "update host", "remove host", "inventory", "capacity", "events", "search", "search estates", "drain host", "balance hosts", "undrain host", "retire host",
+                "add host", "onboard host", "apply workloads", "list hosts", "list platforms", "list placement-rules", "list estates", "create vm", "create placement-rule", "create container", "show host", "show platform", "update host", "remove host", "inventory", "capacity", "events", "watch events", "search", "search estates", "drain host", "balance hosts", "undrain host", "retire host",
                 "advise placement", "report estates", "define estate", "delete placement-rule", "delete estate", "members", "info", "docs", "config", "check", "check placement", "check host"
             ]
         );

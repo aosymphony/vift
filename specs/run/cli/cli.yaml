@@ -43,6 +43,7 @@ commands:
           its id, code or serial; kept by its id), `show host` reads the
           asset's name, class and gaps from asum, `list hosts` shows the
           binding.
+        permission: configure
         parameters:
           name:
             help: |-
@@ -109,6 +110,7 @@ commands:
           called: the placement rules about it are then kept too. Comes
           with the closed source add-on vift.enterprise; without it the
           command answers E501 not_in_edition.
+        permission: read
         parameters:
           cpus:
             help: |-
@@ -149,6 +151,63 @@ commands:
             possible_values:
             - text
             - json
+  apply:
+    about: Bring workloads to a desired state — `apply workloads`
+    compiled: true
+    commands:
+      workloads:
+        about: |-
+          Bring VMs and containers to the state a file describes: made,
+          changed, started, stopped or deleted where they differ
+        about_long: |-
+          Bring VMs and containers to the state a file describes: made,
+          changed, started, stopped or deleted where they differ.
+
+          The file names VMs and containers and how they should be; the
+          members' own commands bring it about. A workload that is not
+          there is made with every key of the file (the flags of aoex vvft
+          create vm, aoex vcft create container; a list repeats the flag)
+          and started where state: running. One that is there is held to
+          its CPUs, memory, labels, a container's image and its state, and
+          changed only where it differs (update, start, stop, resume).
+          state: absent deletes it where it is there; a running workload
+          is never deleted. The other keys — a disk, a NIC, a published
+          port — are what a workload is made with and are not compared.
+          A workload the file does not name is left alone. Every making,
+          changing and deleting is asked of the member as a dry run first:
+          one refused, and nothing is changed. A change that fails ends
+          the run (exit 1); what was done stays, and the next run goes on
+          from there. A second run with nothing to change changes nothing.
+        permission: change
+        parameters:
+          file:
+            help: |-
+              the desired state, YAML: `workloads:`, a list; each a
+              vm: or container: (its endpoint URI) with the flags of
+              its create command as keys, label: as a map, and state:
+              running, stopped or absent
+            type: string
+            value: FILE
+            required: true
+          dry-run:
+            help: |-
+              change nothing: say every difference and the command
+              that would end it, each asked of its member as a dry run
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   balance:
     about: |-
       Even the load of the hosts and mend broken placement rules —
@@ -178,6 +237,7 @@ commands:
           shows the moves and needs none. Comes with the closed source
           add-on vift.enterprise; without it the command answers E501
           not_in_edition.
+        permission: operate
         parameters:
           host:
             help: |-
@@ -259,6 +319,7 @@ commands:
       hosts`. --host: one host — an own node by its name, a host
       over an API by its name, by the address it is registered with
       (`add host --address`) or by the host its platform's URI names.
+    permission: read
     parameters:
       host:
         help: |-
@@ -292,6 +353,7 @@ commands:
     commands:
       host:
         about: Check that a host answers on each of its connections
+        permission: read
         parameters:
           name:
             help: |-
@@ -311,22 +373,53 @@ commands:
             - json
       placement:
         about: |-
-          Check that every placement rule holds where everything runs now;
-          exit 1 when a must rule does not
+          Check that every placement rule holds where everything runs now
+          — or would hold for a new workload on a host; exit 1 when a
+          must rule does not
         about_long: |-
-          Check that every placement rule holds where everything runs now;
-          exit 1 when a must rule does not.
+          Check that every placement rule holds where everything runs now
+          — or would hold for a new workload on a host; exit 1 when a
+          must rule does not.
 
-          A placement rule says which workloads stay on different hosts
-          (apart), which stay on one host (together), which run only on
-          some hosts (on) and which never run on some (off). A must rule
-          is never broken by a move of this suite: `drain host`, `balance
-          hosts` and `advise placement` keep it. A should rule is kept
-          where another host does. A rule moves nothing by itself: `check
-          placement` names what breaks it now, `balance hosts` mends it.
-          Comes with the closed source add-on vift.enterprise; without it
-          the command answers E501 not_in_edition.
+          Without --workload: every placement rule is held against where
+          everything runs now (the inventory's workloads); a must rule
+          that does not hold is exit 1, `aoex vift balance hosts` mends
+          it. With --workload <name> --host host:<name> (and --kind,
+          --label): a workload that is not there yet is held to the rules
+          on the host it would run on — a must rule that forbids it is
+          exit 1 with its words, a should rule is said and does not
+          forbid, a rule that is not about it is not asked. `aoex vift
+          create vm` and `aoex vift create container` ask this before they
+          hand the call to the member: a new VM or container a must rule
+          forbids on its platform's host is refused and nothing is made;
+          `aoex vift advise placement` ranks the hosts where it may run.
+          Enterprise edition (vift.enterprise).
+        permission: read
         parameters:
+          workload:
+            help: |-
+              a workload that is not there yet, by the name it would
+              get: would it hold the rules on --host; empty = every
+              rule where everything runs now
+            type: string
+            value: WORKLOAD
+          kind:
+            help: |-
+              with --workload: vm, container or pod; empty = vm
+            type: string
+            value: KIND
+          host:
+            help: |-
+              with --workload: the host it would run on (host:<name>)
+            type: string
+            value: HOST
+          label:
+            help: |-
+              with --workload: a label it would carry (k=v), for the
+              rules that name workloads by label; repeatable
+            type: string
+            value: LABEL
+            repeatable: true
           output:
             help: |-
               text for a person, json for a program
@@ -338,6 +431,7 @@ commands:
             - json
   config:
     about: The settings of vift and the value each has here
+    permission: read
     parameters:
       output:
         help: |-
@@ -407,12 +501,14 @@ commands:
           A placement rule says which workloads stay on different hosts
           (apart), which stay on one host (together), which run only on
           some hosts (on) and which never run on some (off). A must rule
-          is never broken by a move of this suite: `drain host`, `balance
-          hosts` and `advise placement` keep it. A should rule is kept
-          where another host does. A rule moves nothing by itself: `check
-          placement` names what breaks it now, `balance hosts` mends it.
-          Comes with the closed source add-on vift.enterprise; without it
-          the command answers E501 not_in_edition.
+          is never broken by AO: `drain host`, `balance hosts` and `advise
+          placement` keep it, and vvft and vcft refuse to make or move a
+          workload against it, by hand or after a failover. A should rule
+          is kept where another host does. A rule moves nothing by itself:
+          `check placement` names what breaks it now, `balance hosts`
+          mends it. Comes with the closed source add-on vift.enterprise;
+          without it the command answers E501 not_in_edition.
+        permission: change
         parameters:
           name:
             help: |-
@@ -528,6 +624,7 @@ commands:
 
           Comes with the closed source add-on vift.enterprise; without it
           the command answers E501 not_in_edition.
+        permission: configure
         parameters:
           name:
             help: |-
@@ -577,6 +674,7 @@ commands:
 
           Comes with the closed source add-on vift.enterprise; without it
           the command answers E501 not_in_edition.
+        permission: configure
         parameters:
           name:
             help: |-
@@ -611,12 +709,14 @@ commands:
           A placement rule says which workloads stay on different hosts
           (apart), which stay on one host (together), which run only on
           some hosts (on) and which never run on some (off). A must rule
-          is never broken by a move of this suite: `drain host`, `balance
-          hosts` and `advise placement` keep it. A should rule is kept
-          where another host does. A rule moves nothing by itself: `check
-          placement` names what breaks it now, `balance hosts` mends it.
-          Comes with the closed source add-on vift.enterprise; without it
-          the command answers E501 not_in_edition.
+          is never broken by AO: `drain host`, `balance hosts` and `advise
+          placement` keep it, and vvft and vcft refuse to make or move a
+          workload against it, by hand or after a failover. A should rule
+          is kept where another host does. A rule moves nothing by itself:
+          `check placement` names what breaks it now, `balance hosts`
+          mends it. Comes with the closed source add-on vift.enterprise;
+          without it the command answers E501 not_in_edition.
+        permission: change
         parameters:
           name:
             help: |-
@@ -647,6 +747,7 @@ commands:
         about: |-
           Delete a policy — where it is used first; restorable for 30
           days
+        permission: change
         parameters:
           name:
             help: |-
@@ -684,6 +785,7 @@ commands:
             - 'false'
   docs:
     about: The documents of vift, or one of them
+    permission: read
     parameters:
       name:
         help: |-
@@ -728,6 +830,7 @@ commands:
           host`. A host labelled env=prod is drained with an approval
           only. Comes with the closed source add-on vift.enterprise;
           without it the command answers E501 not_in_edition.
+        permission: operate
         parameters:
           name:
             help: |-
@@ -815,14 +918,42 @@ commands:
       --host` finds them) or whose URI names the host or its address.
       A member that does not answer is named on stderr and in the JSON
       (members); the other's events are shown all the same; no member
-      answering is a failure. --output json: one document (events,
-      members), with --follow one event per line.
+      answering is a failure. An event a member heard at a platform or
+      an engine (`aoex vift watch events` follows them all) is marked
+      `← platform`, an operation of the member itself is not;
+      --source member or --source platform shows the one kind alone,
+      the JSON names it for every event (`source`). --output json: one
+      document (events, members), with --follow one event per line.
+      --correlate true: the events folded by the fleet's correlator
+      (family crlt) — a refusal repeated within the window is one
+      correlated event with its count, its first and its last time;
+      what failed, was lost or stopped unexpectedly is one per asset,
+      and the events of what depends on it (a VM or container on its
+      platform, a platform on its host) stand under the root as its
+      symptoms; an event no rule takes is shown as it is. The rules
+      are a file (--rules, the setting vift.events.correlation,
+      $AO_HOME/config/vift/correlation.yaml), else the shipped ones;
+      --window sets every rule's window. --id shows one correlated
+      event with every event in it. With --follow true the correlation
+      stands over the stream: a line when a correlated event opens,
+      when an event joins it and when its window has passed. --notify
+      true tells the notifier once per correlated event — triggered
+      when it opens, updated when an event joins, resolved when it
+      closes — under one dedup key, whatever its members are.
+    permission: read
     parameters:
       host:
         help: |-
           only this host (host:<name>); empty = every host
         type: string
         value: HOST
+      source:
+        help: |-
+          member: only the members' own operations; platform: only
+          what the platforms and engines themselves said (heard by
+          `watch events`); empty = both
+        type: string
+        value: SOURCE
       follow:
         help: |-
           keep the stream open and print each event as it comes
@@ -843,6 +974,47 @@ commands:
           5m, 2h); empty = until it is stopped
         type: string
         value: DURATION
+      correlate:
+        help: |-
+          the correlated events instead of the single ones: the
+          same event repeated is one with its count, what fails on
+          a lost platform or host stands under it
+        type: enum
+        value: CORRELATE
+        default: 'false'
+        possible_values:
+        - 'true'
+        - 'false'
+      rules:
+        help: |-
+          with --correlate true: a rules file of the correlator
+          (`aoex crlt check rules` checks one); empty = the
+          setting vift.events.correlation, else the shipped rules
+        type: string
+        value: RULES
+      window:
+        help: |-
+          with --correlate true: how long events fold together,
+          for every rule (90s, 10m, 1h); empty = each rule's own
+        type: string
+        value: WINDOW
+      id:
+        help: |-
+          with --correlate true: one correlated event by its id,
+          with every event in it; empty = all
+        type: string
+        value: ID
+      notify:
+        help: |-
+          with --correlate true: one notice per correlated event
+          through the notifier ntfr (vift.events.correlated), not
+          one per event
+        type: enum
+        value: NOTIFY
+        default: 'false'
+        possible_values:
+        - 'true'
+        - 'false'
       output:
         help: |-
           text for a person, json for a program
@@ -864,6 +1036,7 @@ commands:
           Show the stored policies — every one (name, command, version,
           the parameters it sets), or one with --name (`name`, or
           `name@version` for a kept version). None stored is an error.
+        permission: read
         parameters:
           name:
             help: |-
@@ -892,6 +1065,7 @@ commands:
             - json
   info:
     about: What vift is, and which of its commands are built
+    permission: read
     parameters:
       output:
         help: |-
@@ -924,6 +1098,7 @@ commands:
       service). The column WHOSE and the JSON's owned_by say it of
       every row, owner_from what said it (label, owner, class); AO's
       own are listed, never hidden.
+    permission: read
     parameters:
       host:
         help: |-
@@ -981,6 +1156,7 @@ commands:
 
           Comes with the closed source add-on vift.enterprise; without it
           the command answers E501 not_in_edition.
+        permission: read
         parameters:
           output:
             help: |-
@@ -1004,6 +1180,7 @@ commands:
           its id, code or serial; kept by its id), `show host` reads the
           asset's name, class and gaps from asum, `list hosts` shows the
           binding.
+        permission: read
         parameters:
           label:
             help: |-
@@ -1028,12 +1205,14 @@ commands:
           A placement rule says which workloads stay on different hosts
           (apart), which stay on one host (together), which run only on
           some hosts (on) and which never run on some (off). A must rule
-          is never broken by a move of this suite: `drain host`, `balance
-          hosts` and `advise placement` keep it. A should rule is kept
-          where another host does. A rule moves nothing by itself: `check
-          placement` names what breaks it now, `balance hosts` mends it.
-          Comes with the closed source add-on vift.enterprise; without it
-          the command answers E501 not_in_edition.
+          is never broken by AO: `drain host`, `balance hosts` and `advise
+          placement` keep it, and vvft and vcft refuse to make or move a
+          workload against it, by hand or after a failover. A should rule
+          is kept where another host does. A rule moves nothing by itself:
+          `check placement` names what breaks it now, `balance hosts`
+          mends it. Comes with the closed source add-on vift.enterprise;
+          without it the command answers E501 not_in_edition.
+        permission: read
         parameters:
           output:
             help: |-
@@ -1046,6 +1225,7 @@ commands:
             - json
       platforms:
         about: List every platform and engine on every host, of both members
+        permission: read
         parameters:
           host:
             help: |-
@@ -1065,6 +1245,7 @@ commands:
     about: |-
       The members of the suite, the open and the closed source part of
       each, and whether each is installed here
+    permission: read
     parameters:
       output:
         help: |-
@@ -1075,6 +1256,118 @@ commands:
         possible_values:
         - text
         - json
+  onboard:
+    about: Take a host under management in one run — `onboard host`
+    compiled: true
+    commands:
+      host:
+        about: |-
+          Take a host under management in one run: register, check,
+          discover, ingest, probe, monitor
+        about_long: |-
+          Take a host under management in one run: register, check,
+          discover, ingest, probe, monitor.
+
+          A host taken under management in one run — six steps in their
+          order, each a command that exists on its own: register (aoex
+          vift add host: the host enters the suite's register with its
+          address, labels and asset; a host under management already is
+          passed over), check (aoex vift check host: its address answers),
+          discover (aoex disc discover connections ssh --apply true: what
+          the host serves and talks to becomes assets of the discovery),
+          ingest (aoex vvft add platform for every --platform, aoex vcft
+          add engine for every --engine: they enter the estate inventory
+          as <host>-<provider> and are bound to the host as its
+          connections; one the inventory lists already keeps its row),
+          probe (aoex vvft probe platform, aoex vcft probe engine: each
+          must run) and monitor (aoex disc export moni: monitoring's asset
+          register is written anew, the watch derives the host's checks).
+          A step that fails ends the run with exit 1: the steps after it
+          are named as not run, what was done stays done, and the same
+          call can be given again. --steps runs some of the steps; a step
+          with nothing to do (no address to discover over, no platform or
+          engine named) is skipped and says so. --dry-run true runs
+          nothing and lists every step with its commands.
+        permission: configure
+        parameters:
+          name:
+            help: |-
+              the host's name — how the hosts under management call
+              it (host:<name>)
+            type: string
+            value: NAME
+            required: true
+          address:
+            help: |-
+              where the host is reached (a name, an ssh destination,
+              an address)
+            type: string
+            value: ADDRESS
+          connection:
+            help: |-
+              a connection of the host (a provider connection by name;
+              secrets by reference only); repeatable
+            type: string
+            value: CONNECTION
+            repeatable: true
+          asset:
+            help: |-
+              the host's asset in asum: id:<hex>,
+              code:<namespace>:<code> or serial:<maker>:<serial> —
+              found by `aoex asum show`, kept by its id; another
+              host's asset is refused; none (update) takes the binding
+              away
+            type: string
+            value: ASSET
+          label:
+            help: |-
+              a label k=v (env=prod, site=fra1); repeatable
+            type: string
+            value: LABEL
+            repeatable: true
+          platform:
+            help: |-
+              a VM platform on the host — its endpoint URI
+              (libvirt+ssh://kvm1/system, pve://pve1:8006): registered
+              with vvft as <host>-<provider>, bound to the host and
+              probed; repeatable
+            type: string
+            value: PLATFORM
+            repeatable: true
+          engine:
+            help: |-
+              a container engine on the host — its endpoint URI
+              (podman://kvm1): registered with vcft as
+              <host>-<provider>, bound to the host and probed;
+              repeatable
+            type: string
+            value: ENGINE
+            repeatable: true
+          steps:
+            help: |-
+              some of the steps, with commas: register, check,
+              discover, ingest, probe, monitor; empty = all, in this
+              order
+            type: string
+            value: STEPS
+          dry-run:
+            help: |-
+              change nothing: say every step and the command behind it
+            type: enum
+            value: DRY_RUN
+            default: 'false'
+            possible_values:
+            - 'true'
+            - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   remove:
     about: Take a host out of management — `remove host`
     compiled: true
@@ -1083,6 +1376,7 @@ commands:
         about: |-
           Take a host out of management (its workloads stay where they
           run)
+        permission: configure
         parameters:
           name:
             help: |-
@@ -1125,6 +1419,7 @@ commands:
 
           Comes with the closed source add-on vift.enterprise; without it
           the command answers E501 not_in_edition.
+        permission: read
         parameters:
           estate:
             help: |-
@@ -1156,6 +1451,7 @@ commands:
 
           Comes with the closed source add-on vift.enterprise; without it
           the command answers E501 not_in_edition.
+        permission: configure
         parameters:
           name:
             help: |-
@@ -1229,6 +1525,7 @@ commands:
 
           Comes with the closed source add-on vift.enterprise; without it
           the command answers E501 not_in_edition.
+        permission: read
         parameters:
           text:
             help: |-
@@ -1266,6 +1563,7 @@ commands:
           (--command) and every parameter of it given a value; a parameter
           left out or given empty is not stored. `--help` lists every
           parameter a policy of each command may hold.
+        permission: change
         parameters:
           command:
             help: |-
@@ -1277,6 +1575,8 @@ commands:
             required: true
             possible_values:
             - add host
+            - onboard host
+            - apply workloads
             - list hosts
             - list platforms
             - list placement-rules
@@ -1291,6 +1591,7 @@ commands:
             - inventory
             - capacity
             - events
+            - watch events
             - search
             - search estates
             - drain host
@@ -1360,6 +1661,13 @@ commands:
             - kind
             - label
             - output
+          apply workloads:
+            about: |-
+              Bring VMs and containers to the state a file describes: made,
+              changed, started, stopped or deleted where they differ
+            parameters:
+            - file
+            - output
           balance hosts:
             about: |-
               Move workloads until the placement rules hold and no host is
@@ -1390,9 +1698,14 @@ commands:
             - output
           check placement:
             about: |-
-              Check that every placement rule holds where everything runs now;
-              exit 1 when a must rule does not
+              Check that every placement rule holds where everything runs now
+              — or would hold for a new workload on a host; exit 1 when a
+              must rule does not
             parameters:
+            - workload
+            - kind
+            - host
+            - label
             - output
           config:
             about: The settings of vift and the value each has here
@@ -1469,6 +1782,11 @@ commands:
             - follow
             - limit
             - duration
+            - correlate
+            - rules
+            - window
+            - id
+            - notify
             - output
           info:
             about: What vift is, and which of its commands are built
@@ -1510,6 +1828,19 @@ commands:
               The members of the suite, the open and the closed source part of
               each, and whether each is installed here
             parameters:
+            - output
+          onboard host:
+            about: |-
+              Take a host under management in one run: register, check,
+              discover, ingest, probe, monitor
+            parameters:
+            - address
+            - connection
+            - asset
+            - label
+            - platform
+            - engine
+            - steps
             - output
           remove host:
             about: |-
@@ -1570,6 +1901,15 @@ commands:
             - asset
             - label
             - output
+          watch events:
+            about: |-
+              Follow every platform's and engine's own events at once: one
+              watcher of vvft or vcft per platform, into the suite's event
+              stream
+            parameters:
+            - host
+            - duration
+            - output
   show:
     about: |-
       Show one host, or one platform or engine — `show host`, `show
@@ -1592,6 +1932,7 @@ commands:
           its id, code or serial; kept by its id), `show host` reads the
           asset's name, class and gaps from asum, `list hosts` shows the
           binding.
+        permission: read
         parameters:
           name:
             help: |-
@@ -1611,6 +1952,7 @@ commands:
             - json
       platform:
         about: 'One platform or engine: its provider, its connection, its state'
+        permission: read
         parameters:
           platform:
             help: |-
@@ -1639,6 +1981,7 @@ commands:
 
           Comes with the closed source add-on vift.enterprise; without it
           the command answers E501 not_in_edition.
+        permission: operate
         parameters:
           name:
             help: |-
@@ -1672,6 +2015,7 @@ commands:
     commands:
       host:
         about: Change a host's address, connections or labels
+        permission: configure
         parameters:
           name:
             help: |-
@@ -1708,6 +2052,58 @@ commands:
             type: string
             value: LABEL
             repeatable: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+  watch:
+    about: Follow the platforms' own events — `watch events`
+    compiled: true
+    commands:
+      events:
+        about: |-
+          Follow every platform's and engine's own events at once: one
+          watcher of vvft or vcft per platform, into the suite's event
+          stream
+        about_long: |-
+          Follow every platform's and engine's own events at once: one
+          watcher of vvft or vcft per platform, into the suite's event
+          stream.
+
+          A standing command: one watcher per platform and engine the
+          inventory lists (aoex estm list platforms), of one host with
+          --host — a VM platform is followed by `aoex vvft watch events
+          --platform <uri>`, a container engine by `aoex vcft watch events
+          --engine <uri>`; each member writes what the platform itself
+          says (a VM that crashed, a container that ended, the platform
+          lost) into its own event record, and tells the notifier what
+          nobody asked for. `aoex vift events` then holds those events
+          beside the members' own operations, marked `← platform`
+          (`--source platform` shows them alone). A platform its member
+          does not follow is named with the member's reason and is not
+          followed; the others are. The command ends when every watcher
+          has ended — after --duration, or when it is stopped: its
+          watchers end with it. It exits 0 when at least one platform was
+          followed. `aoex vift list platforms` shows the platforms and
+          engines it would follow.
+        permission: operate
+        parameters:
+          host:
+            help: |-
+              only this host (host:<name>); empty = every host
+            type: string
+            value: HOST
+          duration:
+            help: |-
+              how long the platforms are followed (30s, 5m, 8h); empty
+              = until the command is stopped
+            type: string
+            value: DURATION
           output:
             help: |-
               text for a person, json for a program

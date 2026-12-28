@@ -25,5 +25,5 @@ kind: reference
 
 - Reads: its compiled catalogues (messages, settings, the command table), its documents (`$AO_HOME/vift/docs/md`, else the checkout's), its settings' environment files (`$AO_HOME/config/vift/`).
 - Reads through `aoex`: the estate's inventory (`aoex estm`), a bound asset (`aoex asum show`), the members' event records.
-- Writes: the host register and its audit (`$AO_DATA/vift/hosts.json`, `hosts-audit.jsonl`), its messages (the family's message file under `$AO_DATA`), the parameter policies set by `aoex vift set policy`, the REST server's run records.
+- Writes: the host register and its audit (`vift/hosts.json`, `vift/hosts-audit.jsonl` in the estate store; `$AO_DATA/vift` on a node without one), its messages (the family's message file under `$AO_DATA`), the parameter policies set by `aoex vift set policy`, the REST server's run records.
 - It touches no platform itself: a workload is created, moved or emptied off a host through `aoex vvft` and `aoex vcft`.

@@ -29,9 +29,9 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 
 | member | role | why it belongs | commands |
 |---|---|---|---|
-| vvft | product | a product of the suite (vm) | 117 |
+| vvft | product | a product of the suite (vm) | 121 |
 | vcft | product | a product of the suite (container) | 138 |
-| vift | own | the suite's own commands | 34 |
+| vift | own | the suite's own commands | 37 |
 | estm | substrate | the estate inventory vift's search and capacity answer from, and vvft and vcft write their VMs and containers into | 27 |
 
 ## Commands by task
@@ -42,10 +42,10 @@ The tasks are the suite's one grouping: `aoex vift`, the view Commands by task a
 | task | member | commands |
 |---|---|---|
 | Hosts and capacity | vvft | add node · evacuate host · list clusters · list devices · list hosts · list nodes · recover host · release host · remove node · show cluster · show host · update host · watch hosts |
-| Hosts and capacity | vift | add host · advise placement · balance hosts · capacity · check host · check placement · create placement-rule · delete placement-rule · drain host · list hosts · list placement-rules · remove host · retire host · show host · undrain host · update host |
+| Hosts and capacity | vift | add host · advise placement · balance hosts · capacity · check host · check placement · create placement-rule · delete placement-rule · drain host · list hosts · list placement-rules · onboard host · remove host · retire host · show host · undrain host · update host |
 | Hosts and capacity | estm | collect node · list capacity |
-| Virtual machines | vvft | abort migration · add app · clone vm · close app · close console · create vm · delete vm · detect apps · eject iso · export vm · import vm · insert iso · list apps · list events · list vms · migrate vm · open app · open console · pause vm · remove app · reset vm · restart vm · resume vm · show migration · show vm · start vm · start vms · stats · status vm · stop vm · update vm · watch events |
-| Virtual machines | vift | create vm |
+| Virtual machines | vvft | abort migration · add app · clone vm · close app · close console · copy file · create vm · delete vm · detect apps · eject iso · exec vm · export screenshot · export vm · import vm · insert iso · list apps · list events · list vms · migrate vm · open app · open console · pause vm · remove app · reset vm · restart vm · resume vm · send keys · show migration · show vm · start vm · start vms · stats · status vm · stop vm · update vm · watch events |
+| Virtual machines | vift | apply workloads · create vm |
 | Containers | vcft | apply stack · attach container · backup container · backup pod · commit container · create container · create pod · delete container · delete pod · delete stack · delete workload · exec container · kill container · list configs · list containers · list events · list files · list pods · list secrets · list stacks · list workloads · logs container · migrate container · migrate pod · pause container · receive container · restart container · restart pod · restart workload · restore container · restore pod · resume container · rollback container · rollback pod · rollback stack · rollback workload · run container · scale workload · show container · show file · show pod · show stack · start container · start pod · stats container · status container · stop container · stop pod · stop stack · top container · update container · update pod · update stack · update workload · watch events |
 | Containers | vift | create container |
 | Images and templates | vvft | convert image · create image · create template · delete image · delete template · export image · import image · list catalog · list images · list templates · resize image · show image · show template · update template |
@@ -60,7 +60,7 @@ The tasks are the suite's one grouping: `aoex vift`, the view Commands by task a
 | Platforms and engines | estm | list platforms |
 | Find and report | vvft | docs · info |
 | Find and report | vcft | docs · info |
-| Find and report | vift | define estate · delete estate · docs · events · info · inventory · list estates · members · report estates · search estates |
+| Find and report | vift | define estate · delete estate · docs · events · info · inventory · list estates · members · report estates · search estates · watch events |
 | Find and report | estm | check classes · delete query · import findings · import registry · list changes · list containers · list coverage · list queries · list relations · list resources · list rules · list security · list vms · list workloads · send report · set label · set owner · set query · show container · show history · show vm |
 | Configure | vvft | check · config · delete policy · get policy · set policy |
 | Configure | vcft | check · config · delete policy · get policy · set policy |

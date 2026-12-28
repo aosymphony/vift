@@ -5,17 +5,21 @@
 name: check placement
 kind: atomic
 group: execute
+permission: read
 description: |-
-  Check that every placement rule holds where everything runs now; exit 1 when a must rule does not
+  Check that every placement rule holds where everything runs now — or would hold for a new workload on a host; exit 1 when a must rule does not
 runner: shell
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
-  WORKLOAD: 'wlen'  # wlen | slurm — the workload engine that places its work
+  WORKLOAD: ''  # a workload that is not there yet, by the name it would get: would it hold the rules on --host; empty = every rule where everything runs now
+  KIND: ''  # with --workload: vm, container or pod; empty = vm
+  HOST: ''  # with --workload: the host it would run on (host:<name>)
+  LABEL: ''  # with --workload: a label it would carry (k=v), for the rules that name workloads by label; repeatable
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none
 tasks:
 - name: placement
   command: >-
-    aoex vift check placement --output "${OUTPUT}"
+    aoex vift check placement --workload "${WORKLOAD}" --kind "${KIND}" --host "${HOST}" --label "${LABEL}" --output "${OUTPUT}"
   constraints: {time: '${TIME_LIMIT}', memory: '${MEMORY_LIMIT}'}

@@ -1,0 +1,44 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-apply-workloads 1  "aoex-vift-apply-workloads " 
+.SH NAME
+aoex\-vift\-apply\-workloads \- Bring VMs and containers to the state a file describes: made, changed, started, stopped or deleted where they differ
+.SH SYNOPSIS
+\fBaoex\-vift\-apply\-workloads\fR <\fB\-\-file\fR> [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Bring VMs and containers to the state a file describes: made, changed, started, stopped or deleted where they differ.
+.PP
+The file names VMs and containers and how they should be; the members\*(Aq own commands bring it about. A workload that is not there is made with every key of the file (the flags of aoex vvft create vm, aoex vcft create container; a list repeats the flag) and started where state: running. One that is there is held to its CPUs, memory, labels, a container\*(Aqs image and its state, and changed only where it differs (update, start, stop, resume). state: absent deletes it where it is there; a running workload is never deleted. The other keys — a disk, a NIC, a published port — are what a workload is made with and are not compared. A workload the file does not name is left alone. Every making, changing and deleting is asked of the member as a dry run first: one refused, and nothing is changed. A change that fails ends the run (exit 1); what was done stays, and the next run goes on from there. A second run with nothing to change changes nothing.
+.SH OPTIONS
+.TP
+\fB\-\-file\fR \fI<FILE>\fR
+the desired state, YAML: `workloads:`, a list; each a vm: or container: (its endpoint URI) with the flags of its create command as keys, label: as a map, and state: running, stopped or absent
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+change nothing: say every difference and the command that would end it, each asked of its member as a dry run
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

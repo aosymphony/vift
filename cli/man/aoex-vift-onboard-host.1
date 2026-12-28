@@ -1,0 +1,65 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-onboard-host 1  "aoex-vift-onboard-host " 
+.SH NAME
+aoex\-vift\-onboard\-host \- Take a host under management in one run: register, check, discover, ingest, probe, monitor
+.SH SYNOPSIS
+\fBaoex\-vift\-onboard\-host\fR <\fB\-\-name\fR> [\fB\-\-address\fR] [\fB\-\-connection\fR] [\fB\-\-asset\fR] [\fB\-\-label\fR] [\fB\-\-platform\fR] [\fB\-\-engine\fR] [\fB\-\-steps\fR] [\fB\-\-dry\-run\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Take a host under management in one run: register, check, discover, ingest, probe, monitor.
+.PP
+A host taken under management in one run — six steps in their order, each a command that exists on its own: register (aoex vift add host: the host enters the suite\*(Aqs register with its address, labels and asset; a host under management already is passed over), check (aoex vift check host: its address answers), discover (aoex disc discover connections ssh \-\-apply true: what the host serves and talks to becomes assets of the discovery), ingest (aoex vvft add platform for every \-\-platform, aoex vcft add engine for every \-\-engine: they enter the estate inventory as <host>\-<provider> and are bound to the host as its connections; one the inventory lists already keeps its row), probe (aoex vvft probe platform, aoex vcft probe engine: each must run) and monitor (aoex disc export moni: monitoring\*(Aqs asset register is written anew, the watch derives the host\*(Aqs checks). A step that fails ends the run with exit 1: the steps after it are named as not run, what was done stays done, and the same call can be given again. \-\-steps runs some of the steps; a step with nothing to do (no address to discover over, no platform or engine named) is skipped and says so. \-\-dry\-run true runs nothing and lists every step with its commands.
+.SH OPTIONS
+.TP
+\fB\-\-name\fR \fI<NAME>\fR
+the host\*(Aqs name — how the hosts under management call it (host:<name>)
+.TP
+\fB\-\-address\fR \fI<ADDRESS>\fR
+where the host is reached (a name, an ssh destination, an address)
+.TP
+\fB\-\-connection\fR \fI<CONNECTION>\fR
+a connection of the host (a provider connection by name; secrets by reference only); repeatable
+.TP
+\fB\-\-asset\fR \fI<ASSET>\fR
+the host\*(Aqs asset in asum: id:<hex>, code:<namespace>:<code> or serial:<maker>:<serial> — found by `aoex asum show`, kept by its id; another host\*(Aqs asset is refused; none (update) takes the binding away
+.TP
+\fB\-\-label\fR \fI<LABEL>\fR
+a label k=v (env=prod, site=fra1); repeatable
+.TP
+\fB\-\-platform\fR \fI<PLATFORM>\fR
+a VM platform on the host — its endpoint URI (libvirt+ssh://kvm1/system, pve://pve1:8006): registered with vvft as <host>\-<provider>, bound to the host and probed; repeatable
+.TP
+\fB\-\-engine\fR \fI<ENGINE>\fR
+a container engine on the host — its endpoint URI (podman://kvm1): registered with vcft as <host>\-<provider>, bound to the host and probed; repeatable
+.TP
+\fB\-\-steps\fR \fI<STEPS>\fR
+some of the steps, with commas: register, check, discover, ingest, probe, monitor; empty = all, in this order
+.TP
+\fB\-\-dry\-run\fR [\fI<DRY_RUN>\fR] [default: false]
+change nothing: say every step and the command behind it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

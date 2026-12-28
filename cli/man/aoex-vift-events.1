@@ -4,15 +4,18 @@
 .SH NAME
 aoex\-vift\-events \- The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time
 .SH SYNOPSIS
-\fBaoex\-vift\-events\fR [\fB\-\-host\fR] [\fB\-\-follow\fR] [\fB\-\-limit\fR] [\fB\-\-duration\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+\fBaoex\-vift\-events\fR [\fB\-\-host\fR] [\fB\-\-source\fR] [\fB\-\-follow\fR] [\fB\-\-limit\fR] [\fB\-\-duration\fR] [\fB\-\-correlate\fR] [\fB\-\-rules\fR] [\fB\-\-window\fR] [\fB\-\-id\fR] [\fB\-\-notify\fR] [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
 .SH DESCRIPTION
 The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time.
 .PP
-Each member keeps its own append\-only record of events — every change it made or refused, who asked, how it ended, and what it heard of a platform it follows (`aoex vvft watch events`). The suite keeps none: it asks both (`aoex vvft list events`, `aoex vcft list events`), puts their events in one order of time and says of each which member it is. Without \-\-follow: the newest \-\-limit events, the newest first. With \-\-follow: those events, the oldest first, then every new event as it comes — both members are asked again every two seconds — until the command is stopped or \-\-duration is over. \-\-host: only the events whose target is a platform or engine on that host (as `list platforms \-\-host` finds them) or whose URI names the host or its address. A member that does not answer is named on stderr and in the JSON (members); the other\*(Aqs events are shown all the same; no member answering is a failure. \-\-output json: one document (events, members), with \-\-follow one event per line.
+Each member keeps its own append\-only record of events — every change it made or refused, who asked, how it ended, and what it heard of a platform it follows (`aoex vvft watch events`). The suite keeps none: it asks both (`aoex vvft list events`, `aoex vcft list events`), puts their events in one order of time and says of each which member it is. Without \-\-follow: the newest \-\-limit events, the newest first. With \-\-follow: those events, the oldest first, then every new event as it comes — both members are asked again every two seconds — until the command is stopped or \-\-duration is over. \-\-host: only the events whose target is a platform or engine on that host (as `list platforms \-\-host` finds them) or whose URI names the host or its address. A member that does not answer is named on stderr and in the JSON (members); the other\*(Aqs events are shown all the same; no member answering is a failure. An event a member heard at a platform or an engine (`aoex vift watch events` follows them all) is marked `← platform`, an operation of the member itself is not; \-\-source member or \-\-source platform shows the one kind alone, the JSON names it for every event (`source`). \-\-output json: one document (events, members), with \-\-follow one event per line. \-\-correlate true: the events folded by the fleet\*(Aqs correlator (family crlt) — a refusal repeated within the window is one correlated event with its count, its first and its last time; what failed, was lost or stopped unexpectedly is one per asset, and the events of what depends on it (a VM or container on its platform, a platform on its host) stand under the root as its symptoms; an event no rule takes is shown as it is. The rules are a file (\-\-rules, the setting vift.events.correlation, $AO_HOME/config/vift/correlation.yaml), else the shipped ones; \-\-window sets every rule\*(Aqs window. \-\-id shows one correlated event with every event in it. With \-\-follow true the correlation stands over the stream: a line when a correlated event opens, when an event joins it and when its window has passed. \-\-notify true tells the notifier once per correlated event — triggered when it opens, updated when an event joins, resolved when it closes — under one dedup key, whatever its members are.
 .SH OPTIONS
 .TP
 \fB\-\-host\fR \fI<HOST>\fR
 only this host (host:<name>); empty = every host
+.TP
+\fB\-\-source\fR \fI<SOURCE>\fR
+member: only the members\*(Aq own operations; platform: only what the platforms and engines themselves said (heard by `watch events`); empty = both
 .TP
 \fB\-\-follow\fR \fI<FOLLOW>\fR [default: false]
 keep the stream open and print each event as it comes
@@ -32,6 +35,41 @@ at most this many events, the newest; empty = 100
 .TP
 \fB\-\-duration\fR \fI<DURATION>\fR
 with \-\-follow true: how long the stream stays open (30s, 5m, 2h); empty = until it is stopped
+.TP
+\fB\-\-correlate\fR \fI<CORRELATE>\fR [default: false]
+the correlated events instead of the single ones: the same event repeated is one with its count, what fails on a lost platform or host stands under it
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
+.TP
+\fB\-\-rules\fR \fI<RULES>\fR
+with \-\-correlate true: a rules file of the correlator (`aoex crlt check rules` checks one); empty = the setting vift.events.correlation, else the shipped rules
+.TP
+\fB\-\-window\fR \fI<WINDOW>\fR
+with \-\-correlate true: how long events fold together, for every rule (90s, 10m, 1h); empty = each rule\*(Aqs own
+.TP
+\fB\-\-id\fR \fI<ID>\fR
+with \-\-correlate true: one correlated event by its id, with every event in it; empty = all
+.TP
+\fB\-\-notify\fR \fI<NOTIFY>\fR [default: false]
+with \-\-correlate true: one notice per correlated event through the notifier ntfr (vift.events.correlated), not one per event
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+true
+.IP \(bu 2
+false
+.RE
 .TP
 \fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
 text for a person, json for a program

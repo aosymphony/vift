@@ -1,0 +1,1 @@
+{"platforms":[{"uri":"libvirt://exkvm1/system","name":"exkvm1-libvirt","kind":"vm","node":"exkvm1"},{"uri":"podman://exkvm1","name":"exkvm1-podman","kind":"container","node":"exkvm1"},{"uri":"libvirt://exkvm2/system","name":"exkvm2-libvirt","kind":"vm","node":"exkvm2"}]}
