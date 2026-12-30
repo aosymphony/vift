@@ -18,7 +18,6 @@
 //! inventory. `AO_VIFT_AOEX` names a stand-in for `aoex` in tests.
 
 use std::collections::BTreeMap;
-use std::io::Write;
 use std::net::ToSocketAddrs;
 use std::os::unix::fs::OpenOptionsExt;
 use std::time::Duration;
@@ -229,10 +228,9 @@ fn change<T>(f: impl FnOnce(&mut Vec<Host>) -> Result<T, String>) -> Result<T, S
     let out = f(&mut hosts)?;
     hosts.sort_by(|a, b| a.name.cmp(&b.name));
     let p = d.join("hosts.json");
-    let tmp = d.join(format!("hosts.json.tmp{}", std::process::id()));
-    let text = serde_json::to_string_pretty(&json!({ "hosts": hosts.iter().map(Host::to_json).collect::<Vec<_>>() })).unwrap_or_default();
-    std::fs::OpenOptions::new().create(true).truncate(true).write(true).mode(0o600).open(&tmp).and_then(|mut f| f.write_all(text.as_bytes())).map_err(|e| format!("{}: {e}", tmp.display()))?;
-    std::fs::rename(&tmp, &p).map_err(|e| format!("{}: {e}", p.display()))?;
+    let text = serde_json::to_string_pretty(&json!({ "hosts": hosts.iter().map(Host::to_json).collect::<Vec<_>>() })).map_err(|e| e.to_string())?;
+    // whole on the disk before it has the name
+    fndn_prim::durable::atomic_write(&p, text.as_bytes(), 0o600).map_err(|e| format!("{}: {e}", p.display()))?;
     store::taken_over(&d, "hosts.json")?;
     drop(lock);
     Ok(out)
