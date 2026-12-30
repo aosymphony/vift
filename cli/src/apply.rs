@@ -267,9 +267,13 @@ pub fn run(m: &ArgMatches) -> Result<Done, String> {
         if let Some(row) = rows.get_mut(&w.uri).filter(|r| (w.keys.contains_key("cpus") || w.keys.contains_key("memory")) && r.get("cpus").is_none()) {
             let mut a = w.command("show");
             a.extend(["--output", "json"].map(String::from));
-            let (ok, _, v) = call(&a);
+            let (ok, why, v) = call(&a);
+            // not shown is not "as it should be"
+            if !ok {
+                return Err(format!("{}: its CPUs and memory are not known ({why}) — nothing was changed", w.uri));
+            }
             for k in ["cpus", "memory_mib", "memory_bytes"] {
-                if let Some(x) = v.get(k).filter(|_| ok) {
+                if let Some(x) = v.get(k) {
                     row[k] = x.clone();
                 }
             }

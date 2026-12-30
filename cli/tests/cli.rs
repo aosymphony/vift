@@ -348,6 +348,22 @@ fn apply_workloads_asks_first_then_changes_what_differs() {
     assert_eq!(made, ["vvft update vm --vm libvirt://kvm1/system/web01 --cpus 4", "vvft start vm --vm libvirt://kvm1/system/web01", "vvft create vm --vm libvirt://kvm1/system/new01 --image x"]);
 }
 
+/// A list without the CPUs, and a member that does not show the workload.
+// tests: apply workloads
+#[test]
+fn a_workload_that_is_not_shown_is_not_as_it_should_be() {
+    let e = Estate::new();
+    let dir = tempfile::tempdir().unwrap();
+    let w = |n: &str, s: &str| std::fs::write(dir.path().join(n), s).unwrap();
+    w("vms.json", r#"{"vms":[{"uri":"libvirt://kvm1/system/web01","state":"running","labels":{}}]}"#);
+    w("state.yaml", "workloads:\n- {vm: 'libvirt://kvm1/system/web01', cpus: 4, state: running}\n");
+    w("refuse-calls", "show vm|the platform gave no answer\n");
+    let file = dir.path().join("state.yaml").display().to_string();
+    let o = stand_in(&e, &["apply", "workloads", "--file", &file, "--output", "json"], dir.path());
+    assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+    assert!(text(&o).contains("are not known") && !text(&o).contains("as they should be"), "{}", text(&o));
+}
+
 #[test]
 fn info_lists_every_command_with_its_phase() {
     let e = Estate::new();
