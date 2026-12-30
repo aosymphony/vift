@@ -27,8 +27,9 @@
 //! | `state: absent` | deleted where it is there (a running one is stopped by hand first, or by `state: stopped`) |
 //!
 //! The other keys (a disk, a NIC, a published port) are what a workload is
-//! made with: they are not read back and never changed here. A workload no
-//! file names is left alone.
+//! made with: they are not read back and never changed here, and the answer
+//! names them ("not compared") — nobody reads them as "as they should be". A
+//! workload no file names is left alone.
 //!
 //! BEFORE THE FIRST CHANGE every making, changing and deleting is asked of
 //! its member as a dry run: one refused, and nothing is done. A change that
@@ -66,6 +67,10 @@ impl Want {
     }
     fn command(&self, verb: &str) -> Vec<String> {
         [self.member(), verb, self.kind, &format!("--{}", self.kind), &self.uri].iter().map(|s| s.to_string()).collect()
+    }
+    /// The keys of a workload that is there which nobody holds against it.
+    fn not_compared(&self) -> Vec<&str> {
+        self.keys.keys().map(String::as_str).filter(|k| !COMPARED.contains(k) || (*k == "image" && self.kind == "vm")).collect()
     }
     fn one(&self, k: &str) -> Option<&str> {
         self.keys.get(k)?.first().map(String::as_str)
@@ -258,6 +263,7 @@ pub fn run(m: &ArgMatches) -> Result<Done, String> {
     let (mut rows, gone) = live(&wants.iter().map(|w| w.kind).collect::<Vec<_>>())?;
     let mut changes = Vec::new();
     let mut same = 0usize;
+    let mut open: Vec<(String, Vec<&str>)> = Vec::new();
     for w in &wants {
         // a workload whose platform is silent is not known to be missing
         if let Some((p, why)) = gone.iter().find(|(p, _)| !p.is_empty() && !rows.contains_key(&w.uri) && w.uri.starts_with(&format!("{p}/"))) {
@@ -280,6 +286,9 @@ pub fn run(m: &ArgMatches) -> Result<Done, String> {
         }
         let d = diff(w, rows.get(&w.uri))?;
         same += usize::from(d.is_empty());
+        if rows.contains_key(&w.uri) && w.state != "absent" && !w.not_compared().is_empty() {
+            open.push((w.uri.clone(), w.not_compared()));
+        }
         changes.extend(d);
     }
     // EVERY CALL ASKED FIRST: one the member refuses, and nothing is done (the power of a workload that is not there yet cannot be asked)
@@ -313,8 +322,9 @@ pub fn run(m: &ArgMatches) -> Result<Done, String> {
         head = format!("{f}\n{head} — what was done stays; run it again when the cause is gone");
     }
     let body: String = changes.iter().map(|c| format!("\n{:<7} {}  ({})\n        {}", c.verb, c.uri, c.why, typed(&c.call))).collect();
+    let unread: String = open.iter().map(|(u, k)| format!("\nnot compared {u}: {} (used only when it is made)", k.join(", "))).collect();
     let list: Vec<Value> = changes.iter().enumerate().map(|(i, c)| json!({ "change": c.verb, "workload": c.uri, "why": c.why, "call": typed(&c.call), "done": i < done })).collect();
-    Ok(Done { json: json!({ "ok": ok, "dry_run": dry, "file": file, "workloads": wants.len(), "same": same, "changes": list, "changed": done, "refused": refused, "failed": failed }), text: format!("{head}{body}"), ok })
+    Ok(Done { json: json!({ "ok": ok, "dry_run": dry, "file": file, "workloads": wants.len(), "same": same, "changes": list, "changed": done, "refused": refused, "failed": failed, "not_compared": open.iter().map(|(u, k)| json!({ "workload": u, "keys": k })).collect::<Vec<_>>() }), text: format!("{head}{body}{unread}"), ok })
 }
 
 #[cfg(test)]
@@ -377,6 +387,8 @@ workloads:
         let w = parse(FILE).unwrap();
         let row = json!({ "state": "running", "cpus": 4, "memory_mib": 8192, "labels": { "env": "prod", "tier": "web", "more": "kept" } });
         assert!(diff(&w[0], Some(&row)).unwrap().is_empty());
+        // what is not held against it is named, not called right
+        assert_eq!((w[0].not_compared(), w[1].not_compared()), (vec!["disk", "image"], vec![]));
         let row = json!({ "state": "shut off", "cpus": 2, "memory_mib": 8192, "labels": { "env": "test" } });
         let c = diff(&w[0], Some(&row)).unwrap();
         assert_eq!(verbs(&c), [("update", "cpus: 2 → 4, label env: test → prod, label tier: none → web"), ("start", "state: shut off → running")]);

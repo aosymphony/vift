@@ -192,7 +192,8 @@ workloads:
 ```
 
 - A workload's keys are the flags of `aoex vvft create vm` and `aoex vcft create container`; a list repeats the flag, `label` is a map.
-- A workload that is not there is made with every key and started where `state: running`; one that is there is held to its CPUs, memory, labels, a container's image and its state, and changed only where it differs (what its platform does not say is not compared); the other keys (a disk, a NIC, a published port) are what it is made with and are not compared.
+- A workload that is not there is made with every key and started where `state: running`; one that is there is held to its CPUs, memory, labels, a container's image and its state, and changed only where it differs (what its platform does not say is not compared); the other keys (a disk, a NIC, a published port, a VM's image) are what it is made with: they are not compared, and the answer names them for each workload that is there (`not compared …`, `not_compared` in the JSON).
+- A workload whose CPUs and memory cannot be shown is not called as it should be: nothing is changed, exit 1.
 - `state: absent` deletes a workload that is there; a running one is refused — `state: stopped` first. A workload the file does not name is left alone.
 - Every making, changing and deleting is asked of its member as a dry run before the first change: one refused — a right, a placement rule, a quota — and nothing is changed. A change that fails ends the run (exit 1); what was done stays, and the next run goes on from there.
 - `aoex vift onboard host --name kvm1 --address root@kvm1.example --platform libvirt+ssh://kvm1/system --engine podman://kvm1` takes a host under management in one run, six steps in their order, each a command that exists on its own.

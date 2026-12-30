@@ -26,6 +26,8 @@ aoex vift drain host --name host:kvm1 --to host:kvm2
 - What stays is listed with the reason: every host's refusal, AO's own containers (their family moves them), what does not run (`--stopped` moves it too), a move that failed.
 - A move that fails leaves the workload where it ran, is not tried on another host, and ends the command with exit 1 after the other workloads.
 - One drain or balance runs at a time.
+- A host the inventory could not collect, or whose last collection is stale, is not taken as empty: `drain host` and `retire host` refuse it and say why.
+- A pod counts with the CPUs and the memory of all its containers.
 - `--dry-run` names each move and the command that would make it, and keeps nothing.
 - A retired host is not drained again.
 
