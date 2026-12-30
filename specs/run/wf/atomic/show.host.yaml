@@ -5,6 +5,7 @@
 name: show host
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   One host: its connections, the platforms and engines on it, its labels

@@ -5,6 +5,7 @@
 name: search estates
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   Find VMs and containers in several estates at once, each row with its estate

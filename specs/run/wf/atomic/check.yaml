@@ -5,6 +5,7 @@
 name: check
 kind: atomic
 group: execute
+after_loss: repeatable
 description: |-
   The self-test: the message catalogue, the settings and the command table agree
 runner: shell

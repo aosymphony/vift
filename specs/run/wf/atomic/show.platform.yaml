@@ -5,6 +5,7 @@
 name: show platform
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   One platform or engine: its provider, its connection, its state

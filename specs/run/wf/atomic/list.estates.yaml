@@ -5,6 +5,7 @@
 name: list estates
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   List the estates search and report reach, and the hosts drained or retired here

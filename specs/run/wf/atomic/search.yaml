@@ -5,6 +5,7 @@
 name: search
 kind: atomic
 group: execute
+after_loss: repeatable
 description: |-
   Find VMs and containers by name, label, image, port, address or node, in one list
 runner: shell

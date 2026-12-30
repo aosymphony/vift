@@ -5,6 +5,7 @@
 name: events
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   The events of both members in one stream: what vvft and vcft did, refused and heard, in order of time

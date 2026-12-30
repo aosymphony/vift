@@ -5,6 +5,7 @@
 name: check placement
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   Check that every placement rule holds where everything runs now — or would hold for a new workload on a host; exit 1 when a must rule does not

@@ -5,6 +5,7 @@
 name: list platforms
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   List every platform and engine on every host, of both members

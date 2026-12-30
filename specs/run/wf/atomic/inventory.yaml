@@ -5,6 +5,7 @@
 name: inventory
 kind: atomic
 group: execute
+after_loss: repeatable
 permission: read
 description: |-
   Every VM and container of the estate, in one list, filtered by host, label, kind, state and owner
