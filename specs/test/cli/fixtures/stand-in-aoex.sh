@@ -12,6 +12,8 @@ case "$*" in
     echo '{"ok": true}' ;;
   # a desired state: what the members list, and a call they refuse where $STAND_IN/refuse-calls names a part of it (part|reason)
   'vvft list vms'*) cat "$STAND_IN/vms.json" ;;
+  'vvft show vm'*) cat "$STAND_IN/shown.json" 2> /dev/null || { echo 'the platform gave no answer' >&2; exit 1; } ;;
+  'vvft show volume'*) echo '{"capacity": 10737418240}' ;;
   'vcft list containers'*) cat "$STAND_IN/containers.json" ;;
   v[vc]ft' create vm '*|v[vc]ft' create container '*|v[vc]ft' update vm '*|v[vc]ft' update container '*|v[vc]ft' start '*|v[vc]ft' stop '*|v[vc]ft' delete '*)
     [ -e "$STAND_IN/refuse-calls" ] && while IFS='|' read -r part why || [ -n "$part" ]; do case "$*" in *"$part"*) echo "$why" >&2; exit 3 ;; esac; done < "$STAND_IN/refuse-calls"
