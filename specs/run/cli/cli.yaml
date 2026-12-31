@@ -171,13 +171,15 @@ commands:
           its CPUs, memory, labels, a container's image and its state, and
           changed only where it differs (update, start, stop, resume).
           state: absent deletes it where it is there; a running workload
-          is never deleted. The other keys — a disk, a NIC, a published
-          port — are what a workload is made with and are not compared.
-          A workload the file does not name is left alone. Every making,
-          changing and deleting is asked of the member as a dry run first:
-          one refused, and nothing is changed. A change that fails ends
-          the run (exit 1); what was done stays, and the next run goes on
-          from there. A second run with nothing to change changes nothing.
+          is never deleted. Its parts — a VM's disks and network cards,
+          a container's mounts, published ports and networks — are read
+          back and what differs is said, never changed. The other keys are
+          what a workload is made with and are not compared. A workload
+          the file does not name is left alone. Every making, changing and
+          deleting is asked of the member as a dry run first: one refused,
+          and nothing is changed. A change that fails ends the run (exit
+          1); what was done stays, and the next run goes on from there. A
+          second run with nothing to change changes nothing.
         permission: change
         parameters:
           file:
