@@ -16,17 +16,17 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios | `specs/test/cli/scenarios.tab` | 13 cases in 13 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 4 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 9 |
-| unit tests | `#[test]` in the crates' `src/` | 82 |
-| integration tests | `#[test]` in the crates' `tests/` | 26 |
+| unit tests | `#[test]` in the crates' `src/` | 83 |
+| integration tests | `#[test]` in the crates' `tests/` | 27 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 0 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vift` | 41 | 22 | 0 |
+| `aoex-vift` | 41 | 23 | 0 |
 | `aoex-vift-enterprise` | 0 | 4 | 0 |
-| `vift-enterprise` | 17 | 0 | 0 |
+| `vift-enterprise` | 18 | 0 | 0 |
 | `vift-lib-core` | 24 | 0 | 0 |
 
 ## 2. The commands and their tests
@@ -62,6 +62,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `apply workloads` | unit | `vift-lib-core` `apply_workloads_must_have_its_file` | test | apply workloads must have its file |
 | `apply workloads` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `apply workloads` | integration | `aoex-vift` `apply_workloads_asks_first_then_changes_what_differs` | test | apply workloads asks first then changes what differs |
+| `apply workloads` | integration | `aoex-vift` `a_workload_that_is_not_shown_is_not_as_it_should_be` | test | a workload that is not shown is not as it should be |
 | `balance hosts` | cli | `hosts-and-estates` | asserted | drain, undrain and retire a host through vvft and vcft (stand-in), placement rules, the balance of the hosts, placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
 | `balance hosts` | unit | `aoex-vift` `a_production_host_is_emptied_with_four_eyes_only` | test | a production host is emptied with four eyes only |
 | `balance hosts` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
@@ -160,7 +161,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `drain host` | unit | `vift-enterprise` `a_pods_containers_are_one_load_and_aos_own_is_fixed` | test | a pods containers are one load and aos own is fixed |
 | `drain host` | unit | `vift-enterprise` `a_move_takes_its_memory_and_its_share_of_the_vcpus_along` | test | a move takes its memory and its share of the vcpus along |
 | `drain host` | unit | `vift-enterprise` `a_workload_goes_where_the_rules_and_the_memory_let_it` | test | a workload goes where the rules and the memory let it |
-| `drain host` | unit | 4 more in `vift-enterprise` | test | |
+| `drain host` | unit | 5 more in `vift-enterprise` | test | |
 | `drain host` | integration | `aoex-vift-enterprise` `a_production_host_is_emptied_with_an_approval_only` | test | a production host is emptied with an approval only |
 | `drain host` | stress | `vift-enterprise` `a_pods_containers_are_one_load_and_aos_own_is_fixed` | test | a pods containers are one load and aos own is fixed |
 | `drain host` | stress | `vift-enterprise` `stress_many_drains_at_once_lose_no_host` | test | stress many drains at once lose no host |
@@ -243,6 +244,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `retire host` | unit | `aoex-vift` `without_the_add_on_its_commands_are_refused_by_name` | test | without the add on its commands are refused by name |
 | `retire host` | unit | `aoex-vift` `a_production_host_is_emptied_with_four_eyes_only` | test | a production host is emptied with four eyes only |
 | `retire host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
+| `retire host` | unit | `vift-enterprise` `a_host_that_is_not_collected_is_not_called_empty` | test | a host that is not collected is not called empty |
 | `retire host` | unit | `vift-enterprise` `a_host_is_drained_through_the_members_and_retired_once_empty` | test | a host is drained through the members and retired once empty |
 | `retire host` | integration | `aoex-vift-enterprise` `a_production_host_is_emptied_with_an_approval_only` | test | a production host is emptied with an approval only |
 | `search` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search (by a name, an image and a VM's ad… |
