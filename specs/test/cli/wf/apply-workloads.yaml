@@ -8,7 +8,7 @@
 # changes, stops and deletes what differs, in the file's order; a change
 # that fails ends it, the changes after it are not made; a second run over
 # what is as it should be changes nothing; a running workload is never
-# deleted, a platform that is not reached stops the run before it begins,
+# deleted; a disk that is not as the file says is said and left alone; a platform that is not reached stops the run before it begins,
 # and a file that is none is refused.
 # tests: apply workloads
 name: apply-workloads
@@ -74,6 +74,12 @@ tasks:
     set -e; export AO_VIFT_AOEX="${FIXTURES}/stand-in-aoex.sh";
     aoex util write file --file "${WORK}/vms.json" --text '{"vms":[{"uri":"libvirt://kvm1/system/web01","state":"running","cpus":4,"memory_mib":2048,"labels":{"env":"prod"}},{"uri":"libvirt://kvm1/system/new01","state":"running","cpus":1,"memory_mib":1024}],"unreached":[{"platform":"pve://pve1","reason":"no route"}]}';
     aoex util write file --file "${WORK}/containers.json" --text '{"containers":[{"uri":"podman://kvm1/cache","state":"exited","image":"docker.io/library/redis:7","labels":{}}]}';
+    aoex util write file --file "${WORK}/shown.json" --text '{"disks":[{"target":"vda","device":"disk","bus":"virtio","pool":"vms","volume":"new01-0.qcow2","settings":""},{"target":"vdb","device":"disk","bus":"virtio","pool":"vms","volume":"new01-1.qcow2","settings":""}]}';
+    aoex vift apply workloads --file "${WORK}/state.yaml" --output json > "${WORK}/apart.json";
+    aoex util assert --file "${WORK}/apart.json" --path changes --len 0;
+    aoex util assert --file "${WORK}/apart.json" --path same --eq 3;
+    aoex util assert --file "${WORK}/apart.json" --path differs.0.parts.0 --eq 'disk 2 (vdb): size: 10GiB → 20GiB';
+    aoex util write file --file "${WORK}/state.yaml" --text "$(sed 's/"20GiB"/"10GiB"/' "${WORK}/state.yaml")";
     aoex vift apply workloads --file "${WORK}/state.yaml" --output json > "${WORK}/again.json";
     aoex util assert --file "${WORK}/again.json" --path changes --len 0;
     aoex util assert --file "${WORK}/again.json" --path same --eq 4

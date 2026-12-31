@@ -364,6 +364,30 @@ fn a_workload_that_is_not_shown_is_not_as_it_should_be() {
     assert!(text(&o).contains("are not known") && !text(&o).contains("as they should be"), "{}", text(&o));
 }
 
+/// A disk of another size and a card of another network: said, never changed.
+// tests: apply workloads
+#[test]
+fn a_part_that_differs_is_said_and_left_alone() {
+    let e = Estate::new();
+    let dir = tempfile::tempdir().unwrap();
+    let w = |n: &str, s: &str| std::fs::write(dir.path().join(n), s).unwrap();
+    w("vms.json", r#"{"vms":[{"uri":"libvirt://kvm1/system/web01","state":"running","cpus":4,"labels":{}}]}"#);
+    w("shown.json", r#"{"disks":[{"target":"vda","device":"disk","bus":"virtio","pool":"vms","volume":"a","settings":""}],"nics":[{"type":"network","source":"dmz","mac":"m1","model":"virtio","settings":""}]}"#);
+    w("state.yaml", "workloads:\n- {vm: 'libvirt://kvm1/system/web01', cpus: 4, disk: 'vms:20GiB', nic: lan, state: running}\n");
+    let file = dir.path().join("state.yaml").display().to_string();
+    let o = stand_in(&e, &["apply", "workloads", "--file", &file, "--output", "json"], dir.path());
+    assert!(o.status.success(), "{}", text(&o));
+    let v = json(&o);
+    assert_eq!((v["same"].as_u64(), v["changes"].as_array().unwrap().len()), (Some(0), 0), "{v}");
+    assert_eq!(v["differs"][0]["parts"], serde_json::json!(["disk 1 (vda): size: 10GiB → 20GiB", "network card 1 (m1): network: dmz → lan"]), "{v}");
+    let calls = std::fs::read_to_string(dir.path().join("calls")).unwrap();
+    assert!(calls.lines().all(|l| l.contains(" list ") || l.contains(" show ")), "{calls}");
+    // with nothing to say it is as it should be
+    w("state.yaml", "workloads:\n- {vm: 'libvirt://kvm1/system/web01', cpus: 4, disk: 'vms:10GiB', nic: dmz, state: running}\n");
+    let v = json(&stand_in(&e, &["apply", "workloads", "--file", &file, "--output", "json"], dir.path()));
+    assert!(v["same"] == 1 && v["differs"].as_array().unwrap().is_empty() && v["not_compared"].as_array().unwrap().is_empty(), "{v}");
+}
+
 #[test]
 fn info_lists_every_command_with_its_phase() {
     let e = Estate::new();
