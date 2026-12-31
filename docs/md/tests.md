@@ -16,15 +16,15 @@ The gate `check-command-tests` reads the same model; the rules are in [`command-
 | CLI scenarios | `specs/test/cli/scenarios.tab` | 13 cases in 13 scenario files |
 | CLI scenarios, tier journey | `specs/test/cli/scenarios.tab` | 4 |
 | CLI scenarios, tier single | `specs/test/cli/scenarios.tab` | 9 |
-| unit tests | `#[test]` in the crates' `src/` | 83 |
-| integration tests | `#[test]` in the crates' `tests/` | 27 |
+| unit tests | `#[test]` in the crates' `src/` | 84 |
+| integration tests | `#[test]` in the crates' `tests/` | 28 |
 | test plan | `specs/test/plan.yaml` | 3 plans, 0 test policies |
 
 ### Rust tests per crate
 
 | crate | unit | integration | ignored |
 |---|---|---|---|
-| `aoex-vift` | 41 | 23 | 0 |
+| `aoex-vift` | 42 | 24 | 0 |
 | `aoex-vift-enterprise` | 0 | 4 | 0 |
 | `vift-enterprise` | 18 | 0 | 0 |
 | `vift-lib-core` | 24 | 0 | 0 |
@@ -58,11 +58,13 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `apply workloads` | unit | `aoex-vift` `a_file_is_its_workloads_or_says_what_is_wrong` | test | a file is its workloads or says what is wrong |
 | `apply workloads` | unit | `aoex-vift` `a_workload_that_is_not_there_is_made_and_started` | test | a workload that is not there is made and started |
 | `apply workloads` | unit | `aoex-vift` `a_workload_that_is_there_changes_only_where_it_differs` | test | a workload that is there changes only where it differs |
+| `apply workloads` | unit | `aoex-vift` `a_part_that_is_not_as_the_file_says_is_said` | test | a part that is not as the file says is said |
 | `apply workloads` | unit | `aoex-vift` `a_running_workload_is_never_deleted` | test | a running workload is never deleted |
 | `apply workloads` | unit | `vift-lib-core` `apply_workloads_must_have_its_file` | test | apply workloads must have its file |
-| `apply workloads` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
+| `apply workloads` | unit | 1 more in `vift-lib-core` | test | |
 | `apply workloads` | integration | `aoex-vift` `apply_workloads_asks_first_then_changes_what_differs` | test | apply workloads asks first then changes what differs |
 | `apply workloads` | integration | `aoex-vift` `a_workload_that_is_not_shown_is_not_as_it_should_be` | test | a workload that is not shown is not as it should be |
+| `apply workloads` | integration | `aoex-vift` `a_part_that_differs_is_said_and_left_alone` | test | a part that differs is said and left alone |
 | `balance hosts` | cli | `hosts-and-estates` | asserted | drain, undrain and retire a host through vvft and vcft (stand-in), placement rules, the balance of the hosts, placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
 | `balance hosts` | unit | `aoex-vift` `a_production_host_is_emptied_with_four_eyes_only` | test | a production host is emptied with four eyes only |
 | `balance hosts` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
