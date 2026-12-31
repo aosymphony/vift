@@ -29,8 +29,8 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 
 | member | role | why it belongs | commands |
 |---|---|---|---|
-| vvft | product | a product of the suite (vm) | 121 |
-| vcft | product | a product of the suite (container) | 138 |
+| vvft | product | a product of the suite (vm) | 126 |
+| vcft | product | a product of the suite (container) | 139 |
 | vift | own | the suite's own commands | 37 |
 | estm | substrate | the estate inventory vift's search and capacity answer from, and vvft and vcft write their VMs and containers into | 27 |
 
@@ -46,7 +46,7 @@ The tasks are the suite's one grouping: `aoex vift`, the view Commands by task a
 | Hosts and capacity | estm | collect node · list capacity |
 | Virtual machines | vvft | abort migration · add app · clone vm · close app · close console · copy file · create vm · delete vm · detect apps · eject iso · exec vm · export screenshot · export vm · import vm · insert iso · list apps · list events · list vms · migrate vm · open app · open console · pause vm · remove app · reset vm · restart vm · resume vm · send keys · show migration · show vm · start vm · start vms · stats · status vm · stop vm · update vm · watch events |
 | Virtual machines | vift | apply workloads · create vm |
-| Containers | vcft | apply stack · attach container · backup container · backup pod · commit container · create container · create pod · delete container · delete pod · delete stack · delete workload · exec container · kill container · list configs · list containers · list events · list files · list pods · list secrets · list stacks · list workloads · logs container · migrate container · migrate pod · pause container · receive container · restart container · restart pod · restart workload · restore container · restore pod · resume container · rollback container · rollback pod · rollback stack · rollback workload · run container · scale workload · show container · show file · show pod · show stack · start container · start pod · stats container · status container · stop container · stop pod · stop stack · top container · update container · update pod · update stack · update workload · watch events |
+| Containers | vcft | apply stack · attach container · backup container · backup pod · commit container · create container · create pod · delete container · delete pod · delete stack · delete workload · exec container · kill container · list configs · list containers · list events · list files · list pods · list secrets · list stacks · list workloads · logs container · migrate container · migrate pod · migrate stack · pause container · receive container · restart container · restart pod · restart workload · restore container · restore pod · resume container · rollback container · rollback pod · rollback stack · rollback workload · run container · scale workload · show container · show file · show pod · show stack · start container · start pod · stats container · status container · stop container · stop pod · stop stack · top container · update container · update pod · update stack · update workload · watch events |
 | Containers | vift | create container |
 | Images and templates | vvft | convert image · create image · create template · delete image · delete template · export image · import image · list catalog · list images · list templates · resize image · show image · show template · update template |
 | Images and templates | vcft | add registry · build image · convert image · copy image · create image · create image-rule · delete image · delete image-rule · list base-images · list image-rules · list images · list registries · list repositories · list scans · list tags · load image · prune images · pull image · push image · remove registry · save image · scan image · scan images · show image · show registry · show sbom · show scan · sign image · tag image · update registry · verify image |
