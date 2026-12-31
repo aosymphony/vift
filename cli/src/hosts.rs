@@ -18,6 +18,7 @@
 //! inventory. `AO_VIFT_AOEX` names a stand-in for `aoex` in tests.
 
 use std::collections::BTreeMap;
+use std::io::Write;
 use std::net::ToSocketAddrs;
 use std::os::unix::fs::OpenOptionsExt;
 use std::time::Duration;
