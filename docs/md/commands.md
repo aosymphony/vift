@@ -192,7 +192,9 @@ workloads:
 ```
 
 - A workload's keys are the flags of `aoex vvft create vm` and `aoex vcft create container`; a list repeats the flag, `label` is a map.
-- A workload that is not there is made with every key and started where `state: running`; one that is there is held to its CPUs, memory, labels, a container's image and its state, and changed only where it differs (what its platform does not say is not compared); the other keys (a disk, a NIC, a published port, a VM's image) are what it is made with: they are not compared, and the answer names them for each workload that is there (`not compared …`, `not_compared` in the JSON).
+- A workload that is not there is made with every key and started where `state: running`; one that is there is held to its CPUs, memory, labels, a container's image and its state, and changed only where it differs (what its platform does not say is not compared); its parts and the other keys are never changed.
+- THE PARTS of a workload that is there — a VM's disks (`disk`: pool, size, bus, settings) and network cards (`nic`), a container's mounts (`volume`), published ports (`publish`) and networks (`network`) — are read back, in the file's order, and what differs is said: `DIFFERS <workload>` with a line for each part, `differs` in the JSON. Nothing repairs them: a disk made from a wrong plan would be a disk lost. Such a workload does not count as it should be.
+- The remaining keys (a VM's image, its first boot) are what it is made with: they are not compared, and the answer names them for each workload that is there (`not compared …`, `not_compared` in the JSON).
 - A workload whose CPUs and memory cannot be shown is not called as it should be: nothing is changed, exit 1.
 - `state: absent` deletes a workload that is there; a running one is refused — `state: stopped` first. A workload the file does not name is left alone.
 - Every making, changing and deleting is asked of its member as a dry run before the first change: one refused — a right, a placement rule, a quota — and nothing is changed. A change that fails ends the run (exit 1); what was done stays, and the next run goes on from there.
