@@ -1,3 +1,7 @@
+---
+kind: explanation
+---
+
 # Drain and retire a host, placement rules, load balancing, placement advice, several estates (the add-on vift.enterprise)
 
 These commands come with the add-on `vift.enterprise` (edition Enterprise).

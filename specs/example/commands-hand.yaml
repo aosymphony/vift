@@ -1,0 +1,29 @@
+# THE HAND-KEPT PART OF VIFT'S COMMAND EXAMPLES — read by op/ao scripts/build/gen-command-examples.py,
+# which writes specs/example/commands.yaml. Keys: values, results, titles, phrases, drop, exceptions, commands.
+family: vift
+values:
+  via: 'ssh ops@server01.example.com aoex'
+  text: 'web'
+  platform: 'libvirt+node://node01/system'
+  container: 'podman+node://node01/system/web'
+results:
+  add host: 'The host with its address and its connections'
+  advise placement: 'The hosts from the best to the worst, each with its reasons'
+  balance hosts: 'The moves, those that mend a rule first, each with the load before and after'
+  check: 'One line per check; exit 1 when one fails'
+  config: 'One row per setting with its value and where it comes from'
+  create container: 'What `aoex vcft create container` answers: the container, made and not started'
+  create placement-rule: 'The rule is in force for the next placement; nothing moves now'
+  create vm: 'What `aoex vvft create vm` answers: the VM, defined and shut off'
+  define estate: 'The estate is known to `search estates` and `report estates`. Without the closed edition: E501 `not_in_edition`'
+  delete estate: 'The estate is out of the search. Without the closed edition: E501 `not_in_edition`'
+  delete placement-rule: 'The rule is gone; nothing moves'
+  docs: 'The list of the documents; with a name the document itself'
+  drain host: 'One line per workload: where it moved to, or why it cannot move; the host takes nothing new'
+  info: 'One line per command and whether it is built'
+  list estates: 'One row per estate. Without the closed edition: E501 `not_in_edition`'
+  list placement-rules: 'One row per rule: apart, together, on or off, and its workloads'
+  remove host: 'The host is off the list; its workloads stay where they run'
+  report estates: 'One row per estate and host: VMs, containers, capacity. Without the closed edition: E501 `not_in_edition`'
+  search: 'One row per VM or container with its host and its address'
+  search estates: 'One row per VM or container with its estate. Without the closed edition: E501 `not_in_edition`'
