@@ -13,12 +13,12 @@ parameters:
   WORKLOAD: {required: true}
 variables:
   WORKFLOW: 'wfen'  # wfen | queue — the workflow engine that runs this card
-  POOL: ''  # the pool the share is taken of; empty = none, refused where vift.pools.required is true
+  POOL: ''  # the pool the share is taken of; empty = the pool the workload has a share of already (its share is changed), else none — refused where vift.pools.required is true
   WORKLOAD: ''  # the VM's or container's URI (libvirt+ssh://kvm1/system/web-01, podman://kvm1/user/web)
   KIND: ''  # vm · container; empty = vm
-  CPUS: ''  # the vCPUs it takes; empty = 0
-  MEMORY: ''  # the memory it takes, with its unit (4GiB); empty = 0
-  STORAGE: ''  # the disks or volumes it takes, with their unit (40GiB); empty = 0
+  CPUS: ''  # the vCPUs it takes; empty = 0, or what its share has
+  MEMORY: ''  # the memory it takes, with its unit (4GiB); empty = 0, or what its share has
+  STORAGE: ''  # the disks or volumes it takes, with their unit (40GiB); empty = 0, or what its share has
   OUTPUT: 'text'  # text for a person, json for a program — text | json
   TIME_LIMIT: ''  # the step's time limit (90s, 30m, 2h); empty = none — wlen ends the step at it
   MEMORY_LIMIT: ''  # the step's memory limit (512MiB, 8GiB); empty = none

@@ -6,8 +6,9 @@
 //! A SHARE is what one workload takes of a pool. It is reserved before the
 //! workload is made (`reserve share`), confirmed when it is there (`confirm
 //! share`) and given back when it is deleted or was not made (`release
-//! share`). The members do that for every VM and container that names a pool
-//! (`create vm --pool`, `create container --pool`).
+//! share`). The members do that for every VM and container whose label
+//! names a pool (`create vm --label pool=<name>`, `create container --label
+//! pool=<name>`).
 //!
 //! TWO REQUESTS AT THE SAME MOMENT NEVER EXCEED A POOL: a reservation is read,
 //! judged and written under the one lock of `pools.json` in the estate
@@ -458,6 +459,13 @@ fn reserve_cmd(m: &ArgMatches) -> Result<Done, String> {
         return Err("--workload: the VM's or container's URI".into());
     }
     let w = who();
+    // A WORKLOAD THAT HAS A SHARE and names no pool changes that share (an
+    // update to another size): what the call does not name stays as it is
+    let has = read()?.iter().filter(|p| w.sees(p)).find_map(|p| p.shares.get(&workload).map(|s| (p.name.clone(), s.clone())));
+    let pool = match (&has, pool.is_empty()) {
+        (Some((p, _)), true) => p.clone(),
+        _ => pool,
+    };
     if pool.is_empty() {
         let required = setting("AO_VIFT_POOLS_REQUIRED").is_some_and(|v| v.trim() == "true");
         if required && !w.estate {
@@ -467,11 +475,13 @@ fn reserve_cmd(m: &ArgMatches) -> Result<Done, String> {
     }
     let memory = hosts::one(m, "memory");
     let storage = hosts::one(m, "storage");
+    let was = has.as_ref().filter(|(p, _)| *p == pool).map(|(_, s)| s.clone());
+    let old = was.clone().unwrap_or_default();
     let share = Share {
         kind,
-        cpus: count(m, "cpus")?,
-        memory_mib: if memory.is_empty() { 0 } else { size(&memory)? >> 20 },
-        storage_bytes: if storage.is_empty() { 0 } else { size(&storage)? },
+        cpus: if hosts::one(m, "cpus").is_empty() { old.cpus } else { count(m, "cpus")? },
+        memory_mib: if memory.is_empty() { old.memory_mib } else { size(&memory)? >> 20 },
+        storage_bytes: if storage.is_empty() { old.storage_bytes } else { size(&storage)? },
         state: "reserved".into(),
         by: w.account.clone(),
         at: hosts::now(),
@@ -481,6 +491,9 @@ fn reserve_cmd(m: &ArgMatches) -> Result<Done, String> {
     let mut v = share.to_json(&workload);
     v["pool"] = json!(pool);
     v["reserved"] = json!(true);
+    if let Some(o) = &was {
+        v["was"] = json!({ "cpus": o.cpus, "memory_mib": o.memory_mib, "storage_bytes": o.storage_bytes });
+    }
     Ok(Done { json: v, text: format!("{workload}: a share of the pool {pool} is reserved — {} vCPUs, {} MiB memory, {} bytes storage", share.cpus, share.memory_mib, share.storage_bytes), ok: true })
 }
 

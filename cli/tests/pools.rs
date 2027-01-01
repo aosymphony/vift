@@ -85,7 +85,13 @@ fn a_tenant_neither_sees_nor_uses_another_organisations_pool() {
     assert_eq!(e.json("carl", &["release", "share", "--workload", "libvirt://a/system/one"])["released"], false);
     let o = e.run("carl", &["reserve", "share", "--pool", "shop", "--workload", "libvirt://a/system/one", "--cpus", "1"]);
     assert!(!o.status.success() && !text(&o).contains("lab"), "{}", text(&o));
+    // an update names no pool and only what changes: the rest of its share stays; a larger one that does not fit leaves it
+    let r = e.json("ben", &["reserve", "share", "--workload", "libvirt://a/system/one", "--cpus", "6"]);
+    assert_eq!((r["pool"].as_str(), r["cpus"].as_u64(), r["memory_mib"].as_u64(), r["was"]["cpus"].as_u64()), (Some("lab"), Some(6), Some(8192), Some(4)));
+    assert!(!e.run("ben", &["reserve", "share", "--workload", "libvirt://a/system/one", "--cpus", "9"]).status.success());
+    assert!(e.run("ben", &["reserve", "share", "--workload", "libvirt://a/system/one", "--cpus", "4"]).status.success());
     let shown = e.json("ann", &["show", "pool", "--name", "lab"]);
+    assert_eq!(shown["shares"][0]["state"], "held", "an update keeps a held share held");
     assert_eq!((shown["held"]["cpus"].as_u64(), shown["free"]["cpus"].as_u64(), shown["shares"].as_array().map(Vec::len)), (Some(4), Some(4), Some(1)));
     // a limit is not set below what is held; a pool that holds a share stays
     let o = e.run("aoadm", &["update", "pool", "--name", "lab", "--cpus", "2"]);

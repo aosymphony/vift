@@ -497,9 +497,10 @@ commands:
           create that failed). A reservation never ends by itself: a
           create whose host was lost in the middle keeps its share, and
           `aoex vift check pools` names it. The members do all three for a
-          workload made with --pool (`aoex vvft create vm --pool`, `aoex
-          vcft create container --pool`). A workload that has a share and
-          is reserved again changes its share (an update to another size).
+          workload whose label names a pool (`aoex vvft create vm --label
+          pool=<name>`, `aoex vcft create container --label pool=<name>`).
+          A workload that has a share and is reserved again changes its
+          share (an update to another size).
         permission: change
         parameters:
           workload:
@@ -1606,9 +1607,10 @@ commands:
           create that failed). A reservation never ends by itself: a
           create whose host was lost in the middle keeps its share, and
           `aoex vift check pools` names it. The members do all three for a
-          workload made with --pool (`aoex vvft create vm --pool`, `aoex
-          vcft create container --pool`). A workload that has a share and
-          is reserved again changes its share (an update to another size).
+          workload whose label names a pool (`aoex vvft create vm --label
+          pool=<name>`, `aoex vcft create container --label pool=<name>`).
+          A workload that has a share and is reserved again changes its
+          share (an update to another size).
         permission: change
         parameters:
           workload:
@@ -1719,15 +1721,17 @@ commands:
           create that failed). A reservation never ends by itself: a
           create whose host was lost in the middle keeps its share, and
           `aoex vift check pools` names it. The members do all three for a
-          workload made with --pool (`aoex vvft create vm --pool`, `aoex
-          vcft create container --pool`). A workload that has a share and
-          is reserved again changes its share (an update to another size).
+          workload whose label names a pool (`aoex vvft create vm --label
+          pool=<name>`, `aoex vcft create container --label pool=<name>`).
+          A workload that has a share and is reserved again changes its
+          share (an update to another size).
         permission: change
         parameters:
           pool:
             help: |-
-              the pool the share is taken of; empty = none, refused
-              where vift.pools.required is true
+              the pool the share is taken of; empty = the pool the
+              workload has a share of already (its share is changed),
+              else none — refused where vift.pools.required is true
             type: string
             value: POOL
           workload:
@@ -1745,18 +1749,19 @@ commands:
             value: KIND
           cpus:
             help: |-
-              the vCPUs it takes; empty = 0
+              the vCPUs it takes; empty = 0, or what its share has
             type: string
             value: CPUS
           memory:
             help: |-
-              the memory it takes, with its unit (4GiB); empty = 0
+              the memory it takes, with its unit (4GiB); empty = 0, or
+              what its share has
             type: string
             value: MEMORY
           storage:
             help: |-
               the disks or volumes it takes, with their unit (40GiB);
-              empty = 0
+              empty = 0, or what its share has
             type: string
             value: STORAGE
           output:

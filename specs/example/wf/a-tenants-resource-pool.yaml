@@ -7,7 +7,7 @@
 # shown with what it holds and what is free, the pools checked, the share
 # given back and the pool deleted. Nothing is made on a platform: the
 # members take and give back shares the same way for a workload created
-# with --pool.
+# with the label pool=<name>.
 
 name: a-tenants-resource-pool
 kind: complex

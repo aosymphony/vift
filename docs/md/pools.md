@@ -26,7 +26,8 @@ A resource pool is an organisation's share of the estate: how many vCPUs, how mu
 | `aoex vift release share --workload <uri>` | it is deleted, or was not made | the share is back |
 
 - A workload that has a share and is reserved again changes its share: an update to another size. A larger one that does not fit is refused and the old share stays.
-- The members do all three: `aoex vvft create vm --pool lab`, `aoex vcft create container --pool lab` reserve before anything is made, confirm when it is made and release when the create fails; `delete vm` and `delete container` release.
+- The members do all three for a workload whose label names a pool: `aoex vvft create vm … --label pool=lab`, `aoex vcft create container … --label pool=lab` reserve before anything is made, confirm when it is made and release when the create fails; `update vm --cpus | --memory` changes the share first and puts it back where the update fails; `delete vm` and `delete container` release. A dry run asks nothing and holds nothing.
+- With `vift.pools.required` true the members ask for every new workload: a tenant's VM or container without the label is refused.
 - A container made in a pool that limits vCPUs or memory needs its own limits (`--cpus`, `--memory`): what has no limit cannot be counted.
 
 ## The pools
