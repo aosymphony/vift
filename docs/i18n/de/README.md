@@ -84,7 +84,5 @@ scripts/aoex.sh vift generate man           # cli/man
 - [`docs/md/schedules.md`](docs/md/schedules.md)
 - [`docs/md/results.md`](docs/md/results.md)
 - [`docs/md/scripts.md`](docs/md/scripts.md)
-- [`docs/md/gap-analysis.md`](docs/md/gap-analysis.md)
-- [`docs/md/why-we-win.md`](docs/md/why-we-win.md)
 
 - Die Mitglieder, ihre Kommandos nach Aufgabe und wie sie zusammenarbeiten: [docs/md/suite.md](docs/md/suite.md).
