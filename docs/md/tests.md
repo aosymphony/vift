@@ -138,7 +138,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `create vm` | integration | `aoex-vift` `a_new_vm_and_a_new_container_are_handed_to_their_member_as_given` | test | a new vm and a new container are handed to their member as given |
 | `create vm` | integration | `aoex-vift` `the_former_target_runs_with_a_warning_until_its_release` | test | the former target runs with a warning until its release |
 | `create vm` | integration | `aoex-vift-enterprise` `a_new_vm_a_must_rule_forbids_on_its_host_is_not_made` | test | a new vm a must rule forbids on its host is not made |
-| `define estate` | cli | `hosts-and-estates` | exit | drain, undrain and retire a host through vvft and vcft (stand-in), placement rules, the balance of the hosts, placement advice with its reasons, search and report over several estates — with the refusals and the dry runs |
+| `define estate` | cli | `hosts-and-estates` | exit | drain, undrain and retire a host through vvft and vcft (stand-in), placement rules, the balance of the hosts, placement advice with its reasons, search and report over several estates — with the refusals and the dry runs ([example](command-examples.md#vift-define-estate)) |
 | `define estate` | unit | `aoex-vift` `without_the_add_on_its_commands_are_refused_by_name` | test | without the add on its commands are refused by name |
 | `define estate` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `define estate` | unit | `vift-enterprise` `several_estates_are_searched_and_reported_and_one_unreached_is_named` | test | several estates are searched and reported and one unreached is named |

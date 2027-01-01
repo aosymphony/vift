@@ -104,7 +104,7 @@ Every parameter of a command: `aoex vift <command> --help`. The tests: [`tests.m
 aoex vift advise placement --memory 16GiB
 ```
 
-Checked against the command's parameters.
+Result: The hosts from the best to the worst, each with its reasons. Checked against the command's parameters.
 
 **The answer as JSON, for a script; the vCPUs the workload needs**
 
@@ -130,7 +130,7 @@ Shows: `--kind`. Checked against the command's parameters.
 aoex vift list estates
 ```
 
-Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
+Result: One row per estate. Without the closed edition: E501 `not_in_edition`. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
 
 **The answer as JSON, for a script**
 
@@ -145,15 +145,15 @@ Shows: `--output json`. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/
 **Find VMs and containers in several estates at once, each row with its estate**
 
 ```sh
-aoex vift search estates --text 'checked and agreed'
+aoex vift search estates --text web
 ```
 
-Checked against the command's parameters.
+Result: One row per VM or container with its estate. Without the closed edition: E501 `not_in_edition`. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 
 ```sh
-aoex vift search estates --text 'checked and agreed' --output json
+aoex vift search estates --text web --output json
 ```
 
 Shows: `--output json`. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
@@ -166,7 +166,7 @@ Shows: `--output json`. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/
 aoex vift report estates
 ```
 
-Checked against the command's parameters.
+Result: One row per estate and host: VMs, containers, capacity. Without the closed edition: E501 `not_in_edition`. Checked against the command's parameters.
 
 **The answer as JSON, for a script; only this estate**
 
@@ -288,7 +288,7 @@ Shows: `--output json`. Result: JSON with `platforms.0.name` = `kvm1-libvirt`, `
 aoex vift list placement-rules
 ```
 
-Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
+Result: One row per rule: apart, together, on or off, and its workloads. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
 
 **The answer as JSON, for a script**
 
@@ -339,15 +339,15 @@ Shows: `--output json`. Result: JSON with `member` = `vcft`, `host` = `host:kvm1
 **Find VMs and containers by name, label, image, port, address or node, in one list**
 
 ```sh
-aoex vift search --text 'checked and agreed'
+aoex vift search --text web
 ```
 
-Tested in [`built-commands`](../../specs/test/cli/wf/built-commands.yaml).
+Result: One row per VM or container with its host and its address. Tested in [`built-commands`](../../specs/test/cli/wf/built-commands.yaml).
 
 **The answer as JSON, for a script**
 
 ```sh
-aoex vift search --text 'checked and agreed' --output json
+aoex vift search --text web --output json
 ```
 
 Shows: `--output json`. Tested in [`built-commands`](../../specs/test/cli/wf/built-commands.yaml).
@@ -360,7 +360,7 @@ Shows: `--output json`. Tested in [`built-commands`](../../specs/test/cli/wf/bui
 aoex vift info
 ```
 
-Checked against the command's parameters.
+Result: One line per command and whether it is built. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 
@@ -406,7 +406,7 @@ aoex vift inventory --kind vm --state running --output json
 
 Shows: `--kind`, `--state`, `--output json`. Result: JSON with `workloads.1.name` = `db1`. Tested in [`hosts-and-platforms`](../../specs/test/cli/wf/hosts-and-platforms.yaml).
 
-**Only one owner; a label k=v (env=prod, site=fra1); repeatable**
+**Only the customer's workloads; a label k=v (env=prod, site=fra1); repeatable**
 
 ```sh
 aoex vift inventory --owner customer --label env=prod --output json
@@ -486,7 +486,7 @@ Shows: `--output json`. Checked against the command's parameters.
 aoex vift check
 ```
 
-Tested in [`built-commands`](../../specs/test/cli/wf/built-commands.yaml).
+Result: One line per check; exit 1 when one fails. Tested in [`built-commands`](../../specs/test/cli/wf/built-commands.yaml).
 
 **The answer as JSON, for a script**
 
@@ -506,7 +506,7 @@ Shows: `--output json`. Tested in [`built-commands`](../../specs/test/cli/wf/bui
 aoex vift drain host --name kvm1
 ```
 
-Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
+Result: One line per workload: where it moved to, or why it cannot move; the host takes nothing new. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
 
 **See what would happen, and change nothing**
 
@@ -524,7 +524,7 @@ aoex vift drain host --name kvm1 --output json
 
 Shows: `--output json`. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
 
-**Up to a day**
+**Set the to**
 
 ```sh
 aoex vift drain host --name host:kvm1 --to host:kvm2
@@ -558,13 +558,13 @@ aoex vift undrain host --name demo --output json
 
 Shows: `--output json`. Tested in [`drain-balance-undrain-live`](../../specs/test/cli/wf/drain-balance-undrain-live.yaml) (needs the real system).
 
-**A call that is refused**
+**A call that ends with an error**
 
 ```sh
 aoex vift undrain host --name kvm1
 ```
 
-Shows: a call the command does not accept. Result: The text `does not come back`. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
+Shows: a call that fails. Result: The text `does not come back`. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
 
 ### vift balance hosts
 
@@ -574,7 +574,7 @@ Shows: a call the command does not accept. Result: The text `does not come back`
 aoex vift balance hosts
 ```
 
-Checked against the command's parameters.
+Result: The moves, those that mend a rule first, each with the load before and after. Checked against the command's parameters.
 
 **See what would happen, and change nothing**
 
@@ -584,7 +584,7 @@ aoex vift balance hosts --threshold 100 --dry-run true --output json
 
 Shows: `--threshold`, `--dry-run true`, `--output json`. Result: What it would do; nothing is changed. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
 
-**Only the first rows**
+**At most this many moves in one run**
 
 ```sh
 aoex vift balance hosts --limit 3
@@ -625,26 +625,26 @@ Shows: `--dry-run true`, `--output json`. Result: JSON with `dry_run` = `true`, 
 **Create a container on an engine**
 
 ```sh
-aoex vift create container --container web
+aoex vift create container --container podman+node://node01/system/web
 ```
 
-Checked against the command's parameters.
+Result: What `aoex vcft create container` answers: the container, made and not started. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 
 ```sh
-aoex vift create container --container web --output json
+aoex vift create container --container podman+node://node01/system/web --output json
 ```
 
 Shows: `--output json`. Checked against the command's parameters.
 
-**A call that is refused**
+**A call that ends with an error**
 
 ```sh
 aoex vift create container --container podman:///user/web --dry-run true
 ```
 
-Shows: a call the command does not accept. Result: The text `--image`. Tested in [`create-handover`](../../specs/test/cli/wf/create-handover.yaml).
+Shows: a call that fails. Result: The text `--image`. Tested in [`create-handover`](../../specs/test/cli/wf/create-handover.yaml).
 
 ### vift delete estate
 
@@ -654,7 +654,7 @@ Shows: a call the command does not accept. Result: The text `--image`. Tested in
 aoex vift delete estate --name gone
 ```
 
-Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
+Result: The estate is out of the search. Without the closed edition: E501 `not_in_edition`. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
 
 **See what would happen, and change nothing**
 
@@ -669,15 +669,15 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 **Name another estate and how its aoex is reached, for search and report across estates**
 
 ```sh
-aoex vift define estate --name demo --via '<via>'
+aoex vift define estate --name fra --via 'ssh ops@server01.example.com aoex'
 ```
 
-Checked against the command's parameters.
+Result: The estate is known to `search estates` and `report estates`. Without the closed edition: E501 `not_in_edition`. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
 
 **See what would happen, and change nothing**
 
 ```sh
-aoex vift define estate --name demo --via '<via>' --dry-run true
+aoex vift define estate --name demo --via 'ssh ops@server01.example.com aoex' --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
@@ -690,7 +690,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vift create placement-rule --name web --rule apart
 ```
 
-Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
+Result: The rule is in force for the next placement; nothing moves now. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
 
 **On another host**
 
@@ -708,13 +708,13 @@ aoex vift create placement-rule --name shop --rule together --strength should
 
 Shows: `--strength`. Checked against the command's parameters.
 
-**A call that is refused**
+**A call that ends with an error**
 
 ```sh
 aoex vift create placement-rule --name db --rule on
 ```
 
-Shows: a call the command does not accept. Result: The text `needs --host`. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
+Shows: a call that fails. Result: The text `needs --host`. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
 
 ### vift delete placement-rule
 
@@ -724,7 +724,7 @@ Shows: a call the command does not accept. Result: The text `needs --host`. Test
 aoex vift delete placement-rule --name db
 ```
 
-Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
+Result: The rule is gone; nothing moves. Tested in [`hosts-and-estates`](../../specs/test/cli/wf/hosts-and-estates.yaml).
 
 **See what would happen, and change nothing**
 
@@ -739,26 +739,26 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 **Create a VM on a platform**
 
 ```sh
-aoex vift create vm --platform podman:///user --name demo
+aoex vift create vm --platform libvirt+node://node01/system --name demo
 ```
 
-Checked against the command's parameters.
+Result: What `aoex vvft create vm` answers: the VM, defined and shut off. Checked against the command's parameters.
 
 **The answer as JSON, for a script**
 
 ```sh
-aoex vift create vm --platform podman:///user --name demo --output json
+aoex vift create vm --platform libvirt+node://node01/system --name demo --output json
 ```
 
 Shows: `--output json`. Checked against the command's parameters.
 
-**A call that is refused**
+**A call that ends with an error**
 
 ```sh
 aoex vift create vm
 ```
 
-Shows: a call the command does not accept. Result: The text `vift list platforms`. Tested in [`create-handover`](../../specs/test/cli/wf/create-handover.yaml).
+Shows: a call that fails. Result: The text `vift list platforms`. Tested in [`create-handover`](../../specs/test/cli/wf/create-handover.yaml).
 
 ## Add & remove
 
@@ -770,7 +770,7 @@ Shows: a call the command does not accept. Result: The text `vift list platforms
 aoex vift add host --name kvm1
 ```
 
-Tested in [`hosts-and-platforms`](../../specs/test/cli/wf/hosts-and-platforms.yaml).
+Result: The host with its address and its connections. Tested in [`hosts-and-platforms`](../../specs/test/cli/wf/hosts-and-platforms.yaml).
 
 **The answer as JSON, for a script; where the host is reached**
 
@@ -802,7 +802,7 @@ Shows: `--asset`. Checked against the command's parameters.
 aoex vift remove host --name kvm1
 ```
 
-Tested in [`hosts-and-platforms`](../../specs/test/cli/wf/hosts-and-platforms.yaml).
+Result: The host is off the list; its workloads stay where they run. Tested in [`hosts-and-platforms`](../../specs/test/cli/wf/hosts-and-platforms.yaml).
 
 **Do it although something speaks against it; the answer as JSON, for a script**
 
@@ -935,7 +935,7 @@ Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked a
 aoex vift config
 ```
 
-Tested in [`built-commands`](../../specs/test/cli/wf/built-commands.yaml).
+Result: One row per setting with its value and where it comes from. Tested in [`built-commands`](../../specs/test/cli/wf/built-commands.yaml).
 
 **The answer as JSON, for a script**
 
@@ -953,7 +953,7 @@ Shows: `--output json`. Tested in [`built-commands`](../../specs/test/cli/wf/bui
 aoex vift docs
 ```
 
-Tested in [`built-commands`](../../specs/test/cli/wf/built-commands.yaml).
+Result: The list of the documents; with a name the document itself. Tested in [`built-commands`](../../specs/test/cli/wf/built-commands.yaml).
 
 **The answer as JSON, for a script**
 
@@ -963,7 +963,7 @@ aoex vift docs --output json
 
 Shows: `--output json`. Tested in [`built-commands`](../../specs/test/cli/wf/built-commands.yaml).
 
-**By its name**
+**The one with this name**
 
 ```sh
 aoex vift docs --name architecture
