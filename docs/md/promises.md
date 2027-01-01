@@ -31,4 +31,6 @@ Every value, proposition and maxim of the vift manifesto, set against the code o
 | M1 | Two inventories of one host are two opinions about it | **partly kept** | the host is bound to the one asum asset (`--asset`, `show host` reads it); the members' rows of the host are not compared with the asset's facets | the members' view of a host set beside its asum asset |
 | M2 | The workload forgotten on a drained host is found by the outage | **kept** (vift.enterprise) | the drain lists what stays on the host; `retire host` names every workload still there | — |
 
+- The name: Fault-tolerant (FT) means here: after a server failure the VM or container starts again on another server; its memory is lost, data on the shared storage stays, and there is a short interruption. AO does not take over the running state — decided: not offered. No promise of the manifesto says otherwise.
+
 kept 8 · partly kept 8 · not yet kept 4

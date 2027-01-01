@@ -6,6 +6,7 @@ topic: suite
 # vift — FT virtualisation, its members and their commands
 
 vift is the suite of vvft (virtual machines) and vcft (containers), with commands of its own: the hosts under management, capacity, the combined inventory and search.
+Fault-tolerant (FT) means here: after a server failure the VM or container starts again on another server; its memory is lost, data on the shared storage stays, and there is a short interruption. AO does not take over the running state — decided: not offered.
 Its commands are the union of its own and its members', grouped by task: hosts and capacity, virtual machines, containers, images and templates, storage and networks, snapshots backup and failover, platforms and engines, find and report, configure.
 
 ## How the members work together
