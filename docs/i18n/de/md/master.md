@@ -55,8 +55,6 @@ translated_from: {source: md/master.md, sha256: cc3cf23a535960e588e9435eb67aed11
 - [`schedules.md`](schedules.md) — wann die Kommandos laufen.
 - [`results.md`](results.md) — was ein Lauf hinterlässt.
 - [`scripts.md`](scripts.md) — der Shell-Einstiegspunkt.
-- [`gap-analysis.md`](gap-analysis.md) — der Vergleich mit den Wettbewerbern.
-- [`why-we-win.md`](why-we-win.md) — die Positionierung.
 
 ## Diagramme
 
