@@ -534,13 +534,14 @@ commands:
     scenario: hosts-and-platforms
   watch events:
   - title: 'Follow every platform''s and engine''s own events at once'
-    call: 'aoex vift watch events'
-    shows: 'the shortest call'
+    call: 'aoex vift watch events --duration soon'
+    shows: '`--duration`'
     result: 'JSON; its fields include `followed`, `watchers[].followed`'
-    proof: parsed
-  - title: 'The answer as JSON, for a script; how long the platforms are followed'
+    proof: run
+    scenario: watch-events
+  - title: 'The answer as JSON, for a script'
     call: 'aoex vift watch events --duration 1s --output json'
-    shows: '`--duration`, `--output json`'
+    shows: '`--output json`'
     result: 'JSON with `followed` = `2`, `not_followed` = `1`, `watchers.0.followed` = `true`'
     proof: run
     scenario: watch-events

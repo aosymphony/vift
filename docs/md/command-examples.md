@@ -181,18 +181,18 @@ Shows: `--estate`, `--output json`. Tested in [`hosts-and-estates`](../../specs/
 **Follow every platform's and engine's own events at once**
 
 ```sh
-aoex vift watch events
+aoex vift watch events --duration soon
 ```
 
-Result: JSON; its fields include `followed`, `watchers[].followed`. Checked against the command's parameters.
+Shows: `--duration`. Result: JSON; its fields include `followed`, `watchers[].followed`. Tested in [`watch-events`](../../specs/test/cli/wf/watch-events.yaml).
 
-**The answer as JSON, for a script; how long the platforms are followed**
+**The answer as JSON, for a script**
 
 ```sh
 aoex vift watch events --duration 1s --output json
 ```
 
-Shows: `--duration`, `--output json`. Result: JSON with `followed` = `2`, `not_followed` = `1`, `watchers.0.followed` = `true`. Tested in [`watch-events`](../../specs/test/cli/wf/watch-events.yaml).
+Shows: `--output json`. Result: JSON with `followed` = `2`, `not_followed` = `1`, `watchers.0.followed` = `true`. Tested in [`watch-events`](../../specs/test/cli/wf/watch-events.yaml).
 
 **On another host**
 
