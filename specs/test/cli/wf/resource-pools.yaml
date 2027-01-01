@@ -1,0 +1,112 @@
+# AO workflow — scenario: resource-pools
+#
+# RESOURCE POOLS, in an estate of the scenario's own (no platform, no
+# member): two organisations with a pool each; an account sees and uses the
+# pools of its own organisation, another's is answered as a pool that is
+# not there; a share above a limit is refused by name and nothing is held;
+# twelve requests at the same moment for a pool with room for five: five
+# get a share, seven are refused; a pool in a pool counts in the one above;
+# a limit is never set below what is held; a share reserved and never
+# confirmed stays and is named by check pools; a pool is deleted only when
+# it holds nothing.
+# tests: create pool, update pool, delete pool, list pools, show pool, check pools, reserve share, confirm share, release share
+name: resource-pools
+description: |-
+  Scenario: vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment.
+runner: shell
+variables:
+  WORK: ''      # the answers and the organisations file. Required.
+  FIXTURES: ''  # the committed fixtures dir. Required.
+sandbox:
+  env:
+    AO_HOME: $CASE_TMP/ao-home
+    AO_DATA: $CASE_TMP/ao-data
+    AO_VIFT_POOLS_ORGANISATIONS: $CASE_TMP/work/organisations.env
+    AO_VIFT_POOLS_ESTATE_ACCOUNTS: operator
+    AO_VIFT_AOEX: /bin/false
+  dirs: ['$WORK', '$CASE_TMP/ao-home', '$CASE_TMP/ao-data']
+tier: single
+tasks:
+- name: two-organisations
+  command: >-
+    set -e;
+    aoex util write file --file "${WORK}/organisations.env" --text "$(printf 'ann=nokuma\nben=nokuma\ncarl=brandt\n')";
+    AO_USER=operator aoex vift create pool --name lab --organisation nokuma --cpus 8 --memory 16GiB --vms 5;
+    AO_USER=operator aoex vift create pool --name shop --organisation brandt --cpus 4;
+    AO_USER=ann aoex vift list pools --output json > "${WORK}/ann.json";
+    aoex util assert --file "${WORK}/ann.json" --path pools --len 1;
+    aoex util assert --file "${WORK}/ann.json" --path pools.0.name --eq lab;
+    AO_USER=carl aoex vift list pools --output json > "${WORK}/carl.json";
+    aoex util assert --file "${WORK}/carl.json" --path pools --len 1;
+    aoex util assert --file "${WORK}/carl.json" --path pools.0.name --eq shop;
+    AO_USER=operator aoex vift list pools --output json > "${WORK}/operator.json";
+    aoex util assert --file "${WORK}/operator.json" --path pools --len 2
+- name: anothers-pool-is-not-there
+  depends_on: [two-organisations]
+  command: >-
+    set -e; export AO_USER=carl;
+    aoex util check command --exit 1 --contains 'no pool lab' -- aoex vift show pool --name lab;
+    aoex util check command --exit 1 --contains 'no pool lab' -- aoex vift reserve share --pool lab --workload libvirt://kvm1/system/x --cpus 1;
+    aoex util check command --exit 1 --contains 'no pool lab' -- aoex vift update pool --name lab --cpus 99;
+    aoex util check command --exit 1 --contains 'no pool lab' -- aoex vift delete pool --name lab;
+    AO_USER=ann aoex vift show pool --name lab --output json > "${WORK}/lab.json";
+    aoex util assert --file "${WORK}/lab.json" --path shares --len 0;
+    aoex util assert --file "${WORK}/lab.json" --path limits.cpus --eq 8
+- name: a-share-above-a-limit-is-refused
+  depends_on: [anothers-pool-is-not-there]
+  command: >-
+    set -e; export AO_USER=ann;
+    aoex vift reserve share --pool lab --workload libvirt://kvm1/system/db --cpus 4 --memory 12GiB --output json > "${WORK}/db.json";
+    aoex util assert --file "${WORK}/db.json" --path state --eq reserved;
+    aoex vift confirm share --workload libvirt://kvm1/system/db;
+    aoex util check command --exit 1 --contains 'the pool lab would hold 20480 MiB memory of 16384: libvirt://kvm1/system/big gets no share' -- aoex vift reserve share --pool lab --workload libvirt://kvm1/system/big --cpus 1 --memory 8GiB;
+    aoex vift show pool --name lab --output json > "${WORK}/lab.json";
+    aoex util assert --file "${WORK}/lab.json" --path shares --len 1;
+    aoex util assert --file "${WORK}/lab.json" --path held.cpus --eq 4;
+    aoex util assert --file "${WORK}/lab.json" --path shares.0.state --eq held;
+    AO_USER=carl aoex vift release share --workload libvirt://kvm1/system/db --output json > "${WORK}/not-his.json";
+    aoex util assert --file "${WORK}/not-his.json" --path released --eq false;
+    aoex vift release share --workload libvirt://kvm1/system/db;
+    AO_USER=operator aoex vift update pool --name lab --cpus 5 --memory none
+- name: twelve-at-the-same-moment
+  depends_on: [a-share-above-a-limit-is-refused]
+  command: >-
+    set -e; export AO_USER=ben;
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    ( aoex vift reserve share --pool lab --workload "libvirt://kvm1/system/vm-$i" --cpus 1 > "${WORK}/r-$i.txt" 2>&1 || true ) & done; wait;
+    aoex vift show pool --name lab --output json > "${WORK}/lab.json";
+    aoex util assert --file "${WORK}/lab.json" --path shares --len 5;
+    aoex util assert --file "${WORK}/lab.json" --path held.cpus --eq 5;
+    aoex util assert --file "${WORK}/lab.json" --path free.cpus --eq 0;
+    test "$(grep -l 'would hold 6 vCPUs of 5' "${WORK}"/r-*.txt | wc -l)" = 7
+- name: a-pool-in-a-pool
+  depends_on: [twelve-at-the-same-moment]
+  command: >-
+    set -e; export AO_USER=carl;
+    aoex vift create pool --name web --organisation brandt --parent shop --cpus 3;
+    aoex vift create pool --name batch --organisation brandt --parent shop --cpus 3;
+    aoex util check command --exit 1 --contains 'makes pools of its own only' -- aoex vift create pool --name theirs --organisation nokuma;
+    aoex vift reserve share --pool web --workload podman://kvm1/user/front --kind container --cpus 3;
+    aoex util check command --exit 1 --contains 'the pool shop would hold 5 vCPUs of 4' -- aoex vift reserve share --pool batch --workload podman://kvm1/user/job --kind container --cpus 2;
+    aoex vift reserve share --pool batch --workload podman://kvm1/user/job --kind container --cpus 1;
+    aoex vift show pool --name shop --output json > "${WORK}/shop.json";
+    aoex util assert --file "${WORK}/shop.json" --path held.cpus --eq 4;
+    aoex util assert --file "${WORK}/shop.json" --path held.containers --eq 2;
+    aoex util assert --file "${WORK}/shop.json" --path pools --len 2;
+    aoex util check command --exit 1 --contains 'has a share of the pool web' -- aoex vift reserve share --pool batch --workload podman://kvm1/user/front --kind container --cpus 1;
+    aoex util check command --exit 1 --contains 'not set below what is held' -- aoex vift update pool --name shop --cpus 3;
+    aoex util check command --exit 1 --contains 'lies in it' -- aoex vift delete pool --name shop
+- name: never-confirmed-is-named-and-kept
+  depends_on: [a-pool-in-a-pool]
+  command: >-
+    set -e; export AO_USER=carl;
+    aoex vift confirm share --workload podman://kvm1/user/front;
+    sleep 2; export AO_VIFT_POOLS_RESERVATION=1;
+    aoex util check command --exit 1 --contains 'podman://kvm1/user/job is reserved for' -- aoex vift check pools;
+    aoex vift show pool --name batch --output json > "${WORK}/batch.json";
+    aoex util assert --file "${WORK}/batch.json" --path shares.0.state --eq reserved;
+    aoex vift release share --workload podman://kvm1/user/job;
+    aoex vift release share --workload podman://kvm1/user/front;
+    aoex vift delete pool --name batch; aoex vift delete pool --name web; aoex vift delete pool --name shop;
+    aoex vift list pools --output json > "${WORK}/carl.json";
+    aoex util assert --file "${WORK}/carl.json" --path pools --len 0

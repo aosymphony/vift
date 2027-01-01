@@ -19,3 +19,4 @@ onboard-host                single   wf/onboard-host.yaml
 suite-skeleton              journey  wf/suite-skeleton.yaml
 the-old-names-are-aliases   single   wf/the-old-names-are-aliases.yaml
 watch-events                single   wf/watch-events.yaml
+resource-pools              single   wf/resource-pools.yaml

@@ -1,0 +1,70 @@
+# AO example workflow — the example IS this file.
+# Run it with: scripts/aoex.sh vift example a-tenants-resource-pool
+#
+# A RESOURCE POOL FOR AN ORGANISATION: the pool made with its limits, a
+# share of it reserved for a VM that is about to be made, a second request
+# that would exceed the pool refused by name, the share confirmed, the pool
+# shown with what it holds and what is free, the pools checked, the share
+# given back and the pool deleted. Nothing is made on a platform: the
+# members take and give back shares the same way for a workload created
+# with --pool.
+
+name: a-tenants-resource-pool
+kind: complex
+group: execute
+card: create pool
+description: |-
+  An organisation's share of the estate: make a pool with limits, reserve and confirm a VM's share, see a request above the limit refused, show and check the pool, give the share back and delete the pool.
+runner: shell
+variables:
+  NAME: 'example-${AO_WORK_ID}'        # --name: the pool's name; deleted at the end
+  ORGANISATION: 'example'              # --organisation: whose pool it is (an estate account may name any)
+  CPUS: '8'                            # --cpus: the vCPUs its workloads may have together
+  MEMORY: '16GiB'                      # --memory: the memory they may have together
+  WORKLOAD: 'libvirt+node://node01/system/example-${AO_WORK_ID}'   # --workload: the VM's URI
+  OUTPUT: 'text'                       # --output: text for a person, json for a program
+tasks:
+- name: create-pool
+  command: >-
+    aoex vift create pool --name "${NAME}" --organisation "${ORGANISATION}" --cpus "${CPUS}" --memory "${MEMORY}" --output "${OUTPUT}"
+- name: reserve-share
+  # before the VM is made: half of the pool
+  command: >-
+    aoex vift reserve share --pool "${NAME}" --workload "${WORKLOAD}" --kind vm --cpus 4 --memory 8GiB --output "${OUTPUT}"
+- name: a-request-above-the-limit
+  # a second VM that does not fit is refused by name; nothing is held for it
+  command: >-
+    aoex vift reserve share --pool "${NAME}" --workload "${WORKLOAD}-big" --kind vm --cpus 6 --memory 4GiB --output "${OUTPUT}" || true
+- name: confirm-share
+  # the VM is there
+  command: >-
+    aoex vift confirm share --workload "${WORKLOAD}" --output "${OUTPUT}"
+- name: update-pool
+  command: >-
+    aoex vift update pool --name "${NAME}" --cpus 12 --output "${OUTPUT}"
+- name: show-pool
+  command: >-
+    aoex vift show pool --name "${NAME}" --output "${OUTPUT}"
+- name: list-pools
+  command: >-
+    aoex vift list pools --output "${OUTPUT}"
+- name: check-pools
+  # an example VM that was never made is named as not listed by the inventory
+  command: >-
+    aoex vift check pools --output "${OUTPUT}" || true
+- name: release-share
+  command: >-
+    aoex vift release share --workload "${WORKLOAD}" --output "${OUTPUT}"
+- name: delete-pool
+  command: >-
+    aoex vift delete pool --name "${NAME}" --output "${OUTPUT}"
+edges:
+- {from: create-pool, to: reserve-share}
+- {from: reserve-share, to: a-request-above-the-limit}
+- {from: a-request-above-the-limit, to: confirm-share}
+- {from: confirm-share, to: update-pool}
+- {from: update-pool, to: show-pool}
+- {from: show-pool, to: list-pools}
+- {from: list-pools, to: check-pools}
+- {from: check-pools, to: release-share}
+- {from: release-share, to: delete-pool}

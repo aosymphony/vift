@@ -74,6 +74,7 @@ const CREATE_CT_LONG: &str = "The one entry for a new container: the kind is the
 const CREATE_SUBS: &[Cmd] = &[
     Cmd { name: "vm", about: "Create a VM on a platform — handed to `aoex vvft create vm` with the same parameters", long: CREATE_VM_LONG, phase: 0, flags: &[NEW_PLATFORM, NEW_VM_NAME, DRY_RUN, OUTPUT], subs: &[] },
     Cmd { name: "placement-rule", about: "Say which workloads stay apart or together, or which hosts they run on or keep off", long: RULE_LONG, phase: 0, flags: &[RULE_NAME, RULE_KIND, RULE_WORKLOAD, RULE_HOST, RULE_STRENGTH, DRY, OUTPUT], subs: &[] },
+    Cmd { name: "pool", about: "Make a resource pool: an organisation's share of the estate, with its limits", long: POOL_LONG, phase: 0, flags: &[POOL_NAME, POOL_ORG, POOL_PARENT, POOL_CPUS, POOL_MEMORY, POOL_STORAGE, POOL_VMS, POOL_CONTAINERS, OUTPUT], subs: &[] },
     Cmd { name: "container", about: "Create a container on an engine — handed to `aoex vcft create container` with the same parameters", long: CREATE_CT_LONG, phase: 0, flags: &[NEW_CONTAINER, DRY_RUN, OUTPUT], subs: &[] },
 ];
 
@@ -93,21 +94,43 @@ const APPLY_FILE: Flag = Flag { long: "file", value: "FILE", takes: Takes::Must,
 const APPLY_LONG: &str = "The file names VMs and containers and how they should be; the members' own commands bring it about. A workload that is not there is made with every key of the file (the flags of aoex vvft create vm, aoex vcft create container; a list repeats the flag) and started where state: running. One that is there is held to its CPUs, memory, labels, a container's image and its state, and changed only where it differs (update, start, stop, resume). state: absent deletes it where it is there; a running workload is never deleted. Its parts — a VM's disks and network cards, a container's mounts, published ports and networks — are read back and what differs is said, never changed. The other keys are what a workload is made with and are not compared. A workload the file does not name is left alone. Every making, changing and deleting is asked of the member as a dry run first: one refused, and nothing is changed. A change that fails ends the run (exit 1); what was done stays, and the next run goes on from there. A second run with nothing to change changes nothing.";
 const APPLY_SUBS: &[Cmd] = &[Cmd { name: "workloads", about: "Bring VMs and containers to the state a file describes: made, changed, started, stopped or deleted where they differ", long: APPLY_LONG, phase: 0, flags: &[APPLY_FILE, APPLY_DRY, OUTPUT], subs: &[] }];
 const APPLY_DRY: Flag = Flag { long: "dry-run", value: "DRY_RUN", takes: Takes::Switch, help: "change nothing: say every difference and the command that would end it, each asked of its member as a dry run" };
+const POOL_NAME: Flag = Flag { long: "name", value: "NAME", takes: Takes::Must, help: "the pool's name (letters, digits, - _ .); one name in the estate" };
+const POOL_ORG: Flag = Flag { long: "organisation", value: "ORGANISATION", takes: Takes::Must, help: "whose pool it is: the organisation whose accounts see and use it" };
+const POOL_PARENT: Flag = Flag { long: "parent", value: "POOL", takes: Takes::One, help: "the pool it lies in, of the same organisation: what it holds counts there too; empty = in none" };
+const POOL_CPUS: Flag = Flag { long: "cpus", value: "CPUS", takes: Takes::One, help: "the vCPUs its workloads may have together; none = no limit; empty = as it is" };
+const POOL_MEMORY: Flag = Flag { long: "memory", value: "MEMORY", takes: Takes::One, help: "the memory its workloads may have together, with its unit (64GiB); none = no limit; empty = as it is" };
+const POOL_STORAGE: Flag = Flag { long: "storage", value: "STORAGE", takes: Takes::One, help: "the disks and volumes its workloads may have together, with their unit (2TiB); none = no limit; empty = as it is" };
+const POOL_VMS: Flag = Flag { long: "vms", value: "VMS", takes: Takes::One, help: "how many VMs it may hold; none = no limit; empty = as it is" };
+const POOL_CONTAINERS: Flag = Flag { long: "containers", value: "CONTAINERS", takes: Takes::One, help: "how many containers it may hold; none = no limit; empty = as it is" };
+const SHARE_POOL: Flag = Flag { long: "pool", value: "POOL", takes: Takes::One, help: "the pool the share is taken of; empty = none, refused where vift.pools.required is true" };
+const SHARE_WORKLOAD: Flag = Flag { long: "workload", value: "WORKLOAD", takes: Takes::Must, help: "the VM's or container's URI (libvirt+ssh://kvm1/system/web-01, podman://kvm1/user/web)" };
+const SHARE_KIND: Flag = Flag { long: "kind", value: "KIND", takes: Takes::One, help: "vm · container; empty = vm" };
+const SHARE_CPUS: Flag = Flag { long: "cpus", value: "CPUS", takes: Takes::One, help: "the vCPUs it takes; empty = 0" };
+const SHARE_MEMORY: Flag = Flag { long: "memory", value: "MEMORY", takes: Takes::One, help: "the memory it takes, with its unit (4GiB); empty = 0" };
+const SHARE_STORAGE: Flag = Flag { long: "storage", value: "STORAGE", takes: Takes::One, help: "the disks or volumes it takes, with their unit (40GiB); empty = 0" };
+const POOL_LONG: &str = "A resource pool is an organisation's share of the estate: the vCPUs, the memory, the storage and the number of VMs and containers its workloads may have together, on every platform and engine. A pool may lie in another (--parent): what it holds counts in every pool above it. An account sees and uses the pools of its own organisation; a pool of another is answered as one that is not there. The estate's accounts (vift.pools.estate-accounts) see and use every pool. A limit is never set below what the pool holds, and a pool that holds a share or another pool is not deleted.";
+const SHARE_LONG: &str = "A share is what one VM or container takes of a pool. `reserve share` takes it before the workload is made — read, judged and written under one lock for the whole estate, so that two requests at the same moment never exceed a pool; a request above a limit of the pool or of a pool above it is refused by name and changes nothing. `confirm share` says the workload is there, `release share` gives the share back (after a delete, or a create that failed). A reservation never ends by itself: a create whose host was lost in the middle keeps its share, and `aoex vift check pools` names it. The members do all three for a workload made with --pool (`aoex vvft create vm --pool`, `aoex vcft create container --pool`). A workload that has a share and is reserved again changes its share (an update to another size).";
+const RESERVE_SUBS: &[Cmd] = &[Cmd { name: "share", about: "Take a workload's share of a pool before it is made; refused above a limit, and then nothing is held", long: SHARE_LONG, phase: 0, flags: &[SHARE_POOL, SHARE_WORKLOAD, SHARE_KIND, SHARE_CPUS, SHARE_MEMORY, SHARE_STORAGE, OUTPUT], subs: &[] }];
+const CONFIRM_SUBS: &[Cmd] = &[Cmd { name: "share", about: "Say that a workload with a reserved share is there: its share is held", long: SHARE_LONG, phase: 0, flags: &[SHARE_WORKLOAD, OUTPUT], subs: &[] }];
+const RELEASE_SUBS: &[Cmd] = &[Cmd { name: "share", about: "Give a workload's share back to its pool", long: SHARE_LONG, phase: 0, flags: &[SHARE_WORKLOAD, OUTPUT], subs: &[] }];
+const POOL_LIMITS: &[Flag] = &[POOL_NAME, POOL_CPUS, POOL_MEMORY, POOL_STORAGE, POOL_VMS, POOL_CONTAINERS, OUTPUT];
 const ADD_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Register a host under management: its address, its connections, its labels", long: HOST_LONG, phase: 0, flags: HOST_WRITE, subs: &[] }];
 
 const LIST_SUBS: &[Cmd] = &[
     Cmd { name: "hosts", about: "List the hosts under management", long: HOST_LONG, phase: 0, flags: &[LABEL, OUTPUT], subs: &[] },
     Cmd { name: "platforms", about: "List every platform and engine on every host, of both members", long: "", phase: 0, flags: &[HOST, OUTPUT], subs: &[] },
     Cmd { name: "placement-rules", about: "List the placement rules", long: RULE_LONG, phase: 0, flags: &[OUTPUT], subs: &[] },
+    Cmd { name: "pools", about: "List the resource pools the account sees, with what each holds of its limits", long: POOL_LONG, phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "estates", about: "List the estates search and report reach, and the hosts drained or retired here", long: ENTERPRISE_LONG, phase: 0, flags: &[OUTPUT], subs: &[] },
 ];
 
 const SHOW_SUBS: &[Cmd] = &[
     Cmd { name: "host", about: "One host: its connections, the platforms and engines on it, its labels", long: HOST_LONG, phase: 0, flags: &[NAME, OUTPUT], subs: &[] },
+    Cmd { name: "pool", about: "One resource pool: its limits, what it holds and is free, and every share", long: POOL_LONG, phase: 0, flags: &[POOL_NAME, OUTPUT], subs: &[] },
     Cmd { name: "platform", about: "One platform or engine: its provider, its connection, its state", long: "", phase: 0, flags: &[PLATFORM, OUTPUT], subs: &[] },
 ];
 
-const UPDATE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Change a host's address, connections or labels", long: "", phase: 0, flags: HOST_WRITE, subs: &[] }];
+const UPDATE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Change a host's address, connections or labels", long: "", phase: 0, flags: HOST_WRITE, subs: &[] }, Cmd { name: "pool", about: "Change a resource pool's limits; never below what it holds", long: POOL_LONG, phase: 0, flags: POOL_LIMITS, subs: &[] }];
 
 const REMOVE_SUBS: &[Cmd] = &[Cmd { name: "host", about: "Take a host out of management (its workloads stay where they run)", long: "", phase: 0, flags: &[NAME, FORCE, OUTPUT], subs: &[] }];
 
@@ -160,13 +183,13 @@ const BALANCE_SUBS: &[Cmd] = &[Cmd {
     subs: &[],
 }];
 
-const DELETE_SUBS: &[Cmd] = &[Cmd { name: "placement-rule", about: "Delete a placement rule; nothing moves", long: RULE_LONG, phase: 0, flags: &[RULE_NAME, DRY, OUTPUT], subs: &[] }, Cmd { name: "estate", about: "Delete an estate: it is taken out of search and report across estates", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_NAME, DRY, OUTPUT], subs: &[] }];
+const DELETE_SUBS: &[Cmd] = &[Cmd { name: "pool", about: "Delete a resource pool that holds no share and no other pool", long: POOL_LONG, phase: 0, flags: &[POOL_NAME, OUTPUT], subs: &[] }, Cmd { name: "placement-rule", about: "Delete a placement rule; nothing moves", long: RULE_LONG, phase: 0, flags: &[RULE_NAME, DRY, OUTPUT], subs: &[] }, Cmd { name: "estate", about: "Delete an estate: it is taken out of search and report across estates", long: ENTERPRISE_LONG, phase: 0, flags: &[ESTATE_NAME, DRY, OUTPUT], subs: &[] }];
 
 const WOULD_WORKLOAD: Flag = Flag { long: "workload", value: "WORKLOAD", takes: Takes::One, help: "a workload that is not there yet, by the name it would get: would it hold the rules on --host; empty = every rule where everything runs now" };
 const WOULD_KIND: Flag = Flag { long: "kind", value: "KIND", takes: Takes::One, help: "with --workload: vm, container or pod; empty = vm" };
 const WOULD_HOST: Flag = Flag { long: "host", value: "HOST", takes: Takes::One, help: "with --workload: the host it would run on (host:<name>)" };
 const WOULD_LABEL: Flag = Flag { long: "label", value: "LABEL", takes: Takes::Many, help: "with --workload: a label it would carry (k=v), for the rules that name workloads by label; repeatable" };
-const CHECK_SUBS: &[Cmd] = &[Cmd { name: "placement", about: "Check that every placement rule holds where everything runs now — or would hold for a new workload on a host; exit 1 when a must rule does not", long: CHECK_PLACEMENT_LONG, phase: 0, flags: &[WOULD_WORKLOAD, WOULD_KIND, WOULD_HOST, WOULD_LABEL, OUTPUT], subs: &[] }, Cmd { name: "host", about: "Check that a host answers on each of its connections", long: "", phase: 0, flags: &[NAME, OUTPUT], subs: &[] }];
+const CHECK_SUBS: &[Cmd] = &[Cmd { name: "pools", about: "Check the resource pools: one above a limit, a share reserved and never confirmed, a share whose workload the inventory does not list; exit 1 when one is found", long: POOL_LONG, phase: 0, flags: &[OUTPUT], subs: &[] }, Cmd { name: "placement", about: "Check that every placement rule holds where everything runs now — or would hold for a new workload on a host; exit 1 when a must rule does not", long: CHECK_PLACEMENT_LONG, phase: 0, flags: &[WOULD_WORKLOAD, WOULD_KIND, WOULD_HOST, WOULD_LABEL, OUTPUT], subs: &[] }, Cmd { name: "host", about: "Check that a host answers on each of its connections", long: "", phase: 0, flags: &[NAME, OUTPUT], subs: &[] }];
 
 const MEMBERS: &[Member] = &[
     Member { code: "vvft", title: "FT VM virtualisation", discipline: "vm" },
@@ -202,6 +225,9 @@ const COMMANDS: &[Cmd] = &[
     Cmd { name: "report", about: "Reports over several estates — `report estates`", long: "", phase: 0, flags: &[], subs: REPORT_SUBS },
     Cmd { name: "define", about: "Name another estate — `define estate`", long: "", phase: 0, flags: &[], subs: DEFINE_SUBS },
     Cmd { name: "delete", about: "Delete an estate or a placement rule — `delete estate`, `delete placement-rule`", long: "", phase: 0, flags: &[], subs: DELETE_SUBS },
+    Cmd { name: "reserve", about: "Take a share of a resource pool — `reserve share`", long: "", phase: 0, flags: &[], subs: RESERVE_SUBS },
+    Cmd { name: "confirm", about: "Hold a reserved share — `confirm share`", long: "", phase: 0, flags: &[], subs: CONFIRM_SUBS },
+    Cmd { name: "release", about: "Give a share back — `release share`", long: "", phase: 0, flags: &[], subs: RELEASE_SUBS },
     Cmd { name: "members", about: "The members of the suite, the open and the closed source part of each, and whether each is installed here", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "info", about: "What vift is, and which of its commands are built", long: "", phase: 0, flags: &[OUTPUT], subs: &[] },
     Cmd { name: "docs", about: "The documents of vift, or one of them", long: "", phase: 0, flags: &[DOC, OUTPUT], subs: &[] },
@@ -363,8 +389,8 @@ mod tests {
         assert_eq!(
             built,
             [
-                "add host", "onboard host", "apply workloads", "list hosts", "list platforms", "list placement-rules", "list estates", "create vm", "create placement-rule", "create container", "show host", "show platform", "update host", "remove host", "inventory", "capacity", "events", "watch events", "search", "search estates", "drain host", "balance hosts", "undrain host", "retire host",
-                "advise placement", "report estates", "define estate", "delete placement-rule", "delete estate", "members", "info", "docs", "config", "check", "check placement", "check host"
+                "add host", "onboard host", "apply workloads", "list hosts", "list platforms", "list placement-rules", "list pools", "list estates", "create vm", "create placement-rule", "create pool", "create container", "show host", "show pool", "show platform", "update host", "update pool", "remove host", "inventory", "capacity", "events", "watch events", "search", "search estates", "drain host", "balance hosts", "undrain host", "retire host",
+                "advise placement", "report estates", "define estate", "delete pool", "delete placement-rule", "delete estate", "reserve share", "confirm share", "release share", "members", "info", "docs", "config", "check", "check pools", "check placement", "check host"
             ]
         );
         // no command is left to build

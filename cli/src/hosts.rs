@@ -141,7 +141,7 @@ fn bind(given: &str, name: &str, hosts: &[Host]) -> Result<(String, Value), Stri
 }
 
 /// WHO ASKED: the account the access check named, else the run's user, else the OS user.
-fn caller() -> String {
+pub(crate) fn caller() -> String {
     command_spec::access::checked_caller()
         .map(|c| c.0)
         .or_else(|| ["AO_USER", "USER", "LOGNAME"].iter().find_map(|k| std::env::var(k).ok()))
@@ -255,7 +255,7 @@ pub fn connect(name: &str, connections: &[String]) -> Result<usize, String> {
     })
 }
 
-fn now() -> u64 {
+pub(crate) fn now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
@@ -285,6 +285,11 @@ pub fn platform_rows() -> Result<Vec<Value>, String> {
     Ok(rows(&inventory("platforms")?, "platforms"))
 }
 
+/// The URIs of every VM and container the inventory lists.
+pub(crate) fn workload_uris() -> Result<std::collections::BTreeSet<String>, String> {
+    Ok(rows(&inventory("workloads")?, "workloads").iter().filter_map(|r| r["uri"].as_str().map(str::to_string)).collect())
+}
+
 fn rows(v: &Value, key: &str) -> Vec<Value> {
     v[key].as_array().cloned().unwrap_or_default()
 }
@@ -293,7 +298,7 @@ fn s(v: &Value, k: &str) -> String {
     v[k].as_str().map(str::to_string).unwrap_or_else(|| if v[k].is_null() { String::new() } else { v[k].to_string() })
 }
 
-fn one(m: &ArgMatches, k: &str) -> String {
+pub(crate) fn one(m: &ArgMatches, k: &str) -> String {
     m.try_get_one::<String>(k).ok().flatten().map(|v| v.trim().to_string()).unwrap_or_default()
 }
 
@@ -354,7 +359,7 @@ fn filter_host(given: &str, hosts: &[Host]) -> Result<Option<Host>, String> {
     Ok(Some(hosts.iter().find(|h| h.name == name).cloned().unwrap_or(Host { name, ..Host::default() })))
 }
 
-fn table(head: &[&str], body: &[Vec<String>]) -> String {
+pub(crate) fn table(head: &[&str], body: &[Vec<String>]) -> String {
     let mut w: Vec<usize> = head.iter().map(|h| h.chars().count()).collect();
     for r in body {
         for (i, c) in r.iter().enumerate() {
