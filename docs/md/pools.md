@@ -28,7 +28,8 @@ A resource pool is an organisation's share of the estate: how many vCPUs, how mu
 - A workload that has a share and is reserved again changes its share: an update to another size. A larger one that does not fit is refused and the old share stays.
 - The members do all three for a workload whose label names a pool: `aoex vvft create vm … --label pool=lab`, `aoex vcft create container … --label pool=lab` reserve before anything is made, confirm when it is made and release when the create fails; `update vm --cpus | --memory` changes the share first and puts it back where the update fails; `delete vm` and `delete container` release. A dry run asks nothing and holds nothing.
 - With `vift.pools.required` true the members ask for every new workload: a tenant's VM or container without the label is refused.
-- A container that names a pool needs its own limits (`--cpus`, `--memory`): what has no limit cannot be counted. A part of a CPU counts as a whole one.
+- A container's share is its limits (`--cpus`, `--memory`; left out, the command's defaults of 1 CPU and 1GiB count). A part of a CPU counts as a whole one.
+- A member beside a suite of an older release (one that does not know `reserve share`) finds no pools there: a workload that names no pool is made as before, one that names a pool is refused — that pool cannot be asked.
 - Not yet: a share for `import vm`, `update container`, stacks, pods, system containers and the VMs of platforms reached over their API.
 
 ## The pools
