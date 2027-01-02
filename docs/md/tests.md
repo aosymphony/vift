@@ -111,14 +111,14 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `check placement` | unit | `vift-enterprise` `placement_rules_are_kept_by_the_drain_the_advice_and_the_balance` | test | placement rules are kept by the drain the advice and the balance |
 | `check placement` | integration | `aoex-vift-enterprise` `a_placement_rule_is_made_checked_and_deleted` | test | a placement rule is made checked and deleted |
 | `check placement` | integration | `aoex-vift-enterprise` `a_new_vm_a_must_rule_forbids_on_its_host_is_not_made` | test | a new vm a must rule forbids on its host is not made |
-| `check pools` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. |
+| `check pools` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. ([example](command-examples.md#vift-check-pools)) |
 | `check pools` | unit | `aoex-vift` `a_create_that_never_said_how_it_ended_keeps_its_share_and_is_named` | test | a create that never said how it ended keeps its share and is named |
 | `check pools` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `check pools` | integration | `aoex-vift` `a_create_lost_in_the_middle_keeps_its_share_and_a_required_pool_is_asked_for` | test | a create lost in the middle keeps its share and a required pool is asked for |
 | `config` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search (by a name, an image and a VM's ad… ([example](command-examples.md#vift-config)) |
 | `config` | unit | `vift-lib-core` `config_reads_every_setting_of_the_catalogue` | test | config reads every setting of the catalogue |
 | `config` | integration | `aoex-vift` `check_config_and_docs_answer` | test | check config and docs answer |
-| `confirm share` | cli | `resource-pools` | exit | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. |
+| `confirm share` | cli | `resource-pools` | exit | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. ([example](command-examples.md#vift-confirm-share)) |
 | `confirm share` | unit | `aoex-vift` `a_share_above_a_limit_is_refused_and_changes_nothing` | test | a share above a limit is refused and changes nothing |
 | `confirm share` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `confirm share` | integration | `aoex-vift` `a_tenant_neither_sees_nor_uses_another_organisations_pool` | test | a tenant neither sees nor uses another organisations pool |
@@ -137,7 +137,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `create placement-rule` | unit | `vift-enterprise` `placement_rules_are_kept_by_the_drain_the_advice_and_the_balance` | test | placement rules are kept by the drain the advice and the balance |
 | `create placement-rule` | integration | `aoex-vift-enterprise` `a_placement_rule_is_made_checked_and_deleted` | test | a placement rule is made checked and deleted |
 | `create placement-rule` | integration | `aoex-vift-enterprise` `a_rule_made_on_one_node_is_kept_on_every_node` | test | a rule made on one node is kept on every node |
-| `create pool` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. |
+| `create pool` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. ([example](command-examples.md#vift-create-pool)) |
 | `create pool` | unit | `aoex-vift` `what_a_pool_holds_counts_in_every_pool_above_it` | test | what a pool holds counts in every pool above it |
 | `create pool` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `create pool` | integration | `aoex-vift` `a_tenant_neither_sees_nor_uses_another_organisations_pool` | test | a tenant neither sees nor uses another organisations pool |
@@ -165,7 +165,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `delete placement-rule` | unit | `vift-enterprise` `placement_rules_are_kept_by_the_drain_the_advice_and_the_balance` | test | placement rules are kept by the drain the advice and the balance |
 | `delete placement-rule` | integration | `aoex-vift-enterprise` `a_placement_rule_is_made_checked_and_deleted` | test | a placement rule is made checked and deleted |
 | `delete policy` | — | — | — | excluded by the test plan |
-| `delete pool` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. |
+| `delete pool` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. ([example](command-examples.md#vift-delete-pool)) |
 | `delete pool` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `delete pool` | integration | `aoex-vift` `a_tenant_neither_sees_nor_uses_another_organisations_pool` | test | a tenant neither sees nor uses another organisations pool |
 | `docs` | cli | `built-commands` | asserted | vift docs (the list, one document, an unknown one refused), config (defaults and a value from the environment), check (the self-test), members (installed or not, by the estate), search (by a name, an image and a VM's ad… ([example](command-examples.md#vift-docs)) |
@@ -236,7 +236,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `list platforms` | unit | `vift-lib-core` `list_platforms_filters_by_host` | test | list platforms filters by host |
 | `list platforms` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `list platforms` | integration | `aoex-vift` `the_platforms_the_inventory_and_the_check_of_a_host` | test | the platforms the inventory and the check of a host |
-| `list pools` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. |
+| `list pools` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. ([example](command-examples.md#vift-list-pools)) |
 | `list pools` | unit | `aoex-vift` `a_tenant_neither_sees_nor_uses_another_organisations_pool` | test | a tenant neither sees nor uses another organisations pool |
 | `list pools` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `list pools` | integration | `aoex-vift` `a_tenant_neither_sees_nor_uses_another_organisations_pool` | test | a tenant neither sees nor uses another organisations pool |
@@ -252,7 +252,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `onboard host` | unit | `vift-lib-core` `onboard_host_takes_the_host_its_platforms_and_the_steps` | test | onboard host takes the host its platforms and the steps |
 | `onboard host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `onboard host` | integration | `aoex-vift` `onboard_host_runs_the_six_steps_and_stops_at_the_one_that_fails` | test | onboard host runs the six steps and stops at the one that fails |
-| `release share` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. |
+| `release share` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. ([example](command-examples.md#vift-release-share)) |
 | `release share` | unit | `aoex-vift` `a_share_above_a_limit_is_refused_and_changes_nothing` | test | a share above a limit is refused and changes nothing |
 | `release share` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `release share` | integration | `aoex-vift` `a_tenant_neither_sees_nor_uses_another_organisations_pool` | test | a tenant neither sees nor uses another organisations pool |
@@ -265,7 +265,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `report estates` | unit | `aoex-vift` `without_the_add_on_its_commands_are_refused_by_name` | test | without the add on its commands are refused by name |
 | `report estates` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `report estates` | unit | `vift-enterprise` `several_estates_are_searched_and_reported_and_one_unreached_is_named` | test | several estates are searched and reported and one unreached is named |
-| `reserve share` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. |
+| `reserve share` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. ([example](command-examples.md#vift-reserve-share)) |
 | `reserve share` | unit | `aoex-vift` `a_share_above_a_limit_is_refused_and_changes_nothing` | test | a share above a limit is refused and changes nothing |
 | `reserve share` | unit | `aoex-vift` `an_update_changes_the_share_it_has_and_a_larger_one_is_refused_with_the_old_one_kept` | test | an update changes the share it has and a larger one is refused with the old one kept |
 | `reserve share` | unit | `aoex-vift` `a_tenant_neither_sees_nor_uses_another_organisations_pool` | test | a tenant neither sees nor uses another organisations pool |
@@ -303,7 +303,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `show platform` | unit | `vift-lib-core` `show_platform_takes_the_target_endpoint` | test | show platform takes the target endpoint |
 | `show platform` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `show platform` | integration | `aoex-vift` `the_platforms_the_inventory_and_the_check_of_a_host` | test | the platforms the inventory and the check of a host |
-| `show pool` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. |
+| `show pool` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. ([example](command-examples.md#vift-show-pool)) |
 | `show pool` | unit | `aoex-vift` `a_tenant_neither_sees_nor_uses_another_organisations_pool` | test | a tenant neither sees nor uses another organisations pool |
 | `show pool` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `show pool` | integration | `aoex-vift` `a_tenant_neither_sees_nor_uses_another_organisations_pool` | test | a tenant neither sees nor uses another organisations pool |
@@ -320,7 +320,7 @@ A scenario with cases names them; `exit` in the check column means only the exit
 | `update host` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `update host` | integration | `aoex-vift` `the_hosts_are_one_register_for_every_node_of_the_estate` | test | the hosts are one register for every node of the estate |
 | `update host` | integration | `aoex-vift` `the_host_register_is_kept_changed_and_emptied` | test | the host register is kept changed and emptied |
-| `update pool` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. |
+| `update pool` | cli | `resource-pools` | asserted | vift's resource pools — an organisation's share of the estate, seen and used by its own accounts only, never exceeded by requests at the same moment. ([example](command-examples.md#vift-update-pool)) |
 | `update pool` | unit | `vift-lib-core` `the_built_commands` | test | the built commands |
 | `update pool` | integration | `aoex-vift` `a_tenant_neither_sees_nor_uses_another_organisations_pool` | test | a tenant neither sees nor uses another organisations pool |
 | `watch events` | cli | `watch-events` | asserted | vift watch events starts one watcher of vvft or vcft per platform and engine, names what is not followed, and vift events marks and filters what the platforms said — against a stand-in of the members. ([example](command-examples.md#vift-watch-events)) |

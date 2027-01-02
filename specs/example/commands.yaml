@@ -121,6 +121,17 @@ commands:
     call: 'aoex vift check placement --output json'
     shows: '`--output json`'
     proof: parsed
+  check pools:
+  - title: 'Check the resource pools'
+    call: 'aoex vift check pools'
+    shows: 'the shortest call'
+    result: 'One line per finding: a pool above a limit, a share reserved and never confirmed, a share whose workload is not listed; exit 1 when one is found'
+    proof: run
+    scenario: resource-pools
+  - title: 'The answer as JSON, for a script'
+    call: 'aoex vift check pools --output json'
+    shows: '`--output json`'
+    proof: parsed
   config:
   - title: 'The settings of vift and the value each has here'
     call: 'aoex vift config'
@@ -133,6 +144,17 @@ commands:
     shows: '`--output json`'
     proof: run
     scenario: built-commands
+  confirm share:
+  - title: 'Say that a workload with a reserved share is there'
+    call: 'aoex vift confirm share --workload libvirt://kvm1/system/db'
+    shows: 'the shortest call'
+    result: 'The share is held: the workload is there'
+    proof: run
+    scenario: resource-pools
+  - title: 'The answer as JSON, for a script'
+    call: 'aoex vift confirm share --workload libvirt://kvm1/system/db --output json'
+    shows: '`--output json`'
+    proof: parsed
   create container:
   - title: 'Create a container on an engine'
     call: 'aoex vift create container --container podman+node://node01/system/web'
@@ -175,6 +197,23 @@ commands:
     proof: run
     scenario: hosts-and-estates
     refused: true
+  create pool:
+  - title: 'Make a resource pool'
+    call: 'aoex vift create pool --name theirs --organisation nokuma'
+    shows: 'the shortest call'
+    result: 'The pool with its organisation and its limits'
+    proof: run
+    scenario: resource-pools
+  - title: 'The vCPUs its workloads may have together; the memory its workloads may have together, with its unit'
+    call: 'aoex vift create pool --name lab --organisation nokuma --cpus 32 --memory 128GiB --storage 2TiB --vms 20'
+    shows: '`--cpus`, `--memory`, `--storage`, `--vms`'
+    proof: parsed
+    from: 'docs/md/pools.md'
+  - title: 'The pool it lies in, of the same organisation'
+    call: 'aoex vift create pool --name lab-test --organisation nokuma --parent lab --cpus 8'
+    shows: '`--parent`'
+    proof: parsed
+    from: 'docs/md/pools.md'
   create vm:
   - title: 'Create a VM on a platform'
     call: 'aoex vift create vm --platform libvirt+node://node01/system --name demo'
@@ -227,6 +266,17 @@ commands:
     call: 'aoex vift delete placement-rule --name demo --dry-run true'
     shows: '`--dry-run true`'
     result: 'What it would do; nothing is changed'
+    proof: parsed
+  delete pool:
+  - title: 'Delete a resource pool that holds no share and no other pool'
+    call: 'aoex vift delete pool --name lab'
+    shows: 'the shortest call'
+    result: 'The pool is gone; refused while it holds a share or another pool'
+    proof: run
+    scenario: resource-pools
+  - title: 'The answer as JSON, for a script'
+    call: 'aoex vift delete pool --name demo --output json'
+    shows: '`--output json`'
     proof: parsed
   docs:
   - title: 'The documents of vift, or one of them'
@@ -389,6 +439,18 @@ commands:
     result: 'JSON with `platforms.0.name` = `kvm2-libvirt`'
     proof: run
     scenario: hosts-and-platforms
+  list pools:
+  - title: 'List the resource pools the account sees, with what each holds of its limits'
+    call: 'aoex vift list pools'
+    shows: 'the shortest call'
+    result: 'One row per pool the account sees: its organisation, its shares, what it holds of each limit'
+    proof: parsed
+  - title: 'The answer as JSON, for a script'
+    call: 'aoex vift list pools --output json'
+    shows: '`--output json`'
+    result: 'JSON with `pools.0.name` = `lab`'
+    proof: run
+    scenario: resource-pools
   members:
   - title: 'The members of the suite, the open and the closed source part of each, and whether each is installed here'
     call: 'aoex vift members'
@@ -425,6 +487,19 @@ commands:
     result: 'JSON with `dry_run` = `true`, `steps.0.step` = `register`, `steps.0.outcome` = `would`'
     proof: run
     scenario: onboard-host
+  release share:
+  - title: 'Give a workload''s share back to its pool'
+    call: 'aoex vift release share --workload podman://kvm1/user/job'
+    shows: 'the shortest call'
+    result: 'The share is back in its pool'
+    proof: run
+    scenario: resource-pools
+  - title: 'The answer as JSON, for a script'
+    call: 'aoex vift release share --workload libvirt://kvm1/system/db --output json'
+    shows: '`--output json`'
+    result: 'JSON with `released` = `false`'
+    proof: run
+    scenario: resource-pools
   remove host:
   - title: 'Take a host out of management'
     call: 'aoex vift remove host --name kvm1'
@@ -448,6 +523,25 @@ commands:
     shows: '`--estate`, `--output json`'
     proof: run
     scenario: hosts-and-estates
+  reserve share:
+  - title: 'Take a workload''s share of a pool before it is made'
+    call: 'aoex vift reserve share --pool lab --workload libvirt://kvm1/system/x --cpus 1'
+    shows: '`--pool`, `--cpus`'
+    result: 'The share is reserved; above a limit it is refused by name and nothing is held'
+    proof: run
+    scenario: resource-pools
+  - title: 'The answer as JSON, for a script; the memory it takes, with its unit'
+    call: 'aoex vift reserve share --pool lab --workload libvirt://kvm1/system/db --cpus 4 --memory 12GiB --output json'
+    shows: '`--memory`, `--output json`'
+    result: 'JSON with `state` = `reserved`'
+    proof: run
+    scenario: resource-pools
+  - title: 'Kind: vm · container'
+    call: 'aoex vift reserve share --pool batch --workload podman://kvm1/user/job --kind container --cpus 2'
+    shows: '`--kind`'
+    result: 'JSON; its fields include `state`'
+    proof: run
+    scenario: resource-pools
   retire host:
   - title: 'Retire a drained host'
     call: 'aoex vift retire host --name kvm1'
@@ -509,6 +603,19 @@ commands:
     result: 'JSON with `member` = `vcft`, `host` = `host:kvm1`, `connected` = `false`'
     proof: run
     scenario: hosts-and-platforms
+  show pool:
+  - title: 'One resource pool'
+    call: 'aoex vift show pool --name lab'
+    shows: 'the shortest call'
+    result: 'The limits, what is held and free, and one row per share'
+    proof: run
+    scenario: resource-pools
+  - title: 'The answer as JSON, for a script'
+    call: 'aoex vift show pool --name lab --output json'
+    shows: '`--output json`'
+    result: 'JSON with `limits.cpus` = `8`'
+    proof: run
+    scenario: resource-pools
   undrain host:
   - title: 'Take a drained host back'
     call: 'aoex vift undrain host --name kvm2'
@@ -553,6 +660,22 @@ commands:
     result: 'JSON; its fields include `connections.0`, `asset_seen.class`'
     proof: run
     scenario: hosts-and-platforms
+  update pool:
+  - title: 'Change a resource pool''s limits'
+    call: 'aoex vift update pool --name lab --cpus 99'
+    shows: '`--name`, `--cpus`'
+    result: 'The pool with its new limits; refused below what it holds'
+    proof: run
+    scenario: resource-pools
+  - title: 'The memory its workloads may have together, with its unit'
+    call: 'aoex vift update pool --name lab --cpus 5 --memory none'
+    shows: '`--memory`'
+    proof: run
+    scenario: resource-pools
+  - title: 'The answer as JSON, for a script'
+    call: 'aoex vift update pool --name demo --output json'
+    shows: '`--output json`'
+    proof: parsed
   watch events:
   - title: 'Follow every platform''s and engine''s own events at once'
     call: 'aoex vift watch events --duration soon'

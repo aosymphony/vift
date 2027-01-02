@@ -5,7 +5,7 @@ title: VIFT — examples of every command
 
 # VIFT: examples of every command
 
-36 commands, 95 examples. Find the task in the list, copy the call, change the names.
+45 commands, 116 examples. Find the task in the list, copy the call, change the names.
 
 Names, paths and addresses are examples (`example.com`, `192.0.2.x`, `/srv/demo`). A secret is always a reference (`safe://…`, `file:…`, `env:…`), never a value.
 
@@ -33,6 +33,8 @@ Every parameter of a command: `aoex vift <command> --help`. The tests: [`tests.m
 | List the placement rules | [`list placement-rules`](#vift-list-placement-rules) |
 | List every platform and engine on every host, of both members | [`list platforms`](#vift-list-platforms) |
 | One platform or engine | [`show platform`](#vift-show-platform) |
+| List the resource pools the account sees, with what each holds of its limits | [`list pools`](#vift-list-pools) |
+| One resource pool | [`show pool`](#vift-show-pool) |
 | Find VMs and containers by name, label, image, port, address or node, in one list | [`search`](#vift-search) |
 | What vift is, and which of its commands are built | [`info`](#vift-info) |
 | CPU, memory and storage per host | [`capacity`](#vift-capacity) |
@@ -45,6 +47,7 @@ Every parameter of a command: `aoex vift <command> --help`. The tests: [`tests.m
 |---|---|
 | Check that a host answers on each of its connections | [`check host`](#vift-check-host) |
 | Check that every placement rule holds where everything runs now | [`check placement`](#vift-check-placement) |
+| Check the resource pools | [`check pools`](#vift-check-pools) |
 | The self-test | [`check`](#vift-check) |
 
 **Run** (start or steer work)
@@ -65,6 +68,8 @@ Every parameter of a command: `aoex vift <command> --help`. The tests: [`tests.m
 | Name another estate and how its aoex is reached, for search and report across estates | [`define estate`](#vift-define-estate) |
 | Say which workloads stay apart or together, or which hosts they run on or keep off | [`create placement-rule`](#vift-create-placement-rule) |
 | Delete a placement rule | [`delete placement-rule`](#vift-delete-placement-rule) |
+| Make a resource pool | [`create pool`](#vift-create-pool) |
+| Delete a resource pool that holds no share and no other pool | [`delete pool`](#vift-delete-pool) |
 | Create a VM on a platform | [`create vm`](#vift-create-vm) |
 
 **Add & remove** (an existing thing in or out of a list)
@@ -80,12 +85,21 @@ Every parameter of a command: `aoex vift <command> --help`. The tests: [`tests.m
 | You want to | Command |
 |---|---|
 | Change a host's address, connections or labels | [`update host`](#vift-update-host) |
+| Change a resource pool's limits | [`update pool`](#vift-update-pool) |
+| Take a workload's share of a pool before it is made | [`reserve share`](#vift-reserve-share) |
+
+**Decide** (approve, sign, hand over)
+
+| You want to | Command |
+|---|---|
+| Say that a workload with a reserved share is there | [`confirm share`](#vift-confirm-share) |
 
 **Keep & clean** (keep or clear old data)
 
 | You want to | Command |
 |---|---|
 | Retire a drained host | [`retire host`](#vift-retire-host) |
+| Give a workload's share back to its pool | [`release share`](#vift-release-share) |
 
 **Settings & reference** (read or set the setup)
 
@@ -334,6 +348,42 @@ aoex vift show platform --platform podman:///user --output json
 
 Shows: `--output json`. Result: JSON with `member` = `vcft`, `host` = `host:kvm1`, `connected` = `false`. Tested in [`hosts-and-platforms`](../../specs/test/cli/wf/hosts-and-platforms.yaml).
 
+### vift list pools
+
+**List the resource pools the account sees, with what each holds of its limits**
+
+```sh
+aoex vift list pools
+```
+
+Result: One row per pool the account sees: its organisation, its shares, what it holds of each limit. Checked against the command's parameters.
+
+**The answer as JSON, for a script**
+
+```sh
+aoex vift list pools --output json
+```
+
+Shows: `--output json`. Result: JSON with `pools.0.name` = `lab`. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
+
+### vift show pool
+
+**One resource pool**
+
+```sh
+aoex vift show pool --name lab
+```
+
+Result: The limits, what is held and free, and one row per share. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
+
+**The answer as JSON, for a script**
+
+```sh
+aoex vift show pool --name lab --output json
+```
+
+Shows: `--output json`. Result: JSON with `limits.cpus` = `8`. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
+
 ### vift search
 
 **Find VMs and containers by name, label, image, port, address or node, in one list**
@@ -474,6 +524,24 @@ Result: The text `every one holds`. Tested in [`hosts-and-estates`](../../specs/
 
 ```sh
 aoex vift check placement --output json
+```
+
+Shows: `--output json`. Checked against the command's parameters.
+
+### vift check pools
+
+**Check the resource pools**
+
+```sh
+aoex vift check pools
+```
+
+Result: One line per finding: a pool above a limit, a share reserved and never confirmed, a share whose workload is not listed; exit 1 when one is found. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
+
+**The answer as JSON, for a script**
+
+```sh
+aoex vift check pools --output json
 ```
 
 Shows: `--output json`. Checked against the command's parameters.
@@ -734,6 +802,56 @@ aoex vift delete placement-rule --name demo --dry-run true
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
 
+### vift create pool
+
+**Make a resource pool**
+
+```sh
+aoex vift create pool --name theirs --organisation nokuma
+```
+
+Result: The pool with its organisation and its limits. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
+
+**The vCPUs its workloads may have together; the memory its workloads may have together, with its unit**
+
+```sh
+aoex vift create pool \
+  --name lab \
+  --organisation nokuma \
+  --cpus 32 \
+  --memory 128GiB \
+  --storage 2TiB \
+  --vms 20
+```
+
+Shows: `--cpus`, `--memory`, `--storage`, `--vms`. Checked against the command's parameters.
+
+**The pool it lies in, of the same organisation**
+
+```sh
+aoex vift create pool --name lab-test --organisation nokuma --parent lab --cpus 8
+```
+
+Shows: `--parent`. Checked against the command's parameters.
+
+### vift delete pool
+
+**Delete a resource pool that holds no share and no other pool**
+
+```sh
+aoex vift delete pool --name lab
+```
+
+Result: The pool is gone; refused while it holds a share or another pool. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
+
+**The answer as JSON, for a script**
+
+```sh
+aoex vift delete pool --name demo --output json
+```
+
+Shows: `--output json`. Checked against the command's parameters.
+
 ### vift create vm
 
 **Create a VM on a platform**
@@ -905,6 +1023,83 @@ aoex vift update host \
 
 Shows: `--connection`. Result: JSON; its fields include `connections.0`, `asset_seen.class`. Tested in [`hosts-and-platforms`](../../specs/test/cli/wf/hosts-and-platforms.yaml).
 
+### vift update pool
+
+**Change a resource pool's limits**
+
+```sh
+aoex vift update pool --name lab --cpus 99
+```
+
+Shows: `--name`, `--cpus`. Result: The pool with its new limits; refused below what it holds. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
+
+**The memory its workloads may have together, with its unit**
+
+```sh
+aoex vift update pool --name lab --cpus 5 --memory none
+```
+
+Shows: `--memory`. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
+
+**The answer as JSON, for a script**
+
+```sh
+aoex vift update pool --name demo --output json
+```
+
+Shows: `--output json`. Checked against the command's parameters.
+
+### vift reserve share
+
+**Take a workload's share of a pool before it is made**
+
+```sh
+aoex vift reserve share --pool lab --workload libvirt://kvm1/system/x --cpus 1
+```
+
+Shows: `--pool`, `--cpus`. Result: The share is reserved; above a limit it is refused by name and nothing is held. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
+
+**The answer as JSON, for a script; the memory it takes, with its unit**
+
+```sh
+aoex vift reserve share \
+  --pool lab \
+  --workload libvirt://kvm1/system/db \
+  --cpus 4 \
+  --memory 12GiB \
+  --output json
+```
+
+Shows: `--memory`, `--output json`. Result: JSON with `state` = `reserved`. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
+
+**Kind: vm · container**
+
+```sh
+aoex vift reserve share --pool batch --workload podman://kvm1/user/job --kind container --cpus 2
+```
+
+Shows: `--kind`. Result: JSON; its fields include `state`. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
+
+## Decide
+
+### vift confirm share
+
+**Say that a workload with a reserved share is there**
+
+```sh
+aoex vift confirm share --workload libvirt://kvm1/system/db
+```
+
+Result: The share is held: the workload is there. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
+
+**The answer as JSON, for a script**
+
+```sh
+aoex vift confirm share --workload libvirt://kvm1/system/db --output json
+```
+
+Shows: `--output json`. Checked against the command's parameters.
+
 ## Keep & clean
 
 ### vift retire host
@@ -924,6 +1119,24 @@ aoex vift retire host --name demo --dry-run true
 ```
 
 Shows: `--dry-run true`. Result: What it would do; nothing is changed. Checked against the command's parameters.
+
+### vift release share
+
+**Give a workload's share back to its pool**
+
+```sh
+aoex vift release share --workload podman://kvm1/user/job
+```
+
+Result: The share is back in its pool. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
+
+**The answer as JSON, for a script**
+
+```sh
+aoex vift release share --workload libvirt://kvm1/system/db --output json
+```
+
+Shows: `--output json`. Result: JSON with `released` = `false`. Tested in [`resource-pools`](../../specs/test/cli/wf/resource-pools.yaml).
 
 ## Settings & reference
 
