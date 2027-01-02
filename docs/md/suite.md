@@ -32,7 +32,7 @@ Its commands are the union of its own and its members', grouped by task: hosts a
 |---|---|---|---|
 | vvft | product | a product of the suite (vm) | 126 |
 | vcft | product | a product of the suite (container) | 139 |
-| vift | own | the suite's own commands | 37 |
+| vift | own | the suite's own commands | 46 |
 | estm | substrate | the estate inventory vift's search and capacity answer from, and vvft and vcft write their VMs and containers into | 27 |
 
 ## Commands by task
@@ -43,7 +43,7 @@ The tasks are the suite's one grouping: `aoex vift`, the view Commands by task a
 | task | member | commands |
 |---|---|---|
 | Hosts and capacity | vvft | add node · evacuate host · list clusters · list devices · list hosts · list nodes · recover host · release host · remove node · show cluster · show host · update host · watch hosts |
-| Hosts and capacity | vift | add host · advise placement · balance hosts · capacity · check host · check placement · create placement-rule · delete placement-rule · drain host · list hosts · list placement-rules · onboard host · remove host · retire host · show host · undrain host · update host |
+| Hosts and capacity | vift | add host · advise placement · balance hosts · capacity · check host · check placement · check pools · confirm share · create placement-rule · create pool · delete placement-rule · delete pool · drain host · list hosts · list placement-rules · list pools · onboard host · release share · remove host · reserve share · retire host · show host · show pool · undrain host · update host · update pool |
 | Hosts and capacity | estm | collect node · list capacity |
 | Virtual machines | vvft | abort migration · add app · clone vm · close app · close console · copy file · create vm · delete vm · detect apps · eject iso · exec vm · export screenshot · export vm · import vm · insert iso · list apps · list events · list vms · migrate vm · open app · open console · pause vm · remove app · reset vm · restart vm · resume vm · send keys · show migration · show vm · start vm · start vms · stats · status vm · stop vm · update vm · watch events |
 | Virtual machines | vift | apply workloads · create vm |
