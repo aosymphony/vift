@@ -5,10 +5,10 @@
 //!
 //! | operations | permission |
 //! |---|---|
-//! | list, show, check, inventory, capacity, events, search, advise, report, members, info, docs, config, get | read |
+//! | list, show (also pools: an account sees its organisation's only), check, inventory, capacity, events, search, advise, report, members, info, docs, config, get | read |
 //! | drain host, undrain host, balance hosts, watch events | operate |
 //! | create placement-rule, delete placement-rule, set policy, delete policy, apply workloads (its calls are the members', each checked there again); create vm, create container are handed to the member, which checks its own command | change |
-//! | add host, update host, remove host, onboard host, retire host, define estate, delete estate | configure |
+//! | add host, update host, remove host, onboard host, retire host, define estate, delete estate, create pool, update pool, delete pool | configure |
 //!
 //! FOUR EYES (an approval by a second person, `--approval <id>`): emptying,
 //! retiring or balancing hosts of which one is labelled env=prod, with the
@@ -23,7 +23,7 @@ pub const PERMISSIONS: &[&str] = &["read", "operate", "change", "configure"];
 /// The words that begin a command (the others are objects).
 const ACTIONS: &[&str] = &[
     "list", "show", "check", "inventory", "capacity", "events", "search", "advise", "report", "members", "info", "docs", "config", "get", "help", "drain", "undrain", "balance", "watch", "create", "delete", "set", "add", "update", "remove", "onboard", "retire",
-    "define", "apply",
+    "define", "apply", "reserve", "confirm", "release",
 ];
 
 /// A call's words with the action first: `host add` is `add host`.
@@ -45,6 +45,7 @@ pub fn permission(action: &str, object: &str) -> &'static str {
         "drain" | "undrain" | "balance" | "watch" => "operate",
         "add" | "update" | "remove" | "onboard" | "retire" | "define" => "configure",
         "delete" if object.trim_end_matches('s') == "estate" => "configure",
+        "create" | "delete" if object == "pool" => "configure",
         _ => "change",
     }
 }
@@ -114,6 +115,15 @@ mod tests {
             ("retire host", "configure"),
             ("define estate", "configure"),
             ("delete estate", "configure"),
+            ("create pool", "configure"),
+            ("update pool", "configure"),
+            ("delete pool", "configure"),
+            ("list pools", "read"),
+            ("show pool", "read"),
+            ("check pools", "read"),
+            ("reserve share", "change"),
+            ("confirm share", "change"),
+            ("release share", "change"),
         ] {
             let w = v(&call.split(' ').collect::<Vec<_>>());
             let (a, o) = action_first(&w);

@@ -1,0 +1,31 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-release-share 1  "aoex-vift-release-share " 
+.SH NAME
+aoex\-vift\-release\-share \- Give a workload\*(Aqs share back to its pool
+.SH SYNOPSIS
+\fBaoex\-vift\-release\-share\fR <\fB\-\-workload\fR> [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+Give a workload\*(Aqs share back to its pool.
+.PP
+A share is what one VM or container takes of a pool. `reserve share` takes it before the workload is made — read, judged and written under one lock for the whole estate, so that two requests at the same moment never exceed a pool; a request above a limit of the pool or of a pool above it is refused by name and changes nothing. `confirm share` says the workload is there, `release share` gives the share back (after a delete, or a create that failed). A reservation never ends by itself: a create whose host was lost in the middle keeps its share, and `aoex vift check pools` names it. The members do all three for a workload whose label names a pool (`aoex vvft create vm \-\-label pool=<name>`, `aoex vcft create container \-\-label pool=<name>`). A workload that has a share and is reserved again changes its share (an update to another size).
+.SH OPTIONS
+.TP
+\fB\-\-workload\fR \fI<WORKLOAD>\fR
+the VM\*(Aqs or container\*(Aqs URI (libvirt+ssh://kvm1/system/web\-01, podman://kvm1/user/web)
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

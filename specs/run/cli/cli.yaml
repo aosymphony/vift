@@ -431,6 +431,37 @@ commands:
             possible_values:
             - text
             - json
+      pools:
+        about: |-
+          Check the resource pools: one above a limit, a share reserved
+          and never confirmed, a share whose workload the inventory does
+          not list; exit 1 when one is found
+        about_long: |-
+          Check the resource pools: one above a limit, a share reserved
+          and never confirmed, a share whose workload the inventory does
+          not list; exit 1 when one is found.
+
+          A resource pool is an organisation's share of the estate: the
+          vCPUs, the memory, the storage and the number of VMs and
+          containers its workloads may have together, on every platform
+          and engine. A pool may lie in another (--parent): what it holds
+          counts in every pool above it. An account sees and uses the
+          pools of its own organisation; a pool of another is answered as
+          one that is not there. The estate's accounts
+          (vift.pools.estate-accounts) see and use every pool. A limit is
+          never set below what the pool holds, and a pool that holds a
+          share or another pool is not deleted.
+        permission: read
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   config:
     about: The settings of vift and the value each has here
     permission: read
@@ -444,6 +475,51 @@ commands:
         possible_values:
         - text
         - json
+  confirm:
+    about: Hold a reserved share — `confirm share`
+    compiled: true
+    commands:
+      share:
+        about: |-
+          Say that a workload with a reserved share is there: its share is
+          held
+        about_long: |-
+          Say that a workload with a reserved share is there: its share is
+          held.
+
+          A share is what one VM or container takes of a pool. `reserve
+          share` takes it before the workload is made — read, judged and
+          written under one lock for the whole estate, so that two
+          requests at the same moment never exceed a pool; a request above
+          a limit of the pool or of a pool above it is refused by name and
+          changes nothing. `confirm share` says the workload is there,
+          `release share` gives the share back (after a delete, or a
+          create that failed). A reservation never ends by itself: a
+          create whose host was lost in the middle keeps its share, and
+          `aoex vift check pools` names it. The members do all three for a
+          workload whose label names a pool (`aoex vvft create vm --label
+          pool=<name>`, `aoex vcft create container --label pool=<name>`).
+          A workload that has a share and is reserved again changes its
+          share (an update to another size).
+        permission: change
+        parameters:
+          workload:
+            help: |-
+              the VM's or container's URI
+              (libvirt+ssh://kvm1/system/web-01,
+              podman://kvm1/user/web)
+            type: string
+            value: WORKLOAD
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   create:
     about: |-
       Create a VM or a container — `create vm`, `create container`:
@@ -556,6 +632,86 @@ commands:
             possible_values:
             - 'true'
             - 'false'
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      pool:
+        about: |-
+          Make a resource pool: an organisation's share of the estate,
+          with its limits
+        about_long: |-
+          Make a resource pool: an organisation's share of the estate,
+          with its limits.
+
+          A resource pool is an organisation's share of the estate: the
+          vCPUs, the memory, the storage and the number of VMs and
+          containers its workloads may have together, on every platform
+          and engine. A pool may lie in another (--parent): what it holds
+          counts in every pool above it. An account sees and uses the
+          pools of its own organisation; a pool of another is answered as
+          one that is not there. The estate's accounts
+          (vift.pools.estate-accounts) see and use every pool. A limit is
+          never set below what the pool holds, and a pool that holds a
+          share or another pool is not deleted.
+        permission: configure
+        parameters:
+          name:
+            help: |-
+              the pool's name (letters, digits, - _ .); one name in
+              the estate
+            type: string
+            value: NAME
+            required: true
+          organisation:
+            help: |-
+              whose pool it is: the organisation whose accounts see
+              and use it
+            type: string
+            value: ORGANISATION
+            required: true
+          parent:
+            help: |-
+              the pool it lies in, of the same organisation: what it
+              holds counts there too; empty = in none
+            type: string
+            value: POOL
+          cpus:
+            help: |-
+              the vCPUs its workloads may have together; none = no
+              limit; empty = as it is
+            type: string
+            value: CPUS
+          memory:
+            help: |-
+              the memory its workloads may have together, with its
+              unit (64GiB); none = no limit; empty = as it is
+            type: string
+            value: MEMORY
+          storage:
+            help: |-
+              the disks and volumes its workloads may have together,
+              with their unit (2TiB); none = no limit; empty = as it
+              is
+            type: string
+            value: STORAGE
+          vms:
+            help: |-
+              how many VMs it may hold; none = no limit; empty = as it
+              is
+            type: string
+            value: VMS
+          containers:
+            help: |-
+              how many containers it may hold; none = no limit; empty
+              = as it is
+            type: string
+            value: CONTAINERS
           output:
             help: |-
               text for a person, json for a program
@@ -785,6 +941,39 @@ commands:
             possible_values:
             - 'true'
             - 'false'
+      pool:
+        about: Delete a resource pool that holds no share and no other pool
+        about_long: |-
+          Delete a resource pool that holds no share and no other pool.
+
+          A resource pool is an organisation's share of the estate: the
+          vCPUs, the memory, the storage and the number of VMs and
+          containers its workloads may have together, on every platform
+          and engine. A pool may lie in another (--parent): what it holds
+          counts in every pool above it. An account sees and uses the
+          pools of its own organisation; a pool of another is answered as
+          one that is not there. The estate's accounts
+          (vift.pools.estate-accounts) see and use every pool. A limit is
+          never set below what the pool holds, and a pool that holds a
+          share or another pool is not deleted.
+        permission: configure
+        parameters:
+          name:
+            help: |-
+              the pool's name (letters, digits, - _ .); one name in
+              the estate
+            type: string
+            value: NAME
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   docs:
     about: The documents of vift, or one of them
     permission: read
@@ -1243,6 +1432,35 @@ commands:
             possible_values:
             - text
             - json
+      pools:
+        about: |-
+          List the resource pools the account sees, with what each holds
+          of its limits
+        about_long: |-
+          List the resource pools the account sees, with what each holds
+          of its limits.
+
+          A resource pool is an organisation's share of the estate: the
+          vCPUs, the memory, the storage and the number of VMs and
+          containers its workloads may have together, on every platform
+          and engine. A pool may lie in another (--parent): what it holds
+          counts in every pool above it. An account sees and uses the
+          pools of its own organisation; a pool of another is answered as
+          one that is not there. The estate's accounts
+          (vift.pools.estate-accounts) see and use every pool. A limit is
+          never set below what the pool holds, and a pool that holds a
+          share or another pool is not deleted.
+        permission: read
+        parameters:
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   members:
     about: |-
       The members of the suite, the open and the closed source part of
@@ -1370,6 +1588,48 @@ commands:
             possible_values:
             - text
             - json
+  release:
+    about: Give a share back — `release share`
+    compiled: true
+    commands:
+      share:
+        about: Give a workload's share back to its pool
+        about_long: |-
+          Give a workload's share back to its pool.
+
+          A share is what one VM or container takes of a pool. `reserve
+          share` takes it before the workload is made — read, judged and
+          written under one lock for the whole estate, so that two
+          requests at the same moment never exceed a pool; a request above
+          a limit of the pool or of a pool above it is refused by name and
+          changes nothing. `confirm share` says the workload is there,
+          `release share` gives the share back (after a delete, or a
+          create that failed). A reservation never ends by itself: a
+          create whose host was lost in the middle keeps its share, and
+          `aoex vift check pools` names it. The members do all three for a
+          workload whose label names a pool (`aoex vvft create vm --label
+          pool=<name>`, `aoex vcft create container --label pool=<name>`).
+          A workload that has a share and is reserved again changes its
+          share (an update to another size).
+        permission: change
+        parameters:
+          workload:
+            help: |-
+              the VM's or container's URI
+              (libvirt+ssh://kvm1/system/web-01,
+              podman://kvm1/user/web)
+            type: string
+            value: WORKLOAD
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
   remove:
     about: Take a host out of management — `remove host`
     compiled: true
@@ -1430,6 +1690,80 @@ commands:
             type: string
             value: ESTATE
             repeatable: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+  reserve:
+    about: Take a share of a resource pool — `reserve share`
+    compiled: true
+    commands:
+      share:
+        about: |-
+          Take a workload's share of a pool before it is made; refused
+          above a limit, and then nothing is held
+        about_long: |-
+          Take a workload's share of a pool before it is made; refused
+          above a limit, and then nothing is held.
+
+          A share is what one VM or container takes of a pool. `reserve
+          share` takes it before the workload is made — read, judged and
+          written under one lock for the whole estate, so that two
+          requests at the same moment never exceed a pool; a request above
+          a limit of the pool or of a pool above it is refused by name and
+          changes nothing. `confirm share` says the workload is there,
+          `release share` gives the share back (after a delete, or a
+          create that failed). A reservation never ends by itself: a
+          create whose host was lost in the middle keeps its share, and
+          `aoex vift check pools` names it. The members do all three for a
+          workload whose label names a pool (`aoex vvft create vm --label
+          pool=<name>`, `aoex vcft create container --label pool=<name>`).
+          A workload that has a share and is reserved again changes its
+          share (an update to another size).
+        permission: change
+        parameters:
+          pool:
+            help: |-
+              the pool the share is taken of; empty = the pool the
+              workload has a share of already (its share is changed),
+              else none — refused where vift.pools.required is true
+            type: string
+            value: POOL
+          workload:
+            help: |-
+              the VM's or container's URI
+              (libvirt+ssh://kvm1/system/web-01,
+              podman://kvm1/user/web)
+            type: string
+            value: WORKLOAD
+            required: true
+          kind:
+            help: |-
+              vm · container; empty = vm
+            type: string
+            value: KIND
+          cpus:
+            help: |-
+              the vCPUs it takes; empty = 0, or what its share has
+            type: string
+            value: CPUS
+          memory:
+            help: |-
+              the memory it takes, with its unit (4GiB); empty = 0, or
+              what its share has
+            type: string
+            value: MEMORY
+          storage:
+            help: |-
+              the disks or volumes it takes, with their unit (40GiB);
+              empty = 0, or what its share has
+            type: string
+            value: STORAGE
           output:
             help: |-
               text for a person, json for a program
@@ -1582,13 +1916,17 @@ commands:
             - list hosts
             - list platforms
             - list placement-rules
+            - list pools
             - list estates
             - create vm
             - create placement-rule
+            - create pool
             - create container
             - show host
+            - show pool
             - show platform
             - update host
+            - update pool
             - remove host
             - inventory
             - capacity
@@ -1603,13 +1941,18 @@ commands:
             - advise placement
             - report estates
             - define estate
+            - delete pool
             - delete placement-rule
             - delete estate
+            - reserve share
+            - confirm share
+            - release share
             - members
             - info
             - docs
             - config
             - check
+            - check pools
             - check placement
             - check host
           name:
@@ -1709,9 +2052,23 @@ commands:
             - host
             - label
             - output
+          check pools:
+            about: |-
+              Check the resource pools: one above a limit, a share reserved
+              and never confirmed, a share whose workload the inventory does
+              not list; exit 1 when one is found
+            parameters:
+            - output
           config:
             about: The settings of vift and the value each has here
             parameters:
+            - output
+          confirm share:
+            about: |-
+              Say that a workload with a reserved share is there: its share is
+              held
+            parameters:
+            - workload
             - output
           create container:
             about: |-
@@ -1729,6 +2086,19 @@ commands:
             - workload
             - host
             - strength
+            - output
+          create pool:
+            about: |-
+              Make a resource pool: an organisation's share of the estate,
+              with its limits
+            parameters:
+            - organisation
+            - parent
+            - cpus
+            - memory
+            - storage
+            - vms
+            - containers
             - output
           create vm:
             about: |-
@@ -1760,6 +2130,10 @@ commands:
               days
             parameters:
             - confirm
+          delete pool:
+            about: Delete a resource pool that holds no share and no other pool
+            parameters:
+            - output
           docs:
             about: The documents of vift, or one of them
             parameters:
@@ -1825,6 +2199,12 @@ commands:
             parameters:
             - host
             - output
+          list pools:
+            about: |-
+              List the resource pools the account sees, with what each holds
+              of its limits
+            parameters:
+            - output
           members:
             about: |-
               The members of the suite, the open and the closed source part of
@@ -1844,6 +2224,11 @@ commands:
             - engine
             - steps
             - output
+          release share:
+            about: Give a workload's share back to its pool
+            parameters:
+            - workload
+            - output
           remove host:
             about: |-
               Take a host out of management (its workloads stay where they
@@ -1857,6 +2242,18 @@ commands:
               and free, the hosts draining or retired
             parameters:
             - estate
+            - output
+          reserve share:
+            about: |-
+              Take a workload's share of a pool before it is made; refused
+              above a limit, and then nothing is held
+            parameters:
+            - pool
+            - workload
+            - kind
+            - cpus
+            - memory
+            - storage
             - output
           retire host:
             about: |-
@@ -1891,6 +2288,12 @@ commands:
             parameters:
             - platform
             - output
+          show pool:
+            about: |-
+              One resource pool: its limits, what it holds and is free, and
+              every share
+            parameters:
+            - output
           undrain host:
             about: 'Take a drained host back: it takes workloads again'
             parameters:
@@ -1902,6 +2305,15 @@ commands:
             - connection
             - asset
             - label
+            - output
+          update pool:
+            about: Change a resource pool's limits; never below what it holds
+            parameters:
+            - cpus
+            - memory
+            - storage
+            - vms
+            - containers
             - output
           watch events:
             about: |-
@@ -1962,6 +2374,42 @@ commands:
               (libvirt+ssh://kvm1/system, podman://kvm1)
             type: string
             value: PLATFORM
+            required: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      pool:
+        about: |-
+          One resource pool: its limits, what it holds and is free, and
+          every share
+        about_long: |-
+          One resource pool: its limits, what it holds and is free, and
+          every share.
+
+          A resource pool is an organisation's share of the estate: the
+          vCPUs, the memory, the storage and the number of VMs and
+          containers its workloads may have together, on every platform
+          and engine. A pool may lie in another (--parent): what it holds
+          counts in every pool above it. An account sees and uses the
+          pools of its own organisation; a pool of another is answered as
+          one that is not there. The estate's accounts
+          (vift.pools.estate-accounts) see and use every pool. A limit is
+          never set below what the pool holds, and a pool that holds a
+          share or another pool is not deleted.
+        permission: read
+        parameters:
+          name:
+            help: |-
+              the pool's name (letters, digits, - _ .); one name in
+              the estate
+            type: string
+            value: NAME
             required: true
           output:
             help: |-
@@ -2054,6 +2502,70 @@ commands:
             type: string
             value: LABEL
             repeatable: true
+          output:
+            help: |-
+              text for a person, json for a program
+            type: enum
+            value: OUTPUT
+            default: text
+            possible_values:
+            - text
+            - json
+      pool:
+        about: Change a resource pool's limits; never below what it holds
+        about_long: |-
+          Change a resource pool's limits; never below what it holds.
+
+          A resource pool is an organisation's share of the estate: the
+          vCPUs, the memory, the storage and the number of VMs and
+          containers its workloads may have together, on every platform
+          and engine. A pool may lie in another (--parent): what it holds
+          counts in every pool above it. An account sees and uses the
+          pools of its own organisation; a pool of another is answered as
+          one that is not there. The estate's accounts
+          (vift.pools.estate-accounts) see and use every pool. A limit is
+          never set below what the pool holds, and a pool that holds a
+          share or another pool is not deleted.
+        permission: configure
+        parameters:
+          name:
+            help: |-
+              the pool's name (letters, digits, - _ .); one name in
+              the estate
+            type: string
+            value: NAME
+            required: true
+          cpus:
+            help: |-
+              the vCPUs its workloads may have together; none = no
+              limit; empty = as it is
+            type: string
+            value: CPUS
+          memory:
+            help: |-
+              the memory its workloads may have together, with its
+              unit (64GiB); none = no limit; empty = as it is
+            type: string
+            value: MEMORY
+          storage:
+            help: |-
+              the disks and volumes its workloads may have together,
+              with their unit (2TiB); none = no limit; empty = as it
+              is
+            type: string
+            value: STORAGE
+          vms:
+            help: |-
+              how many VMs it may hold; none = no limit; empty = as it
+              is
+            type: string
+            value: VMS
+          containers:
+            help: |-
+              how many containers it may hold; none = no limit; empty
+              = as it is
+            type: string
+            value: CONTAINERS
           output:
             help: |-
               text for a person, json for a program

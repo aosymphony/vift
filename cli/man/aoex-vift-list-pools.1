@@ -1,0 +1,28 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH aoex-vift-list-pools 1  "aoex-vift-list-pools " 
+.SH NAME
+aoex\-vift\-list\-pools \- List the resource pools the account sees, with what each holds of its limits
+.SH SYNOPSIS
+\fBaoex\-vift\-list\-pools\fR [\fB\-\-output\fR] [\fB\-h\fR|\fB\-\-help\fR] 
+.SH DESCRIPTION
+List the resource pools the account sees, with what each holds of its limits.
+.PP
+A resource pool is an organisation\*(Aqs share of the estate: the vCPUs, the memory, the storage and the number of VMs and containers its workloads may have together, on every platform and engine. A pool may lie in another (\-\-parent): what it holds counts in every pool above it. An account sees and uses the pools of its own organisation; a pool of another is answered as one that is not there. The estate\*(Aqs accounts (vift.pools.estate\-accounts) see and use every pool. A limit is never set below what the pool holds, and a pool that holds a share or another pool is not deleted.
+.SH OPTIONS
+.TP
+\fB\-\-output\fR \fI<OUTPUT>\fR [default: text]
+text for a person, json for a program
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+text
+.IP \(bu 2
+json
+.RE
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help (see a summary with \*(Aq\-h\*(Aq)

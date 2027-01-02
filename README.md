@@ -1,6 +1,6 @@
 # vift — FT virtualisation, the suite
 
-**The customer's virtual machines and containers, across the platforms they run on, from one command, one REST API and one GUI — and the members that hold them.** FT is fault-tolerant: with failover set up (Enterprise edition), a VM or a container whose host fails is started again on another host; what was in its memory and its open connections are lost. VIFT is a suite: the VMs are vvft's, the containers vcft's; the suite holds what both share.
+**The customer's virtual machines and containers, across the platforms they run on, from one command, one REST API and one GUI — and the members that hold them.** Fault-tolerant (FT) means here: after a server failure the VM or container starts again on another server; its memory is lost, data on the shared storage stays, and there is a short interruption. AO does not take over the running state — decided: not offered. Failover is set up per VM or container (Enterprise edition). VIFT is a suite: the VMs are vvft's, the containers vcft's; the suite holds what both share.
 
 - Virtualisation is included in every product and suite installation: AO uses it itself, for its labs and its providers.
 

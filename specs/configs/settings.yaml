@@ -190,3 +190,82 @@ settings:
       - { value: 5, gives: "a scheduled run moves a few VMs and ends" }
       - { value: 50, gives: "after a new host was added, one run fills it" }
     applies: [next-command]
+  - key: vift.pools.required
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vift/pools.env
+    env: AO_VIFT_POOLS_REQUIRED
+    label: a pool is required
+    type: enum
+    values:
+      - { value: "false", meaning: "a workload without a pool takes no share" }
+      - { value: "true", meaning: "a tenant's workload is made in a pool only" }
+    default: "false"
+    help: >-
+      true: an account that is none of the estate's makes a VM or a container
+      only in a resource pool (`--pool`); without one it is refused. false: a
+      workload without a pool takes no share. Read from the environment
+      (AO_VIFT_POOLS_REQUIRED), then from $AO_HOME/config/vift/pools.env.
+    examples:
+      - { value: "false", gives: "pools limit only the workloads that name one" }
+      - { value: "true", gives: "every tenant's workload counts in a pool of its organisation" }
+    applies: [next-command]
+  - key: vift.pools.estate-accounts
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vift/pools.env
+    env: AO_VIFT_POOLS_ESTATE_ACCOUNTS
+    label: estate accounts
+    type: string
+    default: aoadm,root
+    help: >-
+      The accounts that see and use every resource pool: the estate's own
+      (comma separated). Every other account sees and uses the pools of its
+      own organisation only. Read from the environment
+      (AO_VIFT_POOLS_ESTATE_ACCOUNTS), then from
+      $AO_HOME/config/vift/pools.env.
+    examples:
+      - { value: "aoadm,root", gives: "the estate's operators manage every organisation's pools" }
+      - { value: "aoadm,root,ops1", gives: "ops1 too" }
+    applies: [next-command]
+  - key: vift.pools.organisations
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vift/pools.env
+    env: AO_VIFT_POOLS_ORGANISATIONS
+    label: organisations file
+    type: path
+    default: ""
+    help: >-
+      A file that names the organisation of each account, one
+      `account=organisation` a line, for an estate without the account plane.
+      Empty: the organisation usrm keeps for the account. Read from the
+      environment (AO_VIFT_POOLS_ORGANISATIONS), then from
+      $AO_HOME/config/vift/pools.env.
+    examples:
+      - { value: "", gives: "usrm's organisation of the account" }
+      - { value: /appl/ao/config/vift/organisations.env, gives: "the organisations of that file" }
+    applies: [next-command]
+  - key: vift.pools.reservation
+    group: resources
+    scope: estate
+    store: env-file
+    file: config/vift/pools.env
+    env: AO_VIFT_POOLS_RESERVATION
+    label: reservation age (seconds)
+    type: int
+    min: 60
+    max: 86400
+    default: 900
+    help: >-
+      After how many seconds `aoex vift check pools` names a share that is
+      reserved and not confirmed. The share is kept all the same: a
+      reservation never ends by itself. Read from the environment
+      (AO_VIFT_POOLS_RESERVATION), then from $AO_HOME/config/vift/pools.env.
+    examples:
+      - { value: 900, gives: "a create that takes longer than a quarter of an hour is named" }
+      - { value: 3600, gives: "large images: an hour" }
+    applies: [next-command]

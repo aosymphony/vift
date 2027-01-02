@@ -1,0 +1,105 @@
+# AO dashboard — vift-workloads
+#
+# THE HISTORY OF VALUES of the suite's workloads: what the hosts, the
+# virtual machines and the containers used over time. A Dashboard manifest
+# of obsv's catalog, shipped read-only with the suite
+# ($AO_HOME/vift/specs/run/dashboards/); `aoex obsv apply manifests -f` puts it
+# into the manifest store:
+#   aoex obsv apply manifests -f "$AO_HOME/vift/specs/run/dashboards/vift-workloads.yaml"
+# What it reads is written into obsv's store by the members while they
+# follow a platform or an engine (`aoex vift watch events` starts both):
+#   aoex vvft watch events --platform <uri>   with the setting vvft.stats.store = obsv
+#     vvft_host_cpu{platform}                 the host's CPU use in percent
+#     vvft_host_mem, vvft_host_mem_of         its memory in use and in all, KiB
+#     vvft_vm_cpu{platform,vm}                a running VM's CPU time, nanoseconds (a counter)
+#     vvft_vm_cpus                            its vCPUs
+#     vvft_vm_mem, vvft_vm_mem_of             its memory in use and given, KiB
+#     vvft_vm_rd, vvft_vm_wr                  bytes read from and written to its disks (counters)
+#     vvft_vm_rx, vvft_vm_tx                  bytes received and sent by its network cards (counters)
+#   aoex vcft watch events --engine <uri>     with the setting vcft.stats.store = obsv
+#     vcft_container_cpu_percent{engine,container}   a container's CPU use in percent of one CPU
+#     vcft_container_mem_bytes                its memory in use, bytes
+#     vcft_container_pids                     its processes
+# Only libvirt platforms and Podman engines are sampled; without the two
+# settings nothing is written and the panels are empty. The same figures of
+# a VM without obsv: `aoex vvft stats --vm <VM> --window 24h`.
+apiVersion: ao.aomation.de/v1
+kind: Dashboard
+metadata:
+  name: vift-workloads
+  namespace: default
+  labels:
+    product: ao-vift
+    practice: capacity-and-performance
+    tenant: default
+spec:
+  title: Virtual machines, containers and hosts over time
+  description: What the hosts, the virtual machines and the containers of the suite used over time — CPU, memory, disk and network — as the members wrote it while they followed their platforms and engines.
+  time_range: now-24h
+  refresh: 5m
+  variables:
+    - name: platform
+      default: '.*'
+    - name: vm
+      default: '.*'
+    - name: engine
+      default: '.*'
+    - name: container
+      default: '.*'
+  panels:
+    - title: Hosts sampled
+      type: stat
+      query: count(vvft_host_mem_of{platform=~"$platform"})
+      unit: count
+    - title: Virtual machines sampled
+      type: stat
+      query: count(vvft_vm_cpus{platform=~"$platform",vm=~"$vm"})
+      unit: count
+    - title: Containers sampled
+      type: stat
+      query: count(vcft_container_mem_bytes{engine=~"$engine",container=~"$container"})
+      unit: count
+    - title: Host CPU
+      type: timeseries
+      query: max by (platform) (vvft_host_cpu{platform=~"$platform"})
+      unit: percent
+    - title: Host memory in use
+      type: timeseries
+      query: 100 * max by (platform) (vvft_host_mem{platform=~"$platform"}) / max by (platform) (vvft_host_mem_of{platform=~"$platform"})
+      unit: percent
+    - title: VM CPU (of its vCPUs)
+      type: timeseries
+      query: 100 * max by (platform, vm) (rate(vvft_vm_cpu{platform=~"$platform",vm=~"$vm"}[15m])) / 1e9 / max by (platform, vm) (vvft_vm_cpus{platform=~"$platform",vm=~"$vm"})
+      unit: percent
+    - title: VM memory in use
+      type: timeseries
+      query: 1024 * max by (platform, vm) (vvft_vm_mem{platform=~"$platform",vm=~"$vm"})
+      unit: bytes
+    - title: VM disk read
+      type: timeseries
+      query: max by (platform, vm) (rate(vvft_vm_rd{platform=~"$platform",vm=~"$vm"}[15m]))
+      unit: bytes/sec
+    - title: VM disk written
+      type: timeseries
+      query: max by (platform, vm) (rate(vvft_vm_wr{platform=~"$platform",vm=~"$vm"}[15m]))
+      unit: bytes/sec
+    - title: VM network received
+      type: timeseries
+      query: max by (platform, vm) (rate(vvft_vm_rx{platform=~"$platform",vm=~"$vm"}[15m]))
+      unit: bytes/sec
+    - title: VM network sent
+      type: timeseries
+      query: max by (platform, vm) (rate(vvft_vm_tx{platform=~"$platform",vm=~"$vm"}[15m]))
+      unit: bytes/sec
+    - title: Container CPU (of one CPU)
+      type: timeseries
+      query: max by (engine, container) (vcft_container_cpu_percent{engine=~"$engine",container=~"$container"})
+      unit: percent
+    - title: Container memory in use
+      type: timeseries
+      query: max by (engine, container) (vcft_container_mem_bytes{engine=~"$engine",container=~"$container"})
+      unit: bytes
+    - title: Container processes
+      type: timeseries
+      query: max by (engine, container) (vcft_container_pids{engine=~"$engine",container=~"$container"})
+      unit: count

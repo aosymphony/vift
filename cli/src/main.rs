@@ -22,6 +22,7 @@ pub mod correlate;
 pub mod events;
 pub mod hosts;
 pub mod onboard;
+pub mod pools;
 pub mod apply;
 pub mod rights;
 pub mod store;
@@ -473,6 +474,18 @@ fn run(m: &ArgMatches) -> bool {
     }
     // the hosts under management, the platforms on them, the combined inventory
     if let Some(r) = hosts::run(&path, sm) {
+        return match r {
+            Ok(done) => {
+                core::report(&output(sm), &done.json, &done.text);
+                done.ok
+            }
+            Err(e) => {
+                eprintln!("aoex vift {path}: {e}");
+                false
+            }
+        };
+    }
+    if let Some(r) = pools::run(&path, sm) {
         return match r {
             Ok(done) => {
                 core::report(&output(sm), &done.json, &done.text);
